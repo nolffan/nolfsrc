@@ -73,6 +73,8 @@
 // M-P2-18: the startup timings in the log (issue #91)
 #include "cshell/p2_log.h"
 #include "launcher/p1_notinstalled.h"   // M-P1-40
+// M-P8: the PS2 "Nine years ago" levels
+#include "cshell/p8_thief.h"
 #endif
 
 #ifdef STRICT
@@ -6356,8 +6358,11 @@ LTBOOL CGameClientShell::DoLoadWorld(char* pWorldFile, char* pCurWorldSaveFile,
 	}
 #ifdef NOLFSRC_MODERN
 
-	// M-P9-06, M-P9-08: a mod's thief level's loading screen; the world's
-	// PS2 track
+	// M-P8-04: a thief level's loading screen and hands
+	P8_OnLoadWorld(pWorldFile, m_bIsCustomLevel ? -1 : m_nCurrentLevel);
+
+	// M-P9-06, M-P9-08: a mod's thief level's loading screen (over the
+	// PS2 one, when the mod is there); the world's PS2 track
 	P9_OnLoadWorld(pWorldFile, m_bIsCustomLevel ? -1 : m_nCurrentLevel);
 #endif
 
