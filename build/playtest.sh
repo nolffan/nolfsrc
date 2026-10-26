@@ -110,6 +110,9 @@
 #                         settings (e.g. "+connect 127.0.0.1:27888" to join
 #                         a server; the line's end is no place for a value,
 #                         the engine takes the newline as part of it)
+#   PLAYTEST_REZ="<rez>..."  more archives after the game's own, as the
+#                         launcher's custom list adds a mod's (linked into
+#                         the run, `-rez <name>` each, last one searched first)
 # The default keys (defctrls.cfg): WASD move, arrows turn, Space jump,
 # C duck, F / mouse 1 fire, R reload, Shift_L next weapon, 1-0 weapons,
 # E activate, F6 quicksave, F9 quickload, Escape menu.
@@ -194,6 +197,10 @@ if [ -n "${PLAYTEST_RES:-}" ]; then
     SCREEN="$(( RW + 200 > 1024 ? RW + 200 : 1024 ))x$(( RH + 200 > 768 ? RH + 200 : 768 ))"
 fi
 [ -n "${PLAYTEST_WINDOWED:-}" ] && CMDS="$(echo "$CMDS" | sed -E "s/\+\+windowed [0-9]+/++windowed $PLAYTEST_WINDOWED/")"
+for r in ${PLAYTEST_REZ:-}; do
+    ln -s "$(abs "$r")" "$RUN/$(basename "$r")" || exit 2
+    CMDS="$CMDS -rez $(basename "$r")"
+done
 if [ -n "${PLAYTEST_ARGS:-}" ]; then
     case "$CMDS" in
         *" ++"*) CMDS="${CMDS%% ++*} $PLAYTEST_ARGS ++${CMDS#* ++}" ;;
