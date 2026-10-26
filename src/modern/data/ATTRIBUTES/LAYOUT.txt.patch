@@ -1,6 +1,6 @@
 --- a/ATTRIBUTES/LAYOUT.txt
 +++ b/ATTRIBUTES/LAYOUT.txt
-@@ -275,6 +275,50 @@
+@@ -275,6 +275,72 @@
  ScaleName9			= "mainnolftext"
  ScaleName10			= "InterfaceFlowerMod1"
  
@@ -48,10 +48,32 @@
 +ScaleName9			= "mainnolftext"
 +ScaleName10			= "InterfaceFlowerMod1"
 +
++[FolderMainThief]
++TitlePos			= (-100,-100)
++SinglePlayerPos		= (54,148)
++ResumePos			= (54,180)
++MultiPlayerPos		= (54,212)
++OptionsPos			= (54,244)
++QuitPos				= (54,276)
++VersionPos			= (620,468)
++Character			= "CateThief"
++Attachment0			= "P38;RightHand"
++ScaleName0			= "InterfaceSpr1"
++ScaleName1			= "InterfacePinwheelMod1"
++ScaleName2			= "GreenTextBoxMod1"
++ScaleName3			= "GreenTextBoxMod2"
++ScaleName4			= "HelpTextBoxSpr1"
++ScaleName5			= "HelpTextBoxSpr2"
++ScaleName6			= "VertBarLMod1"
++ScaleName7			= "VertBarRMod1"
++ScaleName8			= "mainoperativetext"
++ScaleName9			= "mainnolftext"
++ScaleName10			= "InterfaceFlowerMod1"
++
  [FolderSingle]
  PageRect			= (54,148,585,385)
  ScaleName0			= "InterfaceSpr1"
-@@ -290,9 +334,9 @@
+@@ -290,9 +356,9 @@
  ScaleName10			= "mainnolftext"
  
  [FolderGallery]
@@ -64,7 +86,7 @@
  ScaleName0			= "WeaponBackgroundSpr1"
  ScaleName1			= "GreenSelectTextBoxMod9"
  ScaleName2			= "GreenSelectTextBoxMod10"
-@@ -333,7 +377,7 @@
+@@ -333,7 +399,7 @@
  ScaleName6			= "HelpTextBoxSpr2"
  
  [FolderOptions]
@@ -73,7 +95,7 @@
  ScaleName0			= "WeaponBackgroundSpr1"
  ScaleName1			= "GreenTextBoxMod1"
  ScaleName2			= "GreenTextBoxMod2"
-@@ -345,8 +389,8 @@
+@@ -345,8 +411,8 @@
  
  
  [FolderDisplay]
@@ -84,10 +106,11 @@
  ScaleName0			= "WeaponBackgroundSpr1"
  ScaleName1			= "GreenSelectTextBoxMod5"
  ScaleName2			= "GreenSelectTextBoxMod6"
-@@ -426,6 +470,20 @@
+@@ -425,6 +491,20 @@
+ ScaleName7			= "RoundSelectionSpr6"
  ScaleName8			= "RoundyMovingMod3"
  ScaleName9			= "RoundyMovingMod4"
- 
++
 +[FolderInterface]
 +PageRect			= (75,125,585,385)
 +FontSize			= 0
@@ -101,15 +124,13 @@
 +ScaleName5			= "HelpTextBoxSpr1"
 +ScaleName6			= "HelpTextBoxSpr2"
 +ScaleName7			= "InterfaceFlowerMod1"
-+
+ 
  [FolderPerformance]
  ColumnWidth			= 200
- PageRect			= (75,115,585,385)
-@@ -529,6 +587,25 @@
- ScaleName8			= "RoundyMovingMod3"
- ScaleName9			= "RoundyMovingMod4"
+@@ -511,6 +591,25 @@
+ ScaleName10			= "RoundyMovingMod4"
  
-+[FolderController]
+ [FolderMouse]
 +ItemSpace			= 0
 +ColumnWidth			= 250
 +SliderWidth			= 160
@@ -128,10 +149,11 @@
 +ScaleName8			= "RoundyMovingMod3"
 +ScaleName9			= "RoundyMovingMod4"
 +
- [FolderKeyboard]
++[FolderController]
  ItemSpace			= 0
  ColumnWidth			= 250
-@@ -975,7 +1052,7 @@
+ SliderWidth			= 160
+@@ -975,7 +1074,7 @@
  [FolderPlayer]
  FontSize                = 0
  PageRect			= (75,95,585,385)
@@ -140,7 +162,7 @@
  CharRotation		= -30.0
  //CharPos				= <35.0,-15.0,100.0>
  //CharScale			= 0.5
-@@ -1079,7 +1156,7 @@
+@@ -1079,7 +1178,7 @@
  PlayerWidth			= 88
  PingWidth			= 45
  TypeWidth			= 112
@@ -149,10 +171,12 @@
  NameWidth			= 184
  ScoreWidth			= 80
  OptionWidth			= 184
-@@ -1165,6 +1242,34 @@
+@@ -1163,6 +1262,34 @@
+ ScaleName4			= "HelpTextBoxSpr2"
+ ScaleName5			= "InterfaceFlowerMod2"
  ScaleName6			= "RoundSelectionSpr8"
- 
- 
++
++
 +/***********************************************************
 +**
 +**	FolderJukebox (modern build, M-P4-02)
@@ -179,16 +203,13 @@
 +ScaleName3			= "HelpTextBoxSpr1"
 +ScaleName4			= "HelpTextBoxSpr2"
 +ScaleName5			= "InterfaceFlowerMod2"
-+
-+
+ 
+ 
  [LoadScreenSingle]
- ScaleName0			= "LoadingSpr1"
- ScaleName1			= "InterfacePinwheelMod2"
-@@ -1974,6 +2079,22 @@
- Pos					= <35.0,-30.0,80.0>
+@@ -1975,6 +2102,30 @@
  Scale				= 1.3
  Rotation			= 0.0
-+
+ 
 +[Character1]
 +Name				= "CateCasual"
 +Model				= "IntHero"
@@ -204,6 +225,15 @@
 +Pos					= <35.0,-30.0,80.0>
 +Scale				= 1.3
 +Rotation			= 0.0
- 
++
++[Character3]
++Name				= "CateThief"
++Model				= "IntHero"
++Style				= "Thief"
++Pos					= <35.0,-30.0,80.0>
++Scale				= 1.3
++Rotation			= 0.0
++
  
  /************************************************************************
+ **
