@@ -83,7 +83,9 @@
 #                         src/modern/data/ (build/moderndata.py, which this
 #                         step uses to check them); its defaults.cfg and
 #                         defctrls.cfg, assets/modern/gamedir/, replace the
-#                         retail ones in step 1.
+#                         retail ones in step 1; with PS2=1, the PS2
+#                         levels made from the PS2 disc (build/ps2/) into
+#                         nolfsrcps2.rez, after nolfsrc.rez.
 #   5. audit              every PE file in out/nolf-legacy-release/ listed with its origin;
 #                         the build fails if any is unaccounted for or if a
 #                         .rez archive still holds one.
@@ -168,22 +170,26 @@ fi
 [ -f "$OUT/autoexec.cfg" ] || [ -n "$NODISCS" ] || cp "$OUT/defaults.cfg" "$OUT/autoexec.cfg"
 mkdir -p "$OUT/Save"
 [ -n "$MODERN" ] || mkdir -p "$OUT/custom"
+# The PS2 levels (MODERN.md, P8; make modern PS2=1): nolfsrcps2.rez, made
+# from the player's PS2 disc (step 4b), after nolfsrc.rez
+PS2=
+[ -n "$MODERN" ] && [ -n "${NOLFSRC_PS2:-}" ] && PS2=ps2
 # nolfcmds.txt: the command file the engine starts with, as a fresh build
 # writes it (the launcher rewrites it; build/playtest.sh uses it),
 # build/nolfcmds.sh.
-bash build/nolfcmds.sh "${NOLFSRC_MIDDLEWARE:-retail}" $MODERN > "$OUT/nolfcmds.txt"
+bash build/nolfcmds.sh "${NOLFSRC_MIDDLEWARE:-retail}" $MODERN $PS2 > "$OUT/nolfcmds.txt"
 # startup.txt: the rez stack NolfServ.exe, the dedicated server, loads
 # (ServerDlg.cpp, AddResources: Rez0, Rez1, ... to the first one missing).
 # Ours, written whole: the retail file's nine names, Rez0-Rez8 (with the
 # names the GOTY install has no archive of, as the retail file has them),
 # then ours last, as nolfcmds.txt has them
 # for the engine: custom/, with our game DLLs; in the modern build
-# nolfsrc.rez.
+# nolfsrc.rez, then nolfsrcps2.rez with the PS2 levels.
 if [ -n "$MODERN" ]; then OURS=nolfsrc.rez; else OURS=custom; fi
 n=0
 { printf '[Rez]\r\n'
   for r in nolf nolf.rez nolf2.rez nolfdll.rez nolfl.rez nolfu003.rez nolfc001.rez \
-           nolfc002.rez nolfgoty.rez "$OURS"; do
+           nolfc002.rez nolfgoty.rez "$OURS" ${PS2:+nolfsrcps2.rez}; do
       printf 'Rez%d = "%s"\r\n' $n "$r"
       n=$((n + 1))
   done; } > "$OUT/startup.txt"
@@ -221,6 +227,10 @@ step "2b, 2c. the launcher's, the server's and the engine's art, and the Game of
 [ -n "$NODISCS" ] || python3 build/retailextract.py art check "$RETAIL"
 python3 build/retailextract.py art install
 
+step "2d. the PS2 levels' text (modern build, make modern PS2=1): the PS2 disc in ext/rez/isos/ps2/ -> src/game/ClientRes/goty/ps2.rc"
+if [ -n "$MODERN" ]; then bash build/ps2/ps2build.sh strings src/game/ClientRes/goty/ps2.rc
+else rm -f src/game/ClientRes/goty/ps2.rc; fi
+
 step "3. compile: libraries, game DLLs, engine (build/compile.sh: build/build.mk, ${NOLFSRC_JOBS:-$(nproc)} jobs)"
 GAME_CONFIG=final bash build/compile.sh all
 for f in src/engine/ltmsg/Release/ltmsg.dll src/engine/sres/Release/sres.dll \
@@ -243,11 +253,14 @@ if [ -n "$MODERN" ]; then
     # -- a player's own files, or Custom/*.rez for the launcher's custom
     # archives -- stays, and so does custom/ then. Never for a legacy game
     # directory, whose game DLLs live there.
+    # (and what a modern build before nolfsrcps2.rez installed there for the
+    # PS2 levels, by custom/PS2-DATA.txt's list)
+    bash build/ps2/ps2build.sh oldcustom "$OUT"
     python3 build/retailextract.py oldmodern "$OUT"
 else
     # our archives, which only the modern build has (a legacy directory
     # built while the legacy build had them too)
-    rm -f "$OUT/nolfsrc.rez" "$OUT/nolfsrcdisc.rez"
+    rm -f "$OUT/nolfsrc.rez" "$OUT/nolfsrcdisc.rez" "$OUT/nolfsrcps2.rez"
 fi
 # The manifest's rows for files no longer here, and for our archives and
 # their entries (written again below), go.
@@ -317,7 +330,24 @@ else
         python3 build/moderndata.py check
     fi
 
-    step "4b. archive: $STAGE/nolfsrc/ -> nolfsrc.rez (lithtools' lithrez)"
+    if [ -n "$PS2" ]; then
+        step "4b. the PS2 levels (MODERN.md, P8): the PS2 disc in ${NOLFSRC_ISOS:-isos}/ps2/ -> nolfsrcps2.rez, $OUT"
+        # Made from the player's PS2 disc, so never in the public archive
+        # (build/package.sh makes none of this game directory), and an
+        # archive of its own, after nolfsrc.rez. Its attribute files are
+        # nolfsrc.rez's (assets/modern/rez/) with the PS2 recipes on top,
+        # and override them.
+        mkdir -p "$STAGE/nolfsrcps2"
+        bash build/ps2/ps2build.sh install "$OUT" "$STAGE/nolfsrcps2"
+        # Any other file in both would be ours twice, and one would silently
+        # win.
+        dup="$( (cd "$STAGE" && find nolfsrc nolfsrcps2 -type f 2>/dev/null) |
+            sed 's|^[^/]*/||' | tr '[:upper:]' '[:lower:]' | grep -v '^attributes/' |
+            sort | uniq -d)"
+        [ -z "$dup" ] || { echo "error: in both nolfsrc.rez's and nolfsrcps2.rez's inputs: $dup" >&2; exit 1; }
+    fi
+
+    step "4c. archives: $STAGE/ -> nolfsrc.rez${PS2:+, nolfsrcps2.rez} (lithtools' lithrez)"
     bash build/lithrez.sh
     # One fixed time (27 April 2001, the 1.003 update's readme's date) on every
     # entry, so that every build of the same inputs makes the same bytes.
@@ -329,6 +359,11 @@ else
         echo "   $2  <-  $1/ ($(find "$1" -type f | wc -l) files, $(stat -c %s "$OUT/$2") bytes)"
     }
     pack "$STAGE/nolfsrc" nolfsrc.rez "packed by lithrez: the game DLLs, assets/"
+    if [ -n "$PS2" ]; then
+        pack "$STAGE/nolfsrcps2" nolfsrcps2.rez "packed by lithrez: the PS2 levels, from the PS2 disc"
+    else
+        rm -f "$OUT/nolfsrcps2.rez"
+    fi
 fi
 
 step "5. audit: every PE file in $OUT"

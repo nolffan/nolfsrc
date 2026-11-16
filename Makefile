@@ -55,6 +55,7 @@ DOCKER_RUN = docker run --rm --init --name $(CONTAINER) \
 	-u $(shell id -u):$(shell id -g) -e HOME=/tmp/home $(if $(JOBS),-e NOLFSRC_JOBS=$(JOBS)) \
 	$(if $(NOLFSRC_ARCHIVES),-e NOLFSRC_ARCHIVES="$(NOLFSRC_ARCHIVES)") \
 	$(if $(filter 1,$(NODISCS)),-e NOLFSRC_NODISCS=1) \
+	$(if $(PS2),-e NOLFSRC_PS2=1) \
 	-v $(CURDIR):/repo -w /repo $(SRC_MOUNT) $(ISO_MOUNT) $(IMAGE)
 
 TOOLCHAIN_FILES = ext/toolchains/msvc-6.00-9782/VC98/Bin/CL.EXE \
@@ -71,6 +72,9 @@ help:
 	@echo "make debug      the game with symbols and NOLFSRC_DEBUG logging, in out/nolf-legacy-debug/"
 	@echo "make modern     the game with NOLFSRC_MODERN (the retail bugs fixed), in out/nolf-modern-release/"
 	@echo "make modern-debug  both, in out/nolf-modern-debug/"
+	@echo "                (with PS2=1, the modern ones also get the PS2 release's three"
+	@echo "                \"Nine years ago\" levels, from the PS2 disc in ext/rez/isos/ps2/, in"
+	@echo "                nolfsrcps2.rez; no public archive)"
 	@echo "                (none of these is ever scored; build/variant.sh)"
 	@echo "make modern-data  apply the src/modern/data/ recipes to the retail game and write the"
 	@echo "                results into assets/modern/ (build/moderndata.py write)"
