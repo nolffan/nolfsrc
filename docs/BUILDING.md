@@ -363,7 +363,7 @@ a native port of the game would need. None of this touches the 2000-era
 compilers in `ext/toolchains/`, which still build every game and engine binary.
 
 Each upstream project is a submodule under `ext/`, pinned to a commit
-(FFmpeg n8.1.3, a shallow clone). Nothing is written into `ext/`: the builds
+(FFmpeg n8.1.4, a shallow clone). Nothing is written into `ext/`: the builds
 happen in `out/ext/`. OpenMiles is our fork, github.com/nolffan/openmiles,
 on its `miles6-fixes` branch: upstream's v0.4.0 with our fixes as commits,
 each with its tests and changelog entry, as upstream takes them, and offered
