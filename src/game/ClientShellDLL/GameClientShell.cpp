@@ -8498,8 +8498,13 @@ LRESULT CALLBACK HookedWindowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lP
 	}
 #endif
 #ifdef NOLFSRC_MODERN
-	// M-P1-03: raw mouse input (WM_INPUT), the cursor while captured
-	P1Input_OnWindowMessage(hWnd, uMsg, wParam, lParam);
+	// M-P1-03: raw mouse input (WM_INPUT), the cursor while captured;
+	// M-P1-34: no mouse for the game while another window has the focus
+	{
+		LRESULT lResult;
+		if (P1Input_OnWindowMessage(hWnd, uMsg, wParam, lParam, &lResult))
+			return lResult;
+	}
 #endif
 	switch(uMsg)
 	{

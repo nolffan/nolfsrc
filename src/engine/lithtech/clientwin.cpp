@@ -999,6 +999,86 @@ LTBOOL clu_dsi_InitGame(CluClientGlob* pGlob, CluCommandLineArgs* pArgs)
 //  WM_CHAR's `return 0`, WM_CHAR first in the switch, a `return 0` after
 //  the switch, or sixteen orders of the case bodies.
 // ----------------------------------------------------------------------- //
+#ifdef NOLFSRC_MODERN
+// M-P1-34: in a window (framed or borderless) the game keeps running while
+// another window has the focus (issue #70).  Retail shuts the renderer
+// down on every focus loss (the picture stops, and on return the screen
+// goes black while the renderer starts again and loads every texture),
+// pauses the sounds, and sets the "client active" flag (m_nUnknown60) to
+// 0, which pauses the local server (CClientShell::Update, unless
+// "alwaysfocused" is 1) and stops the demo and frame counters.  In a
+// window none of that is necessary.  Here the client shell is told
+// (LOSTFOCUS / GAINEDFOCUS: it lets the cursor go and ignores the mouse)
+// and the input is cleared, as in retail; nothing else changes.  Full
+// screen (Windowed 0) and PauseWhenUnfocused 1 keep the retail handling.
+class LTCommandVarView
+{
+public:
+	uint8 m_pad_00[0x18];
+	float m_FloatVal;                              // 0x18
+};
+LTCommandVarView* con_FindVar(void* pState, char* pName);      // 0x0041b3e0
+class ConsoleState;
+extern ConsoleState g_ClientConsoleState;                      // 0x004b2f00
+
+static int s_bP1KeptRunning;   // the focus went with the game still running
+
+static int P1_KeepRunningUnfocused()
+{
+	LTCommandVarView* pVar;
+
+	pVar = con_FindVar(&g_ClientConsoleState, "Windowed");
+	if (!pVar || pVar->m_FloatVal != 1.0f)
+		return 0;
+
+	pVar = con_FindVar(&g_ClientConsoleState, "PauseWhenUnfocused");
+	if (pVar && pVar->m_FloatVal != 0.0f)
+		return 0;
+
+	return 1;
+}
+
+// WM_ACTIVATEAPP: nonzero when handled here (the retail handling is then
+// skipped).
+static int P1_OnActivateApp(WPARAM wParam)
+{
+	if (wParam)
+	{
+		if (!s_bP1KeptRunning)
+			return 0;
+
+		s_bP1KeptRunning = 0;
+
+		OutputDebugStringA("Regained focus (the game kept running).\n");
+		g_CluClientGlob.m_pClientMgr->m_pClientShell->OnEvent(7, 0);
+		g_CluClientGlob.m_pClientMgr->ClearInput();
+
+		g_CluClientGlob.m_bAppLostFocus = 0;
+		g_CluClientGlob.m_nUnknown60 = 1;
+
+		if (g_CluClientGlob.m_pClientMgr->m_pUnknown1614)
+			g_CluClientGlob.m_pClientMgr->m_pUnknown1614->OnFocusGained();
+
+		return 1;
+	}
+
+	if (!P1_KeepRunningUnfocused())
+		return 0;
+
+	s_bP1KeptRunning = 1;
+
+	OutputDebugStringA("Losing focus (the game keeps running).\n");
+	g_CluClientGlob.m_pClientMgr->m_pClientShell->OnEvent(6, 0);
+	g_CluClientGlob.m_pClientMgr->ClearInput();
+
+	// m_bAppLostFocus stops the main loop's CursorCenter warp; the client
+	// stays active (m_nUnknown60 1), so the server is not paused.
+	g_CluClientGlob.m_bAppLostFocus = 1;
+
+	return 1;
+}
+#endif
+
 LRESULT CALLBACK clu_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	PAINTSTRUCT ps;
@@ -1031,6 +1111,10 @@ LRESULT CALLBACK clu_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			{
 				if (!g_CluClientGlob.m_nUnknown6c)
 				{
+#ifdef NOLFSRC_MODERN
+					if (P1_OnActivateApp(wParam))
+						return 0;
+#endif
 					if (wParam)
 					{
 						if (g_CluClientGlob.m_bAppLostFocus)

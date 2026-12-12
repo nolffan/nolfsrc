@@ -24,6 +24,10 @@
 //           Only the mouse is read here: in the new mode, joystick look
 //           (which the retail axis offsets included) is not read.
 //
+//           M-P1-34: in a window the game runs on while another window
+//           has the focus (clientwin.cpp); then the mouse is not the
+//           game's (P1Input_OnFocus).
+//
 //           VC6's headers predate raw input, so its types are declared
 //           here and its two functions are looked up in user32.dll.
 //
@@ -33,6 +37,7 @@
 
 #include "stdafx.h"
 #include "ClientUtilities.h"
+#include "InterfaceMgr.h"
 #include "cshell/p1_modern.h"
 
 extern HWND		g_hMainWnd;		// GameClientShell.cpp
@@ -103,6 +108,7 @@ namespace
 	};
 
 	bool	s_bCaptured		= false;	// the game has the mouse (no cursor)
+	bool	s_bFocus		= true;		// the game window has the focus (M-P1-34)
 	Mode	s_eMode			= MODE_OLD;	// how it is read while captured
 	LONG	s_nDX			= 0;		// raw counts since the last read
 	LONG	s_nDY			= 0;
@@ -194,9 +200,14 @@ namespace
 	}
 
 	// Hide the cursor, keep it inside the window, and park it in the
-	// middle so the first warp (cursor mode) measures nothing.
+	// middle so the first warp (cursor mode) measures nothing.  Not while
+	// another window has the focus (M-P1-34): P1Input_OnFocus does it on
+	// return.
 	void Confine()
 	{
+		if (!s_bFocus)
+			return;
+
 		RECT rc;
 		if (GetClientScreenRect(&rc))
 			ClipCursor(&rc);
@@ -310,7 +321,12 @@ void P1Input_GetAxisOffsets(float* pOffsets)
 
 	LONG nDX = 0, nDY = 0;
 
-	if (s_bCaptured && s_eMode == MODE_CURSOR)
+	if (!s_bFocus)
+	{
+		// M-P1-34: the game runs on in the background; the mouse is
+		// another window's (no warp)
+	}
+	else if (s_bCaptured && s_eMode == MODE_CURSOR)
 	{
 		POINT ptCentre, pt;
 		GetClientCentre(&ptCentre);
@@ -342,9 +358,42 @@ void P1Input_GetAxisOffsets(float* pOffsets)
 }
 
 // HookedWindowProc, before its own handling; the message still goes on to
-// the engine's procedure (which lets DefWindowProc clean up WM_INPUT).
-void P1Input_OnWindowMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+// the engine's procedure (which lets DefWindowProc clean up WM_INPUT),
+// unless this answers true with the result in *pResult.
+bool P1Input_OnWindowMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, LRESULT* pResult)
 {
+	if (!s_bFocus)
+	{
+		// M-P1-34: while another window has the focus the game runs on,
+		// but the mouse is not the game's: the cursor over the window is
+		// the arrow, and the menus do not see it move or click.
+		switch (uMsg)
+		{
+			case WM_SETCURSOR:
+				if (LOWORD(lParam) != HTCLIENT)
+					return false;
+				SetCursor(LoadCursor(NULL, IDC_ARROW));
+				*pResult = TRUE;
+				return true;
+
+			case WM_MOUSEMOVE:
+			case WM_LBUTTONDOWN:
+			case WM_LBUTTONUP:
+			case WM_LBUTTONDBLCLK:
+			case WM_RBUTTONDOWN:
+			case WM_RBUTTONUP:
+			case WM_RBUTTONDBLCLK:
+			case WM_MBUTTONDOWN:
+			case WM_MBUTTONUP:
+			case WM_MBUTTONDBLCLK:
+			case WM_CHAR:
+			case P1_WM_INPUT:
+				*pResult = DefWindowProc(hWnd, uMsg, wParam, lParam);
+				return true;
+		}
+		return false;
+	}
+
 	if (uMsg == P1_WM_INPUT)
 	{
 		if (s_bCaptured && s_eMode == MODE_RAW && s_pfnGetRawInputData)
@@ -356,6 +405,7 @@ void P1Input_OnWindowMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 		if (s_bCaptured && s_eMode != MODE_OLD && LOWORD(lParam) == HTCLIENT)
 			SetCursor(NULL);
 	}
+	return false;
 }
 
 void P1Input_OnWindowUnhooked()
@@ -368,8 +418,33 @@ void P1Input_OnWindowUnhooked()
 
 // LTEVENT_LOSTFOCUS / LTEVENT_GAINEDFOCUS: let the cursor go while another
 // window is in front, take it again on return.
+//
+// M-P1-34: in a window the game runs on in the background, so the cursor
+// must also be visible over other windows (and over ours): show it on the
+// way out; on return the interface gives the mouse back to the menus or
+// to play (UseCursor), as it was.
 void P1Input_OnFocus(bool bFocus)
 {
+	s_bFocus = bFocus;
+	ResetMotion();
+
+	if (IsWindowed())
+	{
+		if (!bFocus)
+		{
+			ClipCursor(NULL);
+			while (ShowCursor(TRUE) < 0)
+				;
+		}
+		else if (g_pInterfaceMgr)
+		{
+			g_pInterfaceMgr->UseCursor(g_pInterfaceMgr->IsCursorUsed());
+			g_pLTClient->Cursor()->RefreshCursor();
+			ResetMotion();
+		}
+		return;
+	}
+
 	if (!s_bCaptured || s_eMode == MODE_OLD)
 		return;
 
@@ -377,6 +452,4 @@ void P1Input_OnFocus(bool bFocus)
 		Confine();
 	else
 		ClipCursor(NULL);
-
-	ResetMotion();
 }

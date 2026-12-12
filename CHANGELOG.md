@@ -12,6 +12,16 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **The game keeps running in the background.** In a window or a
+  borderless window, the game stopped when another window got the focus
+  (Alt+Tab, or a click on another window): the picture stopped, some
+  sounds continued, and on return the screen was black for a short time.
+  Now, in a window or a borderless window, the game keeps running and
+  drawing while it does not have the focus, and the return is immediate.
+  While another window has the focus, the game ignores the keyboard, the
+  mouse and the controller, and the cursor is free and visible. Full
+  screen stops as before. To stop the game in a window too, set
+  `PauseWhenUnfocused 1` in the console. (M-P1-34. Refs issue #70)
 - **Mirrors work with the Direct3D 9 and OpenGL renderers.** With
   `d3d9.ren` (the default) or `opengl.ren`, a mirror showed only a grey
   surface, whatever the "Mirrors" option. Now these renderers draw mirrors

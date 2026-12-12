@@ -50,6 +50,7 @@ the modern build.
 | `NoFunMenus` | 0 | 1 always shows the plain main menu. Otherwise it has a winter Cate from 15 to 31 December and a casual Cate on Fridays. |
 | `WindowMode` | 1 | Only applies when `Windowed` is 1: 2 is a borderless window at the desktop's resolution, anything else a framed window. Display options: "Window mode". |
 | `Windowed` | 0 | 1 runs in a window (retail variable; Display options now sets it). |
+| `PauseWhenUnfocused` | 0 | In a window or a borderless window: 0 keeps the game running when another window has the focus; 1 stops it as retail does (the picture stops, the sounds and the game pause, and the screen goes black for a short time on return). Full screen always stops. |
 | `OldMouseLook` | 0 | 1 uses retail's mouse look (DirectInput, re-centring the cursor) instead of raw mouse input. Mouse options: "Legacy mouse look". |
 | `NoRawInput` | 0 | 1 keeps the new mouse look but reads the cursor's movement instead of raw input. It is also used automatically when raw input is unavailable. |
 | `CrouchToggle` | 0 | 1: one press of Duck crouches, the next stands up (Duck still works as a hold while swimming, on a ladder or on a vehicle). Game options: "Toggle crouch". |
@@ -210,7 +211,7 @@ the modern build.
 | `TimeScale` | 1 | Server: game speed. |
 | `WorldTime`, `WorldTimeSpeed` | -1, -1 | Server: force the hour of day, and how fast it passes. |
 | `UpdateServer` | | See the `UpdateServer` command: 0 freezes the local world. |
-| `alwaysfocused` | 0 | 1 keeps the game running while its window is in the background. |
+| `alwaysfocused` | 0 | 1 keeps the local server running while the game window does not have the focus. The renderer still stops. In the modern build a window does not stop at all (see `PauseWhenUnfocused`). |
 | `HighPriority` | 0 | 1 runs the game at high process priority. |
 | `ErrorLog`, `AlwaysFlushLog` | 0 | Write errors to a log file; flush it after every line. |
 | `LatencySim`, `DropRate` | 0 | Simulate network lag and packet loss. |

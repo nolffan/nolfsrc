@@ -52,9 +52,9 @@ void	P1Timing_SendDontLockServer(bool bHosting);	// M-P1-02, on joining a game
 
 void	P1Input_UseCursor(bool bUseCursor);			// from CInterfaceMgr::UseCursor
 void	P1Input_GetAxisOffsets(float* pOffsets);	// yaw, pitch, (unused) for the camera
-void	P1Input_OnWindowMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
+bool	P1Input_OnWindowMessage(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, LRESULT* pResult);	// true: answered
 void	P1Input_OnWindowUnhooked();
-void	P1Input_OnFocus(bool bFocus);
+void	P1Input_OnFocus(bool bFocus);				// LOSTFOCUS / GAINEDFOCUS (M-P1-34)
 
 // p1_window.cpp -- M-P1-06 window placement, M-P1-22 window mode.
 
