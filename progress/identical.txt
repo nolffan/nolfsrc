@@ -12361,6 +12361,7 @@ d3d.ren	sub_10035bb4
 d3d.ren	sub_10035bd4
 d3d.ren	sub_10035c00
 d3d.ren	sub_10035c30
+d3d.ren	sub_10035e20
 d3d.ren	sub_10036130
 d3d.ren	sub_100361c0
 d3d.ren	sub_10036254
@@ -13794,6 +13795,7 @@ lithtech.exe	sub_42c130
 lithtech.exe	sub_42c2a0
 lithtech.exe	sub_42c310
 lithtech.exe	sub_42c5f0
+lithtech.exe	sub_42c6d0
 lithtech.exe	sub_42ca60
 lithtech.exe	sub_42cab0
 lithtech.exe	sub_42cac0

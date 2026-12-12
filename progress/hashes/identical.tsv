@@ -773,7 +773,7 @@ C	CShell.dll	10008450	5	cyclectrl.obj:?ResetAnimation@CLTGUIFadeColorCtrl@@UAEXX
 C	CShell.dll	10008470	30	cyclectrl.obj:?OnRight@CLTGUIOnOffCtrl@@UAEIXZ	-	a8cfb9da68ee95c2f95d5e2f86419da791bf98663a9d7130d6e6bc5ec0fcb6a6
 C	CShell.dll	10008490	5	folderadvdisplay.obj:_$E92	1+4	e8ebd827d1f36d7cfa5e5220610aa6370284d1589989363f48ac40166362d449
 C	CShell.dll	100084a0	20	folderadvdisplay.obj:_$E91	1+4,7+4,15+4	a1d2ec5b69c20b22455d5ca950174e5419e0e82b2ff7371d5d31d4c49374b509
-C	CShell.dll	100084c0	19	folderadvdisplay.obj:?AreYouSureCallBack@?%.\FolderAdvDisplay.cpp250768782@@YAXIPAX@Z	14+4	834bc08f97be0ee4b7ef9b37dd78fdc5dc57e16a6d3fd26ce54142cce6eaae8a
+C	CShell.dll	100084c0	19	folderadvdisplay.obj:?AreYouSureCallBack@?%.\FolderAdvDisplay.cpp241829@@YAXIPAX@Z	14+4	834bc08f97be0ee4b7ef9b37dd78fdc5dc57e16a6d3fd26ce54142cce6eaae8a
 C	CShell.dll	100084e0	92	folderadvdisplay.obj:??0CFolderAdvDisplay@@QAE@XZ	4+4,12+4	a5a79aff5ce8e18946b0acabaa86a8141be45766bbea944f7d5991891ca7a36f
 C	CShell.dll	10008540	30	folderadvdisplay.obj:??_GCFolderAdvDisplay@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	CShell.dll	10008560	79	folderadvdisplay.obj:??1CFolderAdvDisplay@@UAE@XZ	3+4,9+4,17+4,31+4,44+4,59+4,71+4	e553b9c1b02bc4ce2b5d1cefe7b55886f3fafd4a786136f4d1e602c9f4373bb2
@@ -806,7 +806,7 @@ C	CShell.dll	10009bc0	11	folderbriefing.obj:??1CFolderBriefing@@UAE@XZ	2+4,7+4	0
 C	CShell.dll	10009bd0	221	folderbriefing.obj:?Build@CFolderBriefing@@UAEIXZ	7+4,14+4,32+4,46+4,96+4,103+4,121+4,135+4,151+4,174+4,188+4,214+4	3f16010f43541bd15ee0fbcc33af1f7654f31c85a1825bbaf3ce9b8b69c1de3a
 C	CShell.dll	10009cb0	32	folderbriefing.obj:?Escape@CFolderBriefing@@UAEXXZ	19+4,26+4	3b5dac23e3784ceeb2f834b86b07c66e29bd3c8d27d2ad4eb64c65f1111b16c2
 C	CShell.dll	10009cd0	415	folderbriefing.obj:?OnFocus@CFolderBriefing@@UAEXI@Z	32+4,43+4,56+4,69+4,74+4,80+4,92+4,112+4,140+4,146+4,167+4,173+4,202+4,209+4,215+4,230+4,250+4,275+4,291+4,299+4,309+4,336+4,367+4,378+4,392+4,400+4	445608bb31cc453c2585eab604631b16acb5b6c3e584728333baf9eb35e85b7b
-C	CShell.dll	10009e70	19	foldercontrols.obj:?ConfirmCallBack@?%.\FolderControls.cpp967124959@@YAXIPAX@Z	14+4	834bc08f97be0ee4b7ef9b37dd78fdc5dc57e16a6d3fd26ce54142cce6eaae8a
+C	CShell.dll	10009e70	19	foldercontrols.obj:?ConfirmCallBack@?%.\FolderControls.cpp1560520453@@YAXIPAX@Z	14+4	834bc08f97be0ee4b7ef9b37dd78fdc5dc57e16a6d3fd26ce54142cce6eaae8a
 C	CShell.dll	10009e90	38	foldercontrols.obj:??0CFolderControls@@QAE@XZ	4+4,12+4	7a2a6437ed046ab80150bece2a20f8acfba852365ae853c65932792c4db93a99
 C	CShell.dll	10009ec0	30	particlesystemfx.obj:??_GPLFXCREATESTRUCT@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	CShell.dll	10009ee0	11	foldercontrols.obj:??1CFolderControls@@UAE@XZ	2+4,7+4	01b1fcd329fa67d4211e72b4f783e6c91d0036165a955ec0b75bf63a21387313
@@ -894,7 +894,7 @@ C	CShell.dll	1000d940	11	folderdifficulty.obj:??1CFolderDifficulty@@UAE@XZ	2+4,7
 C	CShell.dll	1000d950	335	folderdifficulty.obj:?Build@CFolderDifficulty@@UAEIXZ	12+4,37+4,49+4,74+4,86+4,111+4,123+4,148+4,160+4,166+4,176+4,190+4,200+4,205+4,217+4,228+4,233+4,240+4,250+4,255+4,262+4,271+4,293+4,316+4,323+4	9256bc031b0abd72711a676ca04617028cd5fd70a471fb1c87aeb468898c91f5
 C	CShell.dll	1000daa0	100	folderdifficulty.obj:?OnCommand@CFolderDifficulty@@MAEKKKK@Z	15+4,35+4,40+4,46+4,53+4,77+4,84+16	14921d12e0c7529efe0970833f0e1e130b2afe7c1f9d87f8e697328a49698aa2
 C	CShell.dll	1000db10	46	folderdifficulty.obj:?OnFocus@CFolderDifficulty@@UAEXI@Z	13+4,29+4,37+4	c6fdfc40a8d1565dc763c09fa157f955d6250597c2943fe80146641b3daae90e
-C	CShell.dll	1000db40	19	folderdisplay.obj:?AreYouSureCallBack@?%.\FolderDisplay.cpp175337121@@YAXIPAX@Z	14+4	834bc08f97be0ee4b7ef9b37dd78fdc5dc57e16a6d3fd26ce54142cce6eaae8a
+C	CShell.dll	1000db40	19	folderdisplay.obj:?AreYouSureCallBack@?%.\FolderDisplay.cpp325146413@@YAXIPAX@Z	14+4	834bc08f97be0ee4b7ef9b37dd78fdc5dc57e16a6d3fd26ce54142cce6eaae8a
 C	CShell.dll	1000db60	76	folderdisplay.obj:?FolderDisplayCompare@@YAHPBX0@Z	-	fd6ba1bc1060c3500aa6a504f680aaa8d79ff829f21d82b2a3590587f8ad16ef
 C	CShell.dll	1000dbb0	266	folderdisplay.obj:??0CFolderDisplay@@QAE@XZ	3+4,9+4,17+4,31+4,43+4,102+4,107+4,169+4,174+4,247+4,258+4	ef7b707f6f41c2f426423b494c9bb33db4e85ec0910026ae5c21c8d9eb1643bb
 C	CShell.dll	1000dcc0	30	folderdisplay.obj:??_GCFolderDisplay@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
@@ -1236,7 +1236,7 @@ C	CShell.dll	10021530	416	folderload.obj:?OnCommand@CFolderLoad@@MAEKKKK@Z	57+4,
 C	CShell.dll	100216d0	1267	folderload.obj:?BuildSavedLevelList@CFolderLoad@@IAEXXZ	27+4,34+4,50+4,68+4,73+4,78+4,104+4,129+4,159+4,180+4,194+4,223+4,229+4,235+4,263+4,284+4,298+4,303+4,314+4,339+4,372+4,378+4,393+4,407+4,412+4,428+4,446+4,451+4,456+4,461+4,507+4,537+4,558+4,572+4,601+4,607+4,613+4,641+4,662+4,676+4,682+4,693+4,718+4,751+4,757+4,772+4,788+4,809+4,823+4,850+4,856+4,869+4,886+4,916+4,946+4,951+4,973+4,979+4,984+4,1012+4,1052+4,1058+4,1064+4,1093+4,1116+4,1130+4,1136+4,1147+4,1172+4,1205+4,1211+4,1226+4	b113855d04b198952dd5173d8637cd1f207eb712c045145f1c27e6b1a0483cef
 C	CShell.dll	10021bd0	660	folderload.obj:?ParseSaveString@CFolderLoad@@IAEXPADPAUSaveGameData@@I@Z	46+4,52+4,57+4,68+4,73+4,82+4,123+4,137+4,152+4,157+4,166+4,191+4,204+4,221+4,250+4,264+4,279+4,373+4,379+4,418+4,424+4,438+4,466+4,481+4,487+4,493+4,520+4,542+4,562+4,578+4,584+4,590+4,608+4,643+4	eaf531ff27a1f580a331dca1a6822c949b5d84b526683568bd12ef2f5a90b518
 C	CShell.dll	10021e70	42	folderload.obj:?HandleKeyDown@CFolderLoad@@UAEIHH@Z	35+4	1fdbe677d8f95dcb2c7355be51ce04569454c0b57670788b931b13afa2f65a9c
-C	CShell.dll	10021ea0	28	foldermain.obj:?QuitCallBack@?%.\FolderMain.cpp1990927327@@YAXIPAX@Z	-	3c847c8873a6682af2b6cc3c5ac85e8a00a22a0ea11fd5b249d08e23f270f367
+C	CShell.dll	10021ea0	28	foldermain.obj:?QuitCallBack@?%.\FolderMain.cpp1852022663@@YAXIPAX@Z	-	3c847c8873a6682af2b6cc3c5ac85e8a00a22a0ea11fd5b249d08e23f270f367
 C	CShell.dll	10021ec0	44	foldermain.obj:??0CFolderMain@@QAE@XZ	4+4,36+4	0b3bc6a69da2c25fd1985b744f30a71ac401296309eafb01494c9e297a1a5f45
 C	CShell.dll	10021ef0	30	foldermain.obj:??_GCFolderMain@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	CShell.dll	10021f10	103	foldermain.obj:??1CFolderMain@@UAE@XZ	3+4,9+4,17+4,31+4,37+4,83+4,95+4	1ab1fb6ed024681a47e754b4d2ad703145a4c3d0b5aad5bb1893665f59c6d27b
@@ -1395,7 +1395,7 @@ C	CShell.dll	100277a0	11	folderoptions.obj:??1CFolderOptions@@UAE@XZ	2+4,7+4	01b
 C	CShell.dll	100277b0	222	folderoptions.obj:?Build@CFolderOptions@@UAEIXZ	6+4,28+4,40+4,62+4,74+4,99+4,111+4,136+4,148+4,173+4,185+4,192+4,211+4	059f3085b00416f348c27579a7f5d75e3bebca336e352fc4eb2085cef0f2ca33
 C	CShell.dll	10027890	148	folderoptions.obj:?OnCommand@CFolderOptions@@MAEKKKK@Z	15+4,25+4,43+4,61+4,79+4,97+4,121+4,128+20	e27873fa12fbfd7c862668669655058cade8fe6fb09daa0a79ba74b441434a58
 C	CShell.dll	10027930	54	folderoptions.obj:?OnFocus@CFolderOptions@@UAEXI@Z	15+4,23+4,37+4,45+4	206ac123ee4c0fc746c378936922f0c724e0d2aff188dea08a0781dddd477938
-C	CShell.dll	10027970	19	folderperformance.obj:?AreYouSureCallBack@?%.\FolderPerformance.cpp2074018378@@YAXIPAX@Z	14+4	834bc08f97be0ee4b7ef9b37dd78fdc5dc57e16a6d3fd26ce54142cce6eaae8a
+C	CShell.dll	10027970	19	folderperformance.obj:?AreYouSureCallBack@?%.\FolderPerformance.cpp1860822795@@YAXIPAX@Z	14+4	834bc08f97be0ee4b7ef9b37dd78fdc5dc57e16a6d3fd26ce54142cce6eaae8a
 C	CShell.dll	10027990	32	folderperformance.obj:??0CFolderPerformance@@QAE@XZ	4+4,12+4	3d84ce8139e27688c97a5a2870f5d9ea6b60a08b1ba372fb1ed8fccf78eed213
 C	CShell.dll	100279b0	30	particlesystemfx.obj:??_GRANDOMSPARKSCREATESTRUCT@@UAEPAXI@Z	4+4,17+4	b40481af87cc4bcd23da7d559dd5ce54f616e2f51cadc2008081b4c4e057f65d
 C	CShell.dll	100279d0	11	folderperformance.obj:??1CFolderPerformance@@UAE@XZ	2+4,7+4	01b1fcd329fa67d4211e72b4f783e6c91d0036165a955ec0b75bf63a21387313
@@ -1432,7 +1432,7 @@ C	CShell.dll	1002a3b0	1071	folderplayer.obj:?BuildModelList@CFolderPlayer@@IAEXX
 C	CShell.dll	1002a7e0	50	folderplayer.obj:?ClearModelList@CFolderPlayer@@IAEXXZ	14+4,29+4,45+4	099b7ceffc97afa2193f244180408048b9417c99989971adf078e68f550eee33
 C	CShell.dll	1002a820	42	folderplayer.obj:?OnLButtonUp@CFolderPlayer@@UAEIHH@Z	35+4	5973616331d97658cddf3b7612e5e60a5a3ad3004115b1b057cc0936578f7ceb
 C	CShell.dll	1002a850	200	folderplayer.obj:?Init@?$CMoArray@VCString@@VDefaultCache@@@@QAEHKK@Z	25+4,30+4,96+4,115+4,121+4,150+4,155+4	eab2ee8b4012e1595deb35c44deff6085b83a4e6f3d219942842b8d4c6d59d58
-C	CShell.dll	1002a920	31	foldersave.obj:?OverwriteCallBack@?%.\FolderSave.cpp2093420788@@YAXIPAX@Z	-	452cc3003e892d83746d2630bee1cb827c30bd4441631e25bdafa5980aa27149
+C	CShell.dll	1002a920	31	foldersave.obj:?OverwriteCallBack@?%.\FolderSave.cpp226993218@@YAXIPAX@Z	-	452cc3003e892d83746d2630bee1cb827c30bd4441631e25bdafa5980aa27149
 C	CShell.dll	1002a940	28	foldersave.obj:??0CFolderSave@@QAE@XZ	4+4,10+4	1fe49b9ec1d0984ca5628748a579871ed4df9e8ca7e3e8c2dad63481a146cc72
 C	CShell.dll	1002a980	11	foldersave.obj:??1CFolderSave@@UAE@XZ	2+4,7+4	01b1fcd329fa67d4211e72b4f783e6c91d0036165a955ec0b75bf63a21387313
 C	CShell.dll	1002a990	108	foldersave.obj:?Build@CFolderSave@@UAEIXZ	6+4,13+4,39+4,46+4,69+4,102+4	85e3ec7420970bdacad36c47c5b1a3f84d32e9c3e1407637b2135c71de9c54e1
@@ -12365,6 +12365,7 @@ C	d3d.ren	10035bb4	24	d3dr2c.obj:?sub_10035bb4@C10035bb4@@QAEPAV1@XZ	5+4	347391c
 C	d3d.ren	10035bd4	44	w18_10035a70_osoiqip.obj:?sub_10035bd0$@C10035a70@@QAEXXZ	-	853ef12daad0a61f6cbf26c8bb783a0495f975b7c34344061e2b6fa093a9b9da
 C	d3d.ren	10035c00	40	w18_1001d180_os.obj:?sub_10035c00@C10035a70@@QAEXPAK0@Z	-	e07ce470196fcd6e9465a3b20ce4617677349bb8b35eb13ccdbaa88a5e4e65d6
 C	d3d.ren	10035c30	492	d3dr3d.obj:?sub_10035c30@C10035c30@@QAEJXZ	14+4	669dd0c88d1bdcea72625c16a2ce2301a4c458a796c82e3923a42a0d80d22981
+C	d3d.ren	10035e20	780	w18_10035e20_osoi.obj:?sub_10035e20@C10035e20@@QAEJKKKE@Z	27+4,367+4,373+4,379+4,385+4,455+4,461+4,467+4,473+4,479+4,485+4,491+4,497+4,503+4,514+4,519+4,524+4,529+4,534+4,540+4,546+4,580+4	55b492605feb650415b6b6e4112fd36d78ce5688b79b4418ec47a91534ed87e3
 C	d3d.ren	10036130	144	d3dr5b.obj:?sub_10036130@CBlit10036130@@QAEJKK@Z	19+4,52+4,108+4,126+4	4a50ccf6aa43af168ffe7a0912f73fb0ee5187a298e8bbb4e19c4ca7fec4ef50
 C	d3d.ren	100361c0	144	d3dr5b.obj:?sub_100361c0@CBlit10036130@@QAEJKK@Z	19+4,52+4,108+4,126+4	984dede327842b011435e5f5315afd209cbba36ddfe2a77dee4bc0b8e0b4b845
 C	d3d.ren	10036254	64	d3dr2b.obj:?sub_10036254@Node10036254@@QAEPAU1@KPAU1@@Z	14+4,30+4	196cdda14fb0353ba7e61c1109f627758f6afab77ff579eb0e1aff65aa25c077
@@ -13798,6 +13799,7 @@ C	lithtech.exe	0042c130	365	demodtx.obj:?StartPlayback@CDemoMgrQ42C@@QAEKPAD0K@Z
 C	lithtech.exe	0042c2a0	105	demodtx.obj:?Stop@CDemoMgrQ42C@@QAEXXZ	68+4	aff2df8f2538c8878d5b5f016ed6a9fde584c510ac72a82b455749d0d6a04bf7
 C	lithtech.exe	0042c310	729	demodtx.obj:?GatherInput@CDemoMgrQ42C@@QAEKPAH000I@Z	42+4,121+4,126+4,315+4,320+4	9f839219fd7cab4d0b0af83c2d77c313d253ad1a966eca56c05581c17123d8ab
 C	lithtech.exe	0042c5f0	212	clientmgr3.obj:?Sub42c5f0@CCmgDemoMgr@@QAEKXZ	33+4,41+4,51+4,68+4,102+4,203+4	72516d6148960f126940e5c0ba8f9f1ab9452a3e9bcea61242a4fe3016c18981
+C	lithtech.exe	0042c6d0	899	demodtx.obj:?Sub42c6d0@CDemoMgrQ42C@@QAEKH@Z	62+4,106+4,111+4,129+4,134+4,140+4,164+4,170+4,190+4,196+4,217+4,223+4,244+4,249+4,255+4,283+4,314+4,319+4,360+4,367+4,382+4,393+4,398+4,404+4,410+4,420+4,432+4,442+4,448+4,458+4,468+4,476+4,481+4,487+4,493+4,509+4,518+4,529+4,534+4,539+4,555+4,560+4,568+4,596+4,636+4,642+4,660+4,678+4,723+4,754+4,759+4,771+4,785+4,795+4,805+4,813+4,855+4,860+4,870+4	b9082cceafd3f1647a90c4a8047942829fb469c5e0a05d750af49c4712dcfec7
 C	lithtech.exe	0042ca60	71	demodtx.obj:?dm_PrintQ42C@@YAXPADZZ	30+4,40+4,45+4,55+4,60+4	cac00b84632455dcefb9f91ff15515de79d53aa1dd781e96155c995b172410bf
 C	lithtech.exe	0042cab0	10	dhash.obj:_$E4	1+4,6+4	1db2cfb482da387c49ebc1107870f443493c308a8615703854595be31329563a
 C	lithtech.exe	0042cac0	30	dhash.obj:_$E1	7+4,13+8,22+4	43661c5a2efdd89c5f6a23a61fc522dc59d25851f9343d6da66e165fdb1883bd
