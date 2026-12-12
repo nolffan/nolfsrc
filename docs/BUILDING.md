@@ -369,8 +369,8 @@ on its `miles6-fixes` branch: upstream's v0.4.0 with our fixes as commits,
 each with its tests and changelog entry, as upstream takes them, and offered
 upstream as a pull request. A fix for a project we have no fork of can be a
 patch in `ext/patches/<project>/`, applied in order to a copy of the source
-in `out/ext/` (`build/ext.sh`; none today). The OpenMiles fixes, five, each
-make it behave as Miles 6.0i does, or better:
+in `out/ext/` (`build/ext.sh`; none today). The OpenMiles fixes for NOLF,
+seven, each make it behave as Miles 6.0i does, or better:
 
 * Sample user data: `AIL_init_sample` cleared a sample handle's user data, which the
   engine relies on to recycle its voices -- the game ran out of voices after
@@ -409,6 +409,20 @@ make it behave as Miles 6.0i does, or better:
   66 ms of its start for as long as it moved, a rattling drill (issue
   #31). Miles 6.0i loops at the start of the block an offset falls in, as
   recorded in-game, and OpenMiles now does the same.
+* ASI decoding: `AIL_decompress_ASI` and the ASI stream provider decoded
+  every MP3 to 16-bit stereo at 44100 Hz. A mono or 22050 Hz sound (most
+  of NOLF's dialogue and many effects) came back two or four times its
+  size, with a header that described the converted sound. Miles 6.0i
+  gives the source's own channels and rate. OpenMiles now does the same.
+* Clipping: the mix went to a floating-point device without a clip, so a
+  sum above full scale was clipped, or not, by what came after it. Miles
+  6.0i saturates the mix to full scale. OpenMiles now clips each mixed
+  block to full scale before it leaves the mixer.
+
+The branch also has two fixes for other LithTech engines (Aliens vs.
+Predator 2): the 3D provider's "Maximum supported samples" and "EAX
+environment selection" attributes, and stream handles named with four
+backslashes. They do not change what NOLF does.
 
 Send such fixes upstream too (OpenMiles' are on its branch for that).
 
