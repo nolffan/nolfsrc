@@ -771,6 +771,46 @@ removes the old binding of a key by the key's name.
 
 ---
 
+### After a mirror, the main view draws the mirror's translucent objects
+`sub_10026728` (d3d.ren, the mirror pass) · `src/engine/d3d/w28_100256d0_qipni.cpp`; `sub_1004fbc0` (d3d.ren) · `src/engine/d3d/w7_100500a0_qip.cpp`
+
+> **Not fixed in `d3d7.ren`.** The modern build's own renderers,
+> `d3d9.ren` (the default) and `opengl.ren`, draw the mirrors with a
+> second set of objects for the view through the mirror, so the main view
+> keeps its own (MODERN.md, M-P0-07). `d3d7.ren` is the retail renderer
+> and still has the problem.
+
+`d3d.ren` draws a mirror from the middle of the main view's object pass
+(`sub_1004fbc0`): after the solid and the chromakey objects, the mirror
+hook (`g_1008ef80`) runs, and then the pass draws the translucent objects
+from the renderer's object sets. The view through the mirror is a full
+`r_FullDrawScene` (`sub_10029890`): each object type's PreFrame
+(`sub_10050390`) and the visibility walk from the mirror fill the object
+sets again, and its own `sub_1004fbc0` makes the draw sets (for example
+`sub_1005d9c0`, which fills the set at +0x284) from them. These are the
+sets that the main view's pass reads after the hook. Thus in a frame that
+draws a mirror, the main view draws the translucent objects (sprites,
+particle systems, translucent models and world models) that the mirror's
+walk found in the mirror's small frustum, and not the ones that it found
+itself. This was found in the code; it was not looked for in play.
+
+### Inside a mirror, the screen's tint is applied twice
+`sub_10026728` (d3d.ren, the mirror pass) and `sub_10029890` · `src/engine/d3d/w28_100256d0_qipni.cpp`
+
+> **Not fixed in `d3d7.ren`.** The modern build's own renderers,
+> `d3d9.ren` (the default) and `opengl.ren`, do not draw the screen
+> passes in the view through a mirror (MODERN.md, M-P0-07). `d3d7.ren`
+> is the retail renderer and still has the problem.
+
+The view through a mirror is a full `r_FullDrawScene` (`sub_10029890`),
+and that ends with the scene's light scale and light add passes
+(`sub_10025db0`, `sub_10025890`): the tint of the whole screen, for
+example the red of damage. The stencil test is still on, so they cover
+the mirror's outline. Then the main view draws them again over the whole
+screen. Thus a mirror gets the tint twice. A screenshot of M08S02's
+puddle mirror while the player takes damage shows it: the puddle is much
+redder than the rest of the screen.
+
 ## Crashes and corruption: checks that are missing
 
 ### `GetMovementData` reads one past its table, and the word there is a NaN

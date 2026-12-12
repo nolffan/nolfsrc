@@ -29,7 +29,7 @@ TEST_LEVELS ?= T01S01 M03S01
 TEST_RES ?=
 # make test-renderers: <level>:<script> scenes (build/scenes/), and the
 # renderers, the first the reference the others are put beside
-TEST_SCENES ?= T01S02:build/scenes/T01S02-bottle.txt
+TEST_SCENES ?= T01S02:build/scenes/T01S02-bottle.txt M07S01:build/scenes/M07S01-mirror.txt
 TEST_RENDERERS ?= d3d7.ren d3d9.ren opengl.ren
 # Parallel compile jobs inside the build (build/build.mk); empty: one per CPU
 JOBS ?=

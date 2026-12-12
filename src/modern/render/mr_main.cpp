@@ -218,6 +218,7 @@ MRVar g_Vars[CV_Count] = {
     { "EnvPanSpeed", 0.0005f }, { "EnvMapPolyGrids", 1 },
     { "MaxModelShadows", 1 }, { "ModelShadowAlpha", 230 }, { "ModelShadowOffset", 0.05f },
     { "Antialiasing", 0 },
+    { "DrawPortals", 1 }, { "PortalLightmap", 1 },
 };
 
 // Find a variable, creating it with its default if the engine has none
@@ -475,6 +476,8 @@ static void r_RenderCommand(int argc, char** argv)
                  g_RDCaps.nMaxTextureSize, g_RDCaps.nTextureUnits, g_RDCaps.bS3TC ? "yes" : "no",
                  g_RDCaps.bAniso ? "yes" : "no", g_RDCaps.fMaxAniso, g_RDCaps.nSamples);
     }
+    else if (!_stricmp(argv[0], "mirrors"))
+        mr_ListSceneMirrors();
 }
 
 // Named objects for the engine. The screen-mode movie players want

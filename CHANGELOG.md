@@ -12,6 +12,13 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **Mirrors work with the Direct3D 9 and OpenGL renderers.** With
+  `d3d9.ren` (the default) or `opengl.ren`, a mirror showed only a grey
+  surface, whatever the "Mirrors" option. Now these renderers draw mirrors
+  as `d3d.ren` does: you see the room and yourself in the washroom mirrors,
+  the bar's mirror and a puddle. Turn on "Mirrors" in Advanced Display
+  options (at 32 bits). The renderers also clip the reflection at the
+  mirror's plane. (M-P0-07. Refs issue #71)
 - **X on a controller closes a popup again.** When you picked up an
   intelligence item with a controller, X (Activate) did not close its
   text, and B closed it but also made you crouch. Now X, A, B and Start

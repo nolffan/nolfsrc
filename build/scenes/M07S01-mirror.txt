@@ -1,0 +1,38 @@
+# M07S01-mirror.txt -- a scene for build/playtest.sh (make test-renderers):
+# a washroom mirror of M07S01 (MODERN.md M-P0-07, issue #71), from in front
+# of it, with the player's reflection in it; then the same with DrawPortals
+# 0 (the mirror's texture only) and 1 again. Before M-P0-07, d3d9.ren and
+# opengl.ren drew the mirror's texture only. The game's performance level
+# sets DrawPortals as the game starts, so the scene sets it in the console.
+window 180
+skipcine 120
+key grave
+wait 1
+type mpgod
+key Return
+wait 0.5
+type DrawPortals 1
+key Return
+wait 0.5
+type SetPos 832 -75 -60 180 0
+key Return
+wait 1
+key grave
+wait 5
+shot mirror
+key grave
+wait 1
+type DrawPortals 0
+key Return
+wait 0.5
+key grave
+wait 4
+shot portals-off
+key grave
+wait 1
+type DrawPortals 1
+key Return
+wait 0.5
+key grave
+wait 4
+shot portals-on

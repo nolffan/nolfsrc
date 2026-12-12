@@ -262,6 +262,10 @@ bool rd_CreateDevice(void* hWnd, uint32_t nWidth, uint32_t nHeight, bool bWindow
         pSwapInterval(nSwapInterval);
 
     g_RDCaps.nSamples = nSamples > 1 ? gl_CreateTarget(nSamples) : 1;
+    // (of the target drawn into: the multisampled one's, or the window's)
+    GLint nStencil = 0;
+    glGetIntegerv(GL_STENCIL_BITS, &nStencil);
+    g_RDCaps.bStencil = nStencil >= 8;
 
     // The state every draw starts from (r_SetStartingRenderStates).
     glViewport(0, 0, nWidth, nHeight);
@@ -321,11 +325,28 @@ void rd_PrintInfo(void (*pPrint)(const char* pFormat, ...))
 // ---- state ----------------------------------------------------------------------------
 
 static const GLenum s_Caps[RD_CAP_COUNT] = {
-    GL_BLEND, GL_ALPHA_TEST, GL_DEPTH_TEST, GL_FOG, GL_SCISSOR_TEST, GL_TEXTURE_2D, GL_DEPTH_CLAMP
+    GL_BLEND, GL_ALPHA_TEST, GL_DEPTH_TEST, GL_FOG, GL_SCISSOR_TEST, GL_TEXTURE_2D, GL_DEPTH_CLAMP,
+    GL_STENCIL_TEST
 };
 void rd_Enable(RDCap eCap)  { glEnable(s_Caps[eCap]); }
 void rd_Disable(RDCap eCap) { glDisable(s_Caps[eCap]); }
-void rd_CullBack(bool bOn) { if (bOn) { glCullFace(GL_BACK); glFrontFace(GL_CW); glEnable(GL_CULL_FACE); } else glDisable(GL_CULL_FACE); }
+static bool s_bFrontFlip;
+void rd_CullBack(bool bOn)
+{
+    if (bOn)
+    {
+        glCullFace(GL_BACK);
+        glFrontFace(s_bFrontFlip ? GL_CCW : GL_CW);
+        glEnable(GL_CULL_FACE);
+    }
+    else
+        glDisable(GL_CULL_FACE);
+}
+void rd_FrontFaceFlip(bool bFlip)
+{
+    s_bFrontFlip = bFlip;
+    glFrontFace(bFlip ? GL_CCW : GL_CW);
+}
 
 void rd_BlendFunc(RDBlend eSrc, RDBlend eDst)
 {
@@ -410,6 +431,37 @@ static void gl_DrawNear(void)
 }
 void rd_Scissor(int x, int y, int w, int h)  { glScissor(x, s_nHeight - y - h, w, h); }
 
+void rd_StencilFunc(RDStencilFunc eFunc, int nRef)
+{
+    glStencilFunc(eFunc == RD_STENCIL_EQUAL ? GL_EQUAL : GL_ALWAYS, nRef, 0xff);
+}
+
+void rd_StencilOp(RDStencilOp ePass)
+{
+    glStencilOp(GL_KEEP, GL_KEEP, ePass == RD_STENCIL_REPLACE ? GL_REPLACE : ePass == RD_STENCIL_ZERO ? GL_ZERO : GL_KEEP);
+}
+
+// glClipPlane takes the plane through the inverse of the modelview it is
+// given under: under the identity it is in eye space as it is.
+void rd_ClipPlane(const float* pPlane)
+{
+    if (!pPlane)
+    {
+        glDisable(GL_CLIP_PLANE0);
+        return;
+    }
+    GLdouble eq[4] = { pPlane[0], pPlane[1], pPlane[2], pPlane[3] };
+    GLint nMode;
+    glGetIntegerv(GL_MATRIX_MODE, &nMode);
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+    glLoadIdentity();
+    glClipPlane(GL_CLIP_PLANE0, eq);
+    glPopMatrix();
+    glMatrixMode(nMode);
+    glEnable(GL_CLIP_PLANE0);
+}
+
 void rd_PushAttrib(uint32_t nMask)
 {
     if (nMask == RD_ATTR_ALL)
@@ -425,6 +477,7 @@ void rd_PushAttrib(uint32_t nMask)
     if (nMask & RD_ATTR_TEXTURE)  bits |= GL_TEXTURE_BIT;
     if (nMask & RD_ATTR_SCISSOR)  bits |= GL_SCISSOR_BIT;
     if (nMask & RD_ATTR_VIEWPORT) bits |= GL_VIEWPORT_BIT;
+    if (nMask & RD_ATTR_STENCIL)  bits |= GL_STENCIL_BUFFER_BIT;
     glPushAttrib(bits);
 }
 

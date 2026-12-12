@@ -39,6 +39,7 @@ extern MRGlobals g;
 
 // Console output through the engine; RenderDebug-gated chatter.
 void mr_Print(const char* pFormat, ...);
+void mr_ListSceneMirrors(void);     // RenderCommand mirrors (mr_scene.cpp)
 void mr_Debug(int nLevel, const char* pFormat, ...);
 
 // ---- one thread at a time --------------------------------------------------
@@ -105,6 +106,7 @@ enum {
     CV_LightSaturate, CV_FastLight, CV_ModelApplySun, CV_ModelSunVariance,
     CV_EnvMapWorld, CV_EnvMapEnable, CV_EnvMapAll, CV_EnvScale, CV_EnvPanSpeed, CV_EnvMapPolyGrids,
     CV_MaxModelShadows, CV_ModelShadowAlpha, CV_ModelShadowOffset, CV_Antialiasing,
+    CV_DrawPortals, CV_PortalLightmap,
     CV_Count
 };
 extern MRVar g_Vars[CV_Count];

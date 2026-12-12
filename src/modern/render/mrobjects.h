@@ -30,6 +30,7 @@ void mr_AddTranslucent(LTObject* pObj, MRDrawFn fnDraw);
 void mr_BeginObjects(void);                    // empties the set
 void mr_QueueObject(LTObject* pObj);           // the type's Process function
 void mr_FlushObjects(void);                    // draws the set
+void mr_SwapObjects(void);                     // the set for a portal view, in and out
 void mr_DrawSkyObject(LTObject* pObj);         // a sky sprite or poly grid
 
 // mr_sprites.cpp

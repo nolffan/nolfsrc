@@ -36,6 +36,7 @@ struct RDCaps {
     bool     bDepthClamp;           // RD_DEPTH_CLAMP works
     bool     bNearDepth;            // and rd_NearDepth with it
     int      nSamples;              // the multisampling the device got (1: none)
+    bool     bStencil;              // a stencil buffer (8 bits): RD_STENCIL_TEST works
 };
 extern RDCaps g_RDCaps;
 
@@ -59,6 +60,7 @@ enum RDCap {
     RD_BLEND, RD_ALPHA_TEST, RD_DEPTH_TEST, RD_FOG, RD_SCISSOR_TEST,
     RD_TEXTURE_2D,                  // on the active unit
     RD_DEPTH_CLAMP,                 // only when g_RDCaps.bDepthClamp
+    RD_STENCIL_TEST,                // only when g_RDCaps.bStencil
     RD_CAP_COUNT
 };
 void rd_Enable(RDCap eCap);
@@ -66,6 +68,9 @@ void rd_Disable(RDCap eCap);
 // Back faces culled (screen-clockwise is the front, as d3d.ren's model
 // renderer tests it) or not; off by default.
 void rd_CullBack(bool bOn);
+// The front faces' winding turned over (a view seen in a mirror), for the
+// culling; off by default. Not in an attribute group.
+void rd_FrontFaceFlip(bool bFlip);
 
 enum RDBlend {
     RD_ZERO, RD_ONE, RD_SRC_COLOR, RD_ONE_MINUS_SRC_COLOR, RD_DST_COLOR, RD_ONE_MINUS_DST_COLOR,
@@ -96,6 +101,20 @@ void rd_DepthRange(float fNear, float fFar);
 void rd_NearDepth(float fClip, float fNear, float fDepth0, float fDepth1);
 void rd_Scissor(int x, int y, int w, int h);
 
+// The stencil test (RD_STENCIL_TEST) passes where the stencil value eFunc
+// nRef (all 8 bits). A fragment that passes it and the depth test does
+// ePass to the stencil value; any other keeps it.
+enum RDStencilFunc { RD_STENCIL_ALWAYS, RD_STENCIL_EQUAL };
+enum RDStencilOp { RD_STENCIL_KEEP, RD_STENCIL_REPLACE, RD_STENCIL_ZERO };
+void rd_StencilFunc(RDStencilFunc eFunc, int nRef);
+void rd_StencilOp(RDStencilOp ePass);
+
+// One user clip plane, in eye space (the space the modelview takes a
+// vertex to): what has a*x + b*y + c*z + d below 0 is clipped. NULL turns
+// it off. Not in an attribute group; vertices that the d3d9 backend
+// transforms itself (under RD_DEPTH_CLAMP) are not clipped by it.
+void rd_ClipPlane(const float* pPlane);
+
 // What the push saves and the pop restores, as glPushAttrib's groups.
 enum {
     RD_ATTR_COLOR    = 1,           // blend, blend func, alpha test, alpha ref, colour mask, clear colour
@@ -104,8 +123,9 @@ enum {
     RD_ATTR_ENABLE   = 8,           // every RDCap, on every unit
     RD_ATTR_TEXTURE  = 16,          // the active unit, and each unit's texture, enable and environment
     RD_ATTR_SCISSOR  = 32,          // scissor enable and rect
-    RD_ATTR_VIEWPORT = 64,
-    RD_ATTR_ALL      = 127
+    RD_ATTR_VIEWPORT = 64,          // and the depth range
+    RD_ATTR_STENCIL  = 128,         // stencil test, function, reference, operation
+    RD_ATTR_ALL      = 255
 };
 void rd_PushAttrib(uint32_t nMask);
 void rd_PopAttrib(void);

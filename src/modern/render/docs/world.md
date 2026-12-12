@@ -33,6 +33,7 @@ Organisation: a summary and implementation recipe (section 0), then the five det
 - **D.** Visibility (PVS, world tree), world models, sky.
 - **E.** Draw passes and GL state: single-pass and two-pass lightmapping, gouraud, flat,
   fullbright, detail, envmap, fog, vertex formats.
+- **F.** Portal views: the mirrors.
 
 ---------------------------------------------------------------------------
 
@@ -565,7 +566,7 @@ steps):
    r_UnsetChromakeyStates;
 3. the portal/mirror callback if installed (`r_DrawPortalsCB` →
    `r_DrawPortals(scene, visibleSet)`, which re-enters r_FullDrawScene for
-   the view through each portal) — optional, safe to omit at first;
+   the view through each portal): part F;
 4. r_SetTranslucentObjectStates(0); r_DrawTranslucentParticles,
    r_DrawTranslucentPolyGrids, r_DrawLineSystems, r_DrawTranslucentWorldModels,
    r_DrawTranslucentModels, r_DrawTranslucentCanvases,
@@ -2981,3 +2982,164 @@ Depth is `LEQUAL` with writes on, and there is no back-face culling in GL (the r
 Part A reports a near plane at Z = 7.0 with an orthographic GL projection; see A.md.
 
 ---------------------------------------------------------------------------
+
+---------------------------------------------------------------------------
+# Part F — Portal views: the mirrors
+
+Sources: `d3d.ren` as reconstructed in `src/engine/d3d/`, and the Mac renderer
+(`r_DrawPortals` Mac 0x154db0, 8836 bytes; `r_OverlayPortalPoly` 0x154850;
+`r_CanDrawPortals` 0x14a370; `VisibleSet::AddPortal` 0x16eb70). The two do
+the same steps in the same order. The modern renderers do this in
+`src/modern/render/mr_portals.cpp`.
+
+## F.1 Which surfaces are portals
+
+The world file gives a surface a surface effect (B 1.2). Two effects make a
+portal. The engine runs their InitEffect when it loads the world
+(`src/engine/lithtech/clientdsi.cpp`):
+
+| effect | InitEffect | what it writes to `Surface::m_PortalId` (+0x42) |
+|---|---|---|
+| `Portal <name>` | PC 0x0042eec0 | the index of the world's portal-view record with that name (0x38-byte records at MainWorld +0x1b0, count at +0x1b4; `w_FindPortalView`, PC 0x00422180) |
+| `Mirror [OVERLAY]` | PC 0x0042ef00 | 0x7ffe; with the parameter `OVERLAY`, also the bit 0x8000 |
+
+0x7fff means "not a portal". The renderer draws only mirrors. It records a
+`Portal` surface too, but it does not draw it (F.3).
+
+The game's mirrors, from `RenderCommand mirrors` (all are `Mirror OVERLAY`):
+
+| world | where | what |
+|---|---|---|
+| M03S01 | main world, 1 poly | a mirror in the airliner (-192 72 -398; not found in play) |
+| M04S01 | world model `Door2`, 6 polys | a box of mirror faces |
+| M04S02 | main world, 4 polys | the gold-framed mirror (-920 -344 -1532), the bar's mirror (464 -448 -3808), a thin mirror with two faces (972 -344 -637) |
+| M06S01 | world model `TranslucentWorldModel34`, 6 polys | a translucent world model: drawn as translucent, not as a mirror |
+| M07S01 | main world, 4 polys | two washroom mirrors, each with two faces (832 -13 -164 and -212) |
+| M08S02 | world model `puddle`, 1 poly | a puddle on the floor, facing up |
+| M08S05 | main world and vis BSP, 2 polys each | two washroom mirrors on opposite walls (1112 1124 -988 and -356) |
+| M09S01 | main world, 18 polys | small mirrors of four faces each |
+| M09S03 | world models `Door87`, `Door88`, 6 polys each | boxes of mirror faces |
+| M13S01 | main world, 2 polys | one small mirror with two faces (-1178 34 194) |
+
+T01S01's file names the `Mirror` effect, but no polygon of the loaded
+world has it. `GOTY\M16S01` names it too; it was not looked at in play.
+
+## F.2 The gate
+
+`r_RenderScene` (PC 0x1002d1c0, `w28_100256d0_qipni.cpp` ~5040):
+`g_bPortalsLive = DrawPortals && sub_10032990()`. `sub_10032990`
+(`d3dneutral.cpp` ~354) is "the stencil buffer has more than 0 bits"; on the
+Mac `r_CanDrawPortals`. `DrawPortals` is the renderer's console variable
+(`w57_1002db00.cpp` ~69, default 1). The game's Advanced Display option
+"Mirrors" writes it (`FolderAdvDisplay.cpp` ~262 and ~296), and only allows
+it at `BitDepth` 32. The game's performance level also writes it
+(`FolderPerformance.cpp` ~49: 0 below the highest level) when the game
+starts, and `FolderDisplay.cpp` ~705 writes 0 at 16 bits.
+
+Then (~5161): `if (!ShowPortalBounds) { g_pfnMirrorHook = sub_1002b0c0;
+r_FullDrawScene(scene); g_pfnMirrorHook = 0; }`.
+
+## F.3 The visibility walk records the portals
+
+While the portals are live, the walk does not draw a polygon whose surface
+is a portal. It puts `{poly, matrix}` in a table of 32 entries at +0x40 of
+the render manager (`sub_1007b8d0`; the count at +0x140), once per poly,
+while there is room:
+
+* main world polys: `QueuePoly1007aeb4` (`d3dqip4.cpp` ~415). The matrix is
+  the world's (`g_1008ba9c`). There is no facing test here.
+* solid world models' polys: `sub_10066d10` (`w31_10066d10_qipni.cpp`
+  ~2350), after the facing test (`dot > 0.0001`). The matrix is the
+  model's transform (+0x1f0).
+* the same in the solid world model draw `w31_10066d10_qipni.cpp` ~1421.
+
+With the portals not live, the walk draws a portal like any other polygon.
+
+## F.4 The pass
+
+The hook runs in `r_FlushObjectQueues` (`w7_100500a0_qip.cpp` ~186) after the
+chromakey objects and before the translucent objects. It is
+`sub_1002b0c0` → `sub_10026728` (`w28_100256d0_qipni.cpp` ~1650; Mac
+`r_DrawPortals`):
+
+1. `g_pfnMirrorHook = 0`: the views through the mirrors cannot draw mirrors
+   (one level). Copy the table.
+2. For each record: skip it unless `(m_PortalId & 0x7fff) == 0x7ffe`.
+   Transform the surface's plane by the record's matrix
+   (`LTMatrix::TransformPlane`, PC 0x10027eb0). Skip it if the camera is
+   behind the plane (`N.eye - D < 0`).
+3. The reflected camera: `mCam` from the camera's basis and eye;
+   `mReflect = SetupReflectionMatrix(N, N * D)` (`ltmatrix.h` ~539:
+   `T(o) * (I - 2 N N^T) * T(-o)`); `mFull = mReflect * mCam`.
+4. Increment the world's frame code (`sub_1001e520`) and the object frame
+   code (`+0x28` of the engine's function table).
+5. Stencil: enable, `FUNC ALWAYS`, `PASS REPLACE`, ref 1. Draw the poly
+   flat (PC `sub_1002803c`, Mac `r_ReallyDrawFlatPoly2`) with the normal
+   depth test: only its visible part gets 1. This also clips and projects
+   it, and gives back its screen vertices. If none are left, go to 10.
+6. `FUNC EQUAL`, `PASS KEEP`. Draw the screen vertices again at the far
+   depth (`ZFUNC ALWAYS`, `ZWRITE` on), in red: the depth in the outline
+   goes to far.
+7. `if (!g_10089420 || ShowPortalBounds)` turn the stencil off
+   (`g_10089420` is 1, so the stencil stays on).
+8. Save the view parameters (0x4f8 bytes at 0x1008b880). Make a lens for the
+   screen rectangle of the vertices (`sub_10020d80`, near 7, far the
+   scene's) and set the view from it and `mFull` (`sub_1001ef30`). Set
+   ViewParams +0x4d8 (`m_AltVisPos`) to the poly's centre (WorldPoly +0x18,
+   in the poly's BSP space), +0x4d4 (`m_bAltVisPos`, "drawing a portal
+   view") to 1, and +0x4cc (the mirrored winding, which flips the
+   triangle facing tests, `w14_10006840.cpp` ~176) to the opposite of its
+   value. Unless `PortalLightmap` (default 1), lightmaps are off. Run
+   `r_FullDrawScene`: the walk from `m_AltVisPos` (`d3dqip4.cpp` ~808), the
+   sky, the world, the objects, and the screen passes (light scale, light
+   add). Restore the view parameters.
+9. `ZFUNC ALWAYS`. If the bit 0x8000 is set, draw the mirror's own texture
+   over it (PC `sub_100299a0`, Mac `r_OverlayPortalPoly`): alpha blend on,
+   white diffuse, the base texture's coordinates, fog. `ZFUNC LESSEQUAL`.
+10. Stencil off.
+
+In a portal view an object is drawn if it is visible and not
+`FLAG2_PORTALINVISIBLE`, or not visible and `FLAG_PORTALVISIBLE` (0x400)
+(`d3dqip4.cpp` ~97, `d3dr3c_os.cpp` ~234, `d3dr5d.cpp` ~1042). In first
+person the game hides the player's model and keeps `FLAG_PORTALVISIBLE` on
+it (`PlayerObj.cpp` ~171, `GameClientShell.cpp` ~7160 and ~7217 for its
+attachments), so the player sees himself in a mirror. The view weapon has
+`FLAG2_PORTALINVISIBLE` (`WeaponModel.cpp` ~1253).
+
+## F.5 The modern renderers
+
+`mr_portals.cpp` does F.2 to F.4 over `rdev.h`, which has the stencil test
+(`RD_STENCIL_TEST`, `rd_StencilFunc`, `rd_StencilOp`), a user clip plane in
+eye space (`rd_ClipPlane`) and the mirrored winding for the culling
+(`rd_FrontFaceFlip`). Both backends have them: OpenGL's stencil,
+`glClipPlane` and `glFrontFace`; Direct3D 9's stencil render states,
+`SetClipPlane` (in world space, which is eye space here because the
+backend puts the whole modelview in `D3DTS_WORLD`) and `D3DRS_CULLMODE`.
+
+* The gate: `DrawPortals` and `g_RDCaps.bStencil` (both backends make an
+  8-bit stencil).
+* `mr_QueuePortal` records main world polys (`mr_QueueWorldPoly`) and solid
+  world models' polys (`mr_DrawSolidWorldModel`), 32 at most.
+* `mr_DrawPortals` runs from `mr_FlushObjects`, after the chromakey
+  objects. It does one pass for all the recorded polys of one surface (they
+  have one plane), not one for each poly.
+* The reflected camera is `MRCamera` with its place reflected and its axes
+  reflected (`R' = (I - 2 N N^T) R`). A point of the mirror's plane has the
+  same camera-space place in both cameras, so the mirror's screen
+  rectangle, as tangents, cuts down the culling frustum
+  (`m_fCullL..m_fCullT`) and gives the scissor rectangle.
+* A clip plane at the mirror's plane clips what is behind the mirror (the
+  retail renderers rely on the walk from the mirror). `mr_SphereVisible`
+  also culls what is wholly behind it.
+* The pass: the outline into the stencil (depth-tested); there, depth to far
+  and colour to black; the view through the mirror (`mr_FullDrawScene`,
+  with the object sets swapped for a second set, so the main view keeps its
+  translucent objects); the mirror's own depth over the reflection and its
+  stencil back to 0; the overlay, blended, depth-tested `LEQUAL`.
+* A really-close object is not drawn in a portal view.
+* The screen passes (light scale, light add) are not drawn in a portal
+  view. `d3d.ren`'s `r_FullDrawScene` draws them at its end, so the
+  mirror's outline gets them twice (RETAIL_BUGS.md).
+* Each mirror sets its stencil back to 0 after it. `d3d.ren`
+  leaves the outline at 1, so a second mirror's reflection can also draw
+  in the first one's outline.

@@ -345,6 +345,9 @@ struct D9State {
     float       m_DepthRange[2];
     float       m_NearDepth[4];         // rd_NearDepth: clip, near, depth0, depth1
     float       m_Clear[4];
+    RDStencilFunc m_eStencilFunc;
+    int         m_nStencilRef;
+    RDStencilOp m_eStencilOp;
     int         m_nActive;
     D9Unit      m_Units[D9_UNITS];
 };
@@ -378,10 +381,24 @@ void rd_Enable(RDCap eCap)
         s_S.m_Caps[eCap] = true;
 }
 
-void rd_CullBack(bool bOn)
+static bool s_bCull, s_bFrontFlip;
+
+static void d9_Cull(void)
 {
     if (s_pDev)
-        d9_RS(D3DRS_CULLMODE, bOn ? D3DCULL_CCW : D3DCULL_NONE);
+        d9_RS(D3DRS_CULLMODE, !s_bCull ? D3DCULL_NONE : s_bFrontFlip ? D3DCULL_CW : D3DCULL_CCW);
+}
+
+void rd_CullBack(bool bOn)
+{
+    s_bCull = bOn;
+    d9_Cull();
+}
+
+void rd_FrontFaceFlip(bool bFlip)
+{
+    s_bFrontFlip = bFlip;
+    d9_Cull();
 }
 
 void rd_Disable(RDCap eCap)
@@ -430,6 +447,21 @@ void rd_NearDepth(float fClip, float fNear, float fDepth0, float fDepth1)
 void rd_Scissor(int x, int y, int w, int h)
 {
     s_S.m_Scissor[0] = x; s_S.m_Scissor[1] = y; s_S.m_Scissor[2] = w; s_S.m_Scissor[3] = h;
+}
+
+void rd_StencilFunc(RDStencilFunc eFunc, int nRef) { s_S.m_eStencilFunc = eFunc; s_S.m_nStencilRef = nRef; }
+void rd_StencilOp(RDStencilOp ePass)               { s_S.m_eStencilOp = ePass; }
+
+// The fixed-function pipeline takes a clip plane in world space, which is
+// the space after D3DTS_WORLD: the backend loads the whole modelview there
+// (D3DTS_VIEW is the identity), so that is eye space.
+static bool s_bClipPlane;
+
+void rd_ClipPlane(const float* pPlane)
+{
+    s_bClipPlane = pPlane != NULL;
+    if (s_pDev && pPlane)
+        s_pDev->SetClipPlane(0, pPlane);
 }
 
 void rd_PushAttrib(uint32_t nMask)
@@ -495,6 +527,13 @@ void rd_PopAttrib(void)
     {
         memcpy(s_S.m_Viewport, o.m_Viewport, sizeof(s_S.m_Viewport));
         memcpy(s_S.m_DepthRange, o.m_DepthRange, sizeof(s_S.m_DepthRange));
+    }
+    if (m & RD_ATTR_STENCIL)
+    {
+        s_S.m_Caps[RD_STENCIL_TEST] = o.m_Caps[RD_STENCIL_TEST];
+        s_S.m_eStencilFunc = o.m_eStencilFunc;
+        s_S.m_nStencilRef = o.m_nStencilRef;
+        s_S.m_eStencilOp = o.m_eStencilOp;
     }
 }
 
@@ -830,6 +869,20 @@ static void d9_Apply(void)
         d9_RS(D3DRS_FOGSTART, d9_F2DW(s.m_fFogStart));
         d9_RS(D3DRS_FOGEND, d9_F2DW(s.m_fFogEnd));
     }
+    d9_RS(D3DRS_STENCILENABLE, s.m_Caps[RD_STENCIL_TEST]);
+    if (s.m_Caps[RD_STENCIL_TEST])
+    {
+        d9_RS(D3DRS_STENCILFUNC, s.m_eStencilFunc == RD_STENCIL_EQUAL ? D3DCMP_EQUAL : D3DCMP_ALWAYS);
+        d9_RS(D3DRS_STENCILREF, (DWORD)s.m_nStencilRef);
+        d9_RS(D3DRS_STENCILMASK, 0xff);
+        d9_RS(D3DRS_STENCILWRITEMASK, 0xff);
+        d9_RS(D3DRS_STENCILFAIL, D3DSTENCILOP_KEEP);
+        d9_RS(D3DRS_STENCILZFAIL, D3DSTENCILOP_KEEP);
+        d9_RS(D3DRS_STENCILPASS, s.m_eStencilOp == RD_STENCIL_REPLACE ? D3DSTENCILOP_REPLACE
+                                 : s.m_eStencilOp == RD_STENCIL_ZERO  ? D3DSTENCILOP_ZERO
+                                                                      : D3DSTENCILOP_KEEP);
+    }
+    d9_RS(D3DRS_CLIPPLANEENABLE, s_bClipPlane ? D3DCLIPPLANE0 : 0);
     d9_RS(D3DRS_SCISSORTESTENABLE, s.m_Caps[RD_SCISSOR_TEST]);
     if (s.m_Caps[RD_SCISSOR_TEST])
     {
@@ -1475,6 +1528,7 @@ bool rd_CreateDevice(void* hWnd, uint32_t nWidth, uint32_t nHeight, bool bWindow
     g_RDCaps.fMaxAniso = g_RDCaps.bAniso ? (float)caps.MaxAnisotropy : 1.0f;
     g_RDCaps.bDepthClamp = true;
     g_RDCaps.bNearDepth = true;
+    g_RDCaps.bStencil = true;           // D3DFMT_D24S8, the only depth format the backend makes
 
     // The most samples asked for that the device has.
     s_eMS = D3DMULTISAMPLE_NONE;

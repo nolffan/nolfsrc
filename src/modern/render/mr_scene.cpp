@@ -37,10 +37,15 @@ void* mr_CreateContext(RenderContextInit* pInit)
     return pContext;
 }
 
+// The context the last scene drew (RenderCommand mirrors).
+static MRContext* g_pSceneContext;
+
 void mr_DeleteContext(void* pContext)
 {
     if (!pContext)
         return;
+    if (pContext == g_pSceneContext)
+        g_pSceneContext = NULL;
     mr_FreeLightmaps((MRContext*)pContext);
     free(pContext);
 }
@@ -84,6 +89,10 @@ static void mr_SetupCamera(SceneDesc* pScene, MRCamera* pCam)
     // horizontal field of view is for a 4:3 view; a wider rect sees more.
     pCam->m_fTanX = tanf(pScene->m_xFov * 0.5f) * ((float)w / (float)h) / (4.0f / 3.0f);
     pCam->m_fTanY = tanf(pScene->m_yFov * 0.5f);
+    pCam->m_fCullL = -pCam->m_fTanX;
+    pCam->m_fCullR = pCam->m_fTanX;
+    pCam->m_fCullB = -pCam->m_fTanY;
+    pCam->m_fCullT = pCam->m_fTanY;
 
     pCam->m_fNear = 7.0f;
     float fFar = pScene->m_FarZ;
@@ -92,15 +101,16 @@ static void mr_SetupCamera(SceneDesc* pScene, MRCamera* pCam)
 }
 
 // The six world-space frustum planes, normals pointing in: a point p is
-// inside a plane when N.p - D >= 0.
-static void mr_SetupFrustum(MRCamera* pCam)
+// inside a plane when N.p - D >= 0. The sides are the culling rectangle's
+// (the view's, or in a portal view the mirror's on the screen).
+void mr_SetupFrustum(MRCamera* pCam)
 {
-    float tx = pCam->m_fTanX, ty = pCam->m_fTanY;
+    float l = pCam->m_fCullL, r = pCam->m_fCullR, b = pCam->m_fCullB, t = pCam->m_fCullT;
     float cam[6][4] = {
         { 0, 0, 1, pCam->m_fNear },          // near: z >= near
         { 0, 0, -1, -pCam->m_fFar },         // far: -z >= -far
-        { 1, 0, tx, 0 }, { -1, 0, tx, 0 },   // left, right: x/z >= -tan, <= tan
-        { 0, 1, ty, 0 }, { 0, -1, ty, 0 },   // bottom, top
+        { 1, 0, -l, 0 }, { -1, 0, r, 0 },    // left, right: x/z >= l, <= r
+        { 0, 1, -b, 0 }, { 0, -1, t, 0 },    // bottom, top
     };
     const float (*R)[3] = pCam->m_R;
     for (int i = 0; i < 6; i++)
@@ -121,6 +131,13 @@ bool mr_SphereVisible(const LTVector& c, float r)
     for (int i = 0; i < 6; i++)
     {
         const LTPlane& p = g_Frame.m_Cam.m_Planes[i];
+        if (p.m_Normal.x * c.x + p.m_Normal.y * c.y + p.m_Normal.z * c.z - p.m_Dist < -r)
+            return false;
+    }
+    // In a portal view, nothing wholly behind the mirror.
+    if (g_Frame.m_bClipPlane)
+    {
+        const LTPlane& p = g_Frame.m_ClipPlane;
         if (p.m_Normal.x * c.x + p.m_Normal.y * c.y + p.m_Normal.z * c.z - p.m_Dist < -r)
             return false;
     }
@@ -767,7 +784,25 @@ static void mr_FlushPolys(const float* pTint, uint8_t nAlpha, const LTMatrix* pB
 
 // ---- visibility -------------------------------------------------------------------
 
-// r_ProcessObject's test (docs/objects.md 2.4); no portal views here.
+// The flags' part of r_ProcessObject's test, which the draw loops test
+// again (BaseObjectSet::Draw; docs/objects.md 0.2): visible, or in a
+// portal view visible and not FLAG2_PORTALINVISIBLE (the view weapon), or
+// not visible and FLAG_PORTALVISIBLE (the player's own model in first
+// person: the game hides it and keeps this flag on it). Really-close
+// objects are in the camera's space and have no place in a portal view.
+bool mr_FlagsDraw(LTObject* pObj)
+{
+    uint32_t nFlags = pObj->m_Flags;
+    if (!g_Frame.m_bPortalView)
+        return (nFlags & FLAG_VISIBLE) != 0;
+    if (nFlags & FLAG_REALLYCLOSE)
+        return false;
+    if (nFlags & FLAG_VISIBLE)
+        return !(pObj->m_Flags2 & FLAG2_PORTALINVISIBLE);
+    return (nFlags & FLAG_PORTALVISIBLE) != 0;
+}
+
+// r_ProcessObject's test (docs/objects.md 2.4).
 bool mr_ShouldDraw(LTObject* pObj)
 {
     int nType = pObj->m_ObjectType;
@@ -775,7 +810,7 @@ bool mr_ShouldDraw(LTObject* pObj)
         return false;
     if (pObj->m_Flags2 & FLAG2_SKYOBJECT)
         return false;
-    return (pObj->m_Flags & FLAG_VISIBLE) != 0;
+    return mr_FlagsDraw(pObj);
 }
 
 static void mr_ProcessAttachments(LTObject* pObj, uint32_t nDepth)
@@ -820,6 +855,8 @@ static void mr_QueueWorldPoly(WorldPoly* pPoly)
         g_Frame.m_nSkyPolys++;      // the sky shows here (never drawn itself)
         return;
     }
+    if (mr_QueuePortal(pPoly, NULL))
+        return;
     if (cvi(CV_DrawWorld))
         mr_QueueFacingPoly(pPoly, g_Frame.m_Cam.m_Pos);
 }
@@ -852,7 +889,7 @@ static void cb_Leaf(Leaf* pLeaf, void* pUser)
     for (LTLink* pCur = pLeaf->m_Objects.m_pNext; pCur && pCur != &pLeaf->m_Objects; pCur = pCur->m_pNext)
     {
         LTObject* pObj = *(LTObject**)((uint8_t*)pCur->m_pData + 0x18);
-        if (pObj && pObj->m_ObjectType == OT_POLYGRID && (pObj->m_Flags & FLAG_VISIBLE) &&
+        if (pObj && pObj->m_ObjectType == OT_POLYGRID && mr_FlagsDraw(pObj) &&
             pObj->m_FrameCode != g_Frame.m_ObjectFrameCode)
         {
             pObj->m_FrameCode = g_Frame.m_ObjectFrameCode;
@@ -1120,6 +1157,8 @@ void mr_DrawSolidWorldModel(LTObject* pObj)
         pPoly->m_FrameCode = g_Frame.m_WorldFrameCode;
         if (pPoly->m_pSurface->m_Flags & (SURF_INVISIBLE | SURF_SKY))
             continue;
+        if (mr_QueuePortal(pPoly, pWM))
+            continue;
         mr_QueueFacingPoly(pPoly, vCam);
     }
     float tint[3];
@@ -1343,6 +1382,95 @@ static void mr_SetFPUPrecision24()
 #endif
 }
 
+// What is visible from the frame's camera (a portal view's: from its
+// m_vVisPos), drawn: the sky, the world's polys, the objects
+// (r_FullDrawScene). The caller has loaded the state RenderScene starts
+// from.
+void mr_FullDrawScene(void)
+{
+    SceneDesc* pScene = g_Frame.m_pScene;
+    MRContext* pContext = g_Frame.m_pContext;
+    MainWorld* pWorld = pContext ? pContext->m_pWorld : NULL;
+    if (pContext)
+    {
+        mr_IncrementFrameCode(pContext);
+        g_Frame.m_WorldFrameCode = pContext->m_FrameCode;
+    }
+    // The object frame code stamps LTObject+0x58: the engine's visibility
+    // walk and the attachment pass process each object once a frame.
+    g_Frame.m_ObjectFrameCode = g.pStruct->IncObjectFrameCode();
+    g_Frame.m_nSkyPolys = 0;
+    mr_BeginObjects();
+
+    // What is visible.
+    if (pContext)
+    {
+        if ((pWorld->m_Flags & MAINWORLD_HASVIS) && !cvi(CV_DrawAll))
+        {
+            VisQueryRequest req;
+            memset(&req, 0, sizeof(req));
+            req.m_Viewpoint = g_Frame.m_bPortalView ? g_Frame.m_vVisPos : g_Frame.m_Cam.m_Pos;
+            req.m_ViewRadius = 10000.0f;
+            req.m_ObjectCB = cb_Object;
+            req.m_AddObjects = cb_AddObjects;
+            req.m_LeafCB = cb_Leaf;
+            req.m_PortalTest = cb_PortalTest;
+            req.m_NodeFilter = cb_NodeFilter;
+            mw_DoVisQuery(pWorld, &req);
+        }
+        else
+            mr_VisitAll(pWorld);
+    }
+    else
+    {
+        for (int i = 0; i < pScene->m_ObjectListSize; i++)
+        {
+            LTObject* pObj = pScene->m_pObjectList ? pScene->m_pObjectList[i] : NULL;
+            if (pObj && pObj->m_ObjectType > OT_NORMAL && pObj->m_ObjectType < NUM_OBJECTTYPES)
+                mr_QueueObject(pObj);
+        }
+    }
+
+    // Draw it.
+    mr_LoadCamera(&g_Frame.m_Cam);
+    rd_Disable(RD_BLEND);
+    // Texels are punched out only in the chromakey sets (d3d.ren's
+    // sub_10023eb0/sub_10023f40 around them): solid textures' alpha means
+    // nothing, and many 5551 ones (window shutters, the sky) carry 0. The
+    // Mac renderer leaves r_Init's alpha test on everywhere.
+    rd_Disable(RD_ALPHA_TEST);
+    rd_AlphaGreater(0.1666f);
+    rd_TexEnv(RD_ENV_MODULATE);
+
+    if (pContext)
+        mr_DrawSky(pScene, pWorld);
+
+    // A portal view clips at the mirror's plane (after the sky, which has a
+    // camera of its own): in eye space, (R^T N).e + N.pos - D >= 0.
+    if (g_Frame.m_bClipPlane)
+    {
+        const MRCamera& c = g_Frame.m_Cam;
+        const LTPlane& p = g_Frame.m_ClipPlane;
+        float eq[4];
+        for (int k = 0; k < 3; k++)
+            eq[k] = c.m_R[0][k] * p.m_Normal.x + c.m_R[1][k] * p.m_Normal.y + c.m_R[2][k] * p.m_Normal.z;
+        eq[3] = p.m_Normal.x * c.m_Pos.x + p.m_Normal.y * c.m_Pos.y + p.m_Normal.z * c.m_Pos.z - p.m_Dist + 0.1f;
+        rd_ClipPlane(eq);
+    }
+
+    rd_Enable(RD_DEPTH_TEST);
+    rd_DepthFunc(RD_LEQUAL);
+    rd_DepthMask(true);
+    mr_SetFog(false);
+    if (pContext)
+    {
+        if (g_Frame.m_bLightmaps && !g_Frame.m_bPortalView)
+            mr_UpdateLightmaps(pContext);
+        mr_FlushPolys(g_White, 255, NULL);
+    }
+    mr_FlushObjects();
+}
+
 LTBOOL mr_RenderScene(SceneDesc* pScene)
 {
     mr_SetFPUPrecision24();
@@ -1367,49 +1495,18 @@ LTBOOL mr_RenderScene(SceneDesc* pScene)
     mr_SetupFrustum(&g_Frame.m_Cam);
     if (pContext)
     {
-        mr_IncrementFrameCode(pContext);
-        g_Frame.m_WorldFrameCode = pContext->m_FrameCode;
+        g_pSceneContext = pContext;
         g_Frame.m_fLMGrid = pWorld->m_LMGridSize > 0.0f ? pWorld->m_LMGridSize : 1.0f;
         g_Frame.m_bLightmaps = g_RDCaps.nTextureUnits >= 2 && pContext->m_pAtlases && cvi(CV_LightMap) &&
                                pContext->m_nContextGen == g.nContextGen;
+        // r_RenderScene's portal gate (d3d.ren 0x1002d2ac): DrawPortals and
+        // a stencil buffer.
+        g_Frame.m_bPortalsLive = cvi(CV_DrawPortals) && g_RDCaps.bStencil;
     }
-    // The object frame code stamps LTObject+0x58: the engine's visibility
-    // walk and the attachment pass process each object once a frame.
-    g_Frame.m_ObjectFrameCode = g.pStruct->IncObjectFrameCode();
     if (g.pStruct->IncCurTextureFrameCode)
         g.pStruct->IncCurTextureFrameCode();
-    mr_BeginObjects();
+    mr_BeginPortals();
 
-    // What is visible.
-    if (pContext)
-    {
-        if ((pWorld->m_Flags & MAINWORLD_HASVIS) && !cvi(CV_DrawAll))
-        {
-            VisQueryRequest req;
-            memset(&req, 0, sizeof(req));
-            req.m_Viewpoint = g_Frame.m_Cam.m_Pos;
-            req.m_ViewRadius = 10000.0f;
-            req.m_ObjectCB = cb_Object;
-            req.m_AddObjects = cb_AddObjects;
-            req.m_LeafCB = cb_Leaf;
-            req.m_PortalTest = cb_PortalTest;
-            req.m_NodeFilter = cb_NodeFilter;
-            mw_DoVisQuery(pWorld, &req);
-        }
-        else
-            mr_VisitAll(pWorld);
-    }
-    else
-    {
-        for (int i = 0; i < pScene->m_ObjectListSize; i++)
-        {
-            LTObject* pObj = pScene->m_pObjectList ? pScene->m_pObjectList[i] : NULL;
-            if (pObj && pObj->m_ObjectType > OT_NORMAL && pObj->m_ObjectType < NUM_OBJECTTYPES)
-                mr_QueueObject(pObj);
-        }
-    }
-
-    // Draw it.
     rd_PushAttrib(RD_ATTR_ALL);
     rd_MatrixMode(RD_TEXTURE);
     rd_PushMatrix();
@@ -1418,31 +1515,8 @@ LTBOOL mr_RenderScene(SceneDesc* pScene)
     rd_PushMatrix();
     rd_MatrixMode(RD_MODELVIEW);
     rd_PushMatrix();
-    mr_LoadCamera(&g_Frame.m_Cam);
 
-    rd_Disable(RD_BLEND);
-    // Texels are punched out only in the chromakey sets (d3d.ren's
-    // sub_10023eb0/sub_10023f40 around them): solid textures' alpha means
-    // nothing, and many 5551 ones (window shutters, the sky) carry 0. The
-    // Mac renderer leaves r_Init's alpha test on everywhere.
-    rd_Disable(RD_ALPHA_TEST);
-    rd_AlphaGreater(0.1666f);
-    rd_TexEnv(RD_ENV_MODULATE);
-
-    if (pContext)
-        mr_DrawSky(pScene, pWorld);
-
-    rd_Enable(RD_DEPTH_TEST);
-    rd_DepthFunc(RD_LEQUAL);
-    rd_DepthMask(true);
-    mr_SetFog(false);
-    if (pContext)
-    {
-        if (g_Frame.m_bLightmaps)
-            mr_UpdateLightmaps(pContext);
-        mr_FlushPolys(g_White, 255, NULL);
-    }
-    mr_FlushObjects();
+    mr_FullDrawScene();
 
     rd_MatrixMode(RD_MODELVIEW);
     rd_PopMatrix();
@@ -1459,4 +1533,15 @@ LTBOOL mr_RenderScene(SceneDesc* pScene)
     mr_ScreenPasses(pScene);
     rd_PopAttrib();
     return 0;
+}
+
+// RenderCommand mirrors: the last scene's world's portal surfaces.
+void mr_ListSceneMirrors(void)
+{
+    if (!g_pSceneContext || !g_pSceneContext->m_pWorld)
+    {
+        mr_Print("no world");
+        return;
+    }
+    mr_ListPortals(g_pSceneContext->m_pWorld, mr_Print);
 }

@@ -90,6 +90,8 @@ struct MRCamera {
     LTVector m_Pos;
     float    m_R[3][3];                 // camera -> world: columns right, up, forward
     float    m_fTanX, m_fTanY;          // tan of the half field of view
+    float    m_fCullL, m_fCullR;        // the culling frustum's sides, as tangents (x/z, y/z):
+    float    m_fCullB, m_fCullT;        // the view's, or a mirror's rectangle on the screen
     float    m_fNear, m_fFar;
     float    m_fScale;                  // view scale (the sky's SkyScale)
     int      m_nViewX, m_nViewY, m_nViewW, m_nViewH;   // viewport, from the screen's top left
@@ -107,6 +109,11 @@ struct MRFrame {
     float       m_fLMGrid;
     bool        m_bLightmaps;
     bool        m_bFog;
+    bool        m_bPortalsLive;         // DrawPortals and a stencil buffer: portals are not drawn as world
+    bool        m_bPortalView;          // drawing the view through a portal (ViewParams +0x4d4)
+    LTVector    m_vVisPos;              // where its visibility walk starts (ViewParams +0x4d8)
+    bool        m_bClipPlane;           // what is behind m_ClipPlane is not drawn
+    LTPlane     m_ClipPlane;
 };
 extern MRFrame g_Frame;
 
@@ -118,8 +125,11 @@ void mr_LoadCamera(const MRCamera* pCam);
 void mr_MultMatrix(const LTMatrix& M);
 void mr_InverseAffine(LTMatrix* pOut, const LTMatrix& M);
 void mr_RotationMatrix(const LTRotation& q, float m[3][3]);
+void mr_SetupFrustum(MRCamera* pCam);
+void mr_FullDrawScene(void);
 bool mr_SphereVisible(const LTVector& c, float r);
 bool mr_ShouldDraw(LTObject* pObj);
+bool mr_FlagsDraw(LTObject* pObj);
 void mr_ObjectFog(LTObject* pObj, bool bBegin);
 void mr_SetBaseTexture(MRTexture* pTex);
 void mr_ForgetBindings(void);
@@ -133,5 +143,11 @@ MRTexture* mr_EnvMapOf(SharedTexture* pBase);
 bool mr_BeginEnvUnit(MRTexture* pTex);
 void mr_EndEnvUnit(void);
 float mr_WorldSize(void);
+
+// mr_portals.cpp: the mirrors (docs/world.md part F).
+void mr_BeginPortals(void);
+bool mr_QueuePortal(WorldPoly* pPoly, WorldModelInstance* pWM);
+void mr_DrawPortals(void);
+void mr_ListPortals(MainWorld* pWorld, void (*pPrint)(const char* pFormat, ...));
 
 #endif

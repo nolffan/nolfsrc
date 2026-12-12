@@ -104,7 +104,8 @@ the modern build.
 | `MaxModelLights` | 4 | Dynamic lights per model. |
 | `EnvMapEnable` | 0 | Environment maps (chrome) on models. Advanced display options. |
 | `EnvMapWorld` | 1 | Environment maps on the world. |
-| `DrawPortals` | 1 | Mirrors. Advanced display options. |
+| `DrawPortals` | 1 | Mirrors. Advanced display options (at 32 bits only); the performance level also sets it when the game starts. The modern build's `d3d9.ren` and `opengl.ren` draw mirrors too (M-P0-07). |
+| `PortalLightmap` | 1 | 0 draws the world seen in a mirror without its lightmaps. |
 | `DrawShadows` | 0 | Model shadows. Advanced display options sets it, together with `MaxModelShadows`. |
 | `MaxModelShadows` | 1 | Model shadows on or off. Cinematics turn it off; the modern build turns it back on afterwards. |
 | `ModelShadowProj` | 0 | 1 uses projected model shadows. |

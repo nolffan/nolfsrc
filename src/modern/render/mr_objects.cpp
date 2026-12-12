@@ -95,12 +95,37 @@ static void mr_DrawTranslucentRange(uint32_t nFrom, uint32_t nTo)
     // and the menus' bars are textures of faint alpha that d3d.ren draws.
     rd_Disable(RD_ALPHA_TEST);
     for (uint32_t i = nFrom; i < nTo; i++)
-        if (g_pTrans[i].m_fnDraw && (g_pTrans[i].m_pObj->m_Flags & FLAG_VISIBLE))
+        if (g_pTrans[i].m_fnDraw && mr_FlagsDraw(g_pTrans[i].m_pObj))
             g_pTrans[i].m_fnDraw(g_pTrans[i].m_pObj);
     rd_PopAttrib();
 }
 
 // ---- the set -------------------------------------------------------------------------
+
+// A portal view's set is a second one, kept for its allocations: the view
+// through a mirror is drawn in the middle of the main view's flush, whose
+// translucent objects are still to come. (d3d.ren has one set: after a
+// mirror, the main view draws the translucent objects the mirror's walk
+// found; RETAIL_BUGS.md.)
+static MRObjList g_SpareSets[VS_COUNT];
+static MRTranslucent* g_pSpareTrans;
+static uint32_t g_nSpareTrans, g_nSpareTransAlloc;
+
+template <typename T> static void mr_Swap(T& a, T& b)
+{
+    T t = a;
+    a = b;
+    b = t;
+}
+
+void mr_SwapObjects(void)
+{
+    for (int i = 0; i < VS_COUNT; i++)
+        mr_Swap(g_Sets[i], g_SpareSets[i]);
+    mr_Swap(g_pTrans, g_pSpareTrans);
+    mr_Swap(g_nTrans, g_nSpareTrans);
+    mr_Swap(g_nTransAlloc, g_nSpareTransAlloc);
+}
 
 void mr_BeginObjects(void)
 {
@@ -165,7 +190,7 @@ static void mr_DrawSet(MRObjSet eSet, MRDrawFn fnDraw)
 {
     MRObjList* pList = mr_ObjList(eSet);
     for (uint32_t i = 0; i < pList->m_nObjects; i++)
-        if (pList->m_pObjects[i]->m_Flags & FLAG_VISIBLE)
+        if (mr_FlagsDraw(pList->m_pObjects[i]))
             fnDraw(pList->m_pObjects[i]);
 }
 
@@ -187,6 +212,10 @@ void mr_FlushObjects(void)
     mr_DrawSet(VS_MODELS_CHROMAKEY, mr_DrawModel);
     mr_DrawSet(VS_WORLDMODELS_CHROMAKEY, mr_DrawSolidWorldModel);
     rd_PopAttrib();
+
+    // The mirrors, each a view of the world and its objects of its own
+    // (r_FlushObjectQueues' portal hook, d3d.ren 0x1002b0c0).
+    mr_DrawPortals();
 
     // Translucent, far to near, blended over what is there without writing
     // depth (r_SetTranslucentObjectStates). The sort puts really-close
