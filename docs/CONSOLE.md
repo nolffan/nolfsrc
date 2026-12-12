@@ -106,8 +106,8 @@ e.g. `serv objectinfo`. In the modern console they work without `serv`
 |---|---|---|
 | `Help` | | List every command: the game's and the engine's. |
 | `Cheats` | | List the cheat codes and what they do. |
-| `GetPos` | | Print the player's position. It is also written to `modern.log`. |
-| `SetPos` | `<x> <y> <z>` | Single player only: move the player to a position. Use with `GetPos` to come back to a spot. |
+| `GetPos` | | Print the player's position and the direction of the view (yaw and pitch, in degrees). It is also written to `modern.log`. |
+| `SetPos` | `<x> <y> <z> [<yaw> [<pitch>]]` | Single player only: move the player to a position. With a yaw (and a pitch), in degrees, the view turns to that direction when the console closes. Use with `GetPos` to come back to a spot. |
 | `ConsoleHistoryToLog` | | Write the console's scroll-back to `modern.log`. |
 
 ## 5. Cheat codes

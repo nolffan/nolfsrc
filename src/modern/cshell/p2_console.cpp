@@ -243,11 +243,17 @@ static void HelpFn(int argc, char** argv)
 	g_pLTClient->CPrint("Typing a console variable's name and a value sets it; \"Cheats\" lists the cheat codes.");
 }
 
-// GetPos: where the player is, as SetPos takes it.
+// SetPos's view, for when the console closes.
+static LTBOOL  s_bViewPending = LTFALSE;
+static LTFLOAT s_fViewYaw, s_fViewPitch;
+
+// GetPos: where the player is and where the view looks (yaw and pitch, in
+// degrees), as SetPos takes them.
 static void GetPosFn(int argc, char** argv)
 {
 	HOBJECT hPlayer = g_pGameClientShell->GetMoveMgr()->GetObject();
 	LTVector vPos;
+	LTFLOAT  fYaw, fPitch;
 
 	if (!hPlayer)
 	{
@@ -256,12 +262,17 @@ static void GetPosFn(int argc, char** argv)
 	}
 
 	g_pLTClient->GetObjectPos(hPlayer, &vPos);
-	g_pLTClient->CPrint("Player at %.1f %.1f %.1f", vPos.x, vPos.y, vPos.z);
-	ModernLog("GetPos: %.1f %.1f %.1f", vPos.x, vPos.y, vPos.z);
+	fYaw   = g_pGameClientShell->GetYaw() * 180.0f / MATH_PI;
+	fPitch = g_pGameClientShell->GetPitch() * 180.0f / MATH_PI;
+	g_pLTClient->CPrint("Player at %.1f %.1f %.1f, looking %.1f %.1f", vPos.x, vPos.y, vPos.z, fYaw, fPitch);
+	ModernLog("GetPos: %.1f %.1f %.1f %.1f %.1f", vPos.x, vPos.y, vPos.z, fYaw, fPitch);
 }
 
-// SetPos <x> <y> <z>: put the player there (single player), for testing a
-// place without playing to it; GetPos (or mppos) shows where one is. The
+// SetPos <x> <y> <z> [<yaw> [<pitch>]]: put the player there (single
+// player), for testing a place without playing to it; GetPos (or mppos)
+// shows where one is. With a yaw (and a pitch), in degrees as GetPos
+// prints them, the view turns to look that way too: a scripted test can
+// so frame a view exactly, whatever the frame rate does to mouse look. The
 // server teleports its player object and then the client's (MID_P2_SETPOS),
 // as a respawn does. Moving the client's own object instead had the server
 // sweep its object along after it, through whatever lay between -- a
@@ -273,7 +284,7 @@ static void SetPosFn(int argc, char** argv)
 
 	if (argc < 3 || !hPlayer || g_pGameClientShell->IsMultiplayerGame())
 	{
-		g_pLTClient->CPrint("SetPos <x> <y> <z>  (single player)");
+		g_pLTClient->CPrint("SetPos <x> <y> <z> [<yaw> [<pitch>]]  (single player)");
 		return;
 	}
 
@@ -282,6 +293,17 @@ static void SetPosFn(int argc, char** argv)
 	g_pLTClient->WriteToMessageVector(hMsg, &vPos);
 	g_pLTClient->EndMessage(hMsg);
 	g_pLTClient->CPrint("Player at %.1f %.1f %.1f", vPos.x, vPos.y, vPos.z);
+
+	// The view is the client's own (the server does not set it). The game
+	// paused under the console keeps the view it had and gives it back when
+	// it goes on (SetMouseInput), so the new one is set when the console
+	// closes (Close).
+	if (argc >= 4)
+	{
+		s_fViewYaw   = (LTFLOAT)atof(argv[3]) * MATH_PI / 180.0f;
+		s_fViewPitch = argc >= 5 ? (LTFLOAT)atof(argv[4]) * MATH_PI / 180.0f : g_pGameClientShell->GetPitch();
+		s_bViewPending = LTTRUE;
+	}
 }
 
 static void HistoryToLogFn(int argc, char** argv)
@@ -468,6 +490,14 @@ static void Close()
 			g_pInterfaceMgr->GetGameState() != GS_POPUP)
 			g_pGameClientShell->PauseGame(LTFALSE);
 	}
+
+	// SetPos's view, over the one the game gave back as it went on.
+	if (s_bViewPending && g_pGameClientShell)
+	{
+		g_pGameClientShell->SetYaw(s_fViewYaw);
+		g_pGameClientShell->SetPitch(s_fViewPitch);
+	}
+	s_bViewPending = LTFALSE;
 }
 
 LTBOOL P2Console_IsVisible()
