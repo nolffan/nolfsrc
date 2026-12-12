@@ -59,6 +59,13 @@
 #                         time
 #   shot <name>           screenshot the game window -> shots/NN-<name>.png
 #   focus                 re-focus the game window
+#   unfocus               give the focus to another X client's window (a
+#                         small xclock at the screen's bottom-right corner,
+#                         started the first time): the game is then in the
+#                         background, as after Alt+Tab; `focus` returns
+#                         (a script with `unfocus` sets Wine's
+#                         UseTakeFocus N in the prefix, for that return)
+#   pointer               log where the pointer is (screen coordinates)
 #   mmove <x> <y>         move the pointer to a point of the menus' 640x480
 #                         page, mapped to the window as PLAYTEST_MAP says:
 #                         "retail" (default: the page centred, unscaled) or
@@ -86,6 +93,10 @@
 #   PLAYTEST_RES=WxH      the screen mode (32-bit) instead of the game
 #                         directory's 640x480x16; the virtual display grows
 #                         to fit it (e.g. 1280x720, 1920x1080)
+#   PLAYTEST_WINDOWED=0   full screen instead of a window (under Xvfb the
+#                         display mode does not change, and the renderer
+#                         can then fall back to a window; the game still
+#                         takes itself to be in full screen)
 #   PLAYTEST_CFG=<file>   console variables appended to the run's
 #                         autoexec.cfg (lines like "UIScale" "1.000000")
 #   PLAYTEST_SAVES=<dir>  start a scripted run with a copy of these saved
@@ -182,6 +193,7 @@ if [ -n "${PLAYTEST_RES:-}" ]; then
     CMDS="$(echo "$CMDS" | sed -E "s/\+\+screenwidth [0-9]+/++screenwidth $RW/; s/\+\+screenheight [0-9]+/++screenheight $RH/; s/\+\+bitdepth [0-9]+/++bitdepth 32/")"
     SCREEN="$(( RW + 200 > 1024 ? RW + 200 : 1024 ))x$(( RH + 200 > 768 ? RH + 200 : 768 ))"
 fi
+[ -n "${PLAYTEST_WINDOWED:-}" ] && CMDS="$(echo "$CMDS" | sed -E "s/\+\+windowed [0-9]+/++windowed $PLAYTEST_WINDOWED/")"
 if [ -n "${PLAYTEST_ARGS:-}" ]; then
     case "$CMDS" in
         *" ++"*) CMDS="${CMDS%% ++*} $PLAYTEST_ARGS ++${CMDS#* ++}" ;;
@@ -197,6 +209,11 @@ cat > "$RUN/runner.sh" <<'RUNNER'
 #!/bin/bash
 # $1 = seconds (idle mode: total; script mode: extra after the script)
 SECS=$1
+# `unfocus` and `focus`: without a window manager, Wine (in its default
+# take-focus mode) makes a window the foreground one only on the manager's
+# WM_TAKE_FOCUS, so the game would never get the focus back
+[ -f script.txt ] && grep -q '^[[:space:]]*unfocus' script.txt &&
+    wine reg add 'HKCU\Software\Wine\X11 Driver' /v UseTakeFocus /d N /f >/dev/null 2>&1
 wine lithtech.exe -cmdfile nolfcmds.txt > wine.log 2>&1 &
 PID=$!
 alive() { kill -0 $PID 2>/dev/null; }
@@ -308,7 +325,17 @@ if [ -f script.txt ]; then
                 log "  cinestart after $(( $(date +%s) - st ))s$(letterbox || echo ' (timed out)')" ;;
             shot)  N=$((N+1)); f=$(printf 'shots/%02d-%s.png' $N "$1"); grab "$f"; log "  -> $f" ;;
             focus) focuswin ;;
+            unfocus)
+                if [ -z "${OTHER:-}" ]; then
+                    xclock -geometry 64x64-0-0 >/dev/null 2>&1 &
+                    for i in $(seq 40); do
+                        OTHER=$(xdotool search --name '^xclock$' 2>/dev/null | head -1)
+                        [ -n "$OTHER" ] && break; sleep 0.25
+                    done
+                fi
+                if [ -n "${OTHER:-}" ]; then xdotool windowfocus "$OTHER" 2>/dev/null; else log "  no other window"; fi ;;
             mmove) pagemove "$1" "$2" ;;
+            pointer) log "  pointer $(xdotool getmouselocation 2>/dev/null | cut -d' ' -f1-2)" ;;
             mclick) pagemove "$1" "$2"; sleep 0.4; xdotool mousedown 1; sleep 0.1; xdotool mouseup 1 ;;
             pad)   padset "$@" ;;
             *)     log "  unknown command: $cmd" ;;
