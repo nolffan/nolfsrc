@@ -75,7 +75,12 @@ public:
 	float		TextureDetailSetting()		{ return GetFloatVar("TextureDetail");}
 	float		DynamicLightSetting()		{ return GetFloatVar("DynamicLightSetting");}
     LTBOOL       LightMap()                 { return GetBoolVar("LightMap");}
+#ifdef NOLFSRC_MODERN
+    // M-P1-35: High (2) is the modern build's default performance level
+    uint8       SpecialFXSetting()          { return GetConsoleInt("PerformanceLevel",2); }
+#else
     uint8       SpecialFXSetting()          { return GetConsoleInt("PerformanceLevel",1); }
+#endif
     LTBOOL       EnvironmentMapping()       { return GetBoolVar("EnvMapEnable"); }
     LTBOOL       ModelFullBrights()         { return GetBoolVar("ModelFullbrite"); }
     LTBOOL       CloudMapLight()            { return GetBoolVar("CloudMapLight"); }

@@ -497,7 +497,12 @@ LTBOOL CInterfaceMgr::Init()
     g_pLTClient->FillRect(m_hLetterBoxSurface, &rcSrc, kBlack);
     g_pLTClient->OptimizeSurface(m_hLetterBoxSurface, hTransColor);
 
+#ifdef NOLFSRC_MODERN
+	// M-P1-35: a config with no performance level starts at High
+	int nLevel = GetConsoleInt("PerformanceLevel",P1_DEFAULT_PERFORMANCE);
+#else
 	int nLevel = GetConsoleInt("PerformanceLevel",1);
+#endif
 	if (nLevel < 3)
 	{
 		CFolderPerformance* pFolder = (CFolderPerformance*)m_FolderMgr.GetFolderFromID(FOLDER_ID_PERFORMANCE);

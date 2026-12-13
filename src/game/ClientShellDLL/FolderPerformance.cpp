@@ -45,7 +45,12 @@ const int kNumPresets = 24;
 sPerformSetting sPresets[kNumPresets] =
 {
 	"SoundFilters",0,0,0,
+#ifdef NOLFSRC_MODERN
+	// M-P1-35: High leaves triple buffering off (Build keeps it so too)
+	"TripleBuffer",0,0,0,
+#else
 	"TripleBuffer",0,0,1,
+#endif
 	"DrawPortals",0,0,1,
 	"LightMap",0,1,1,
 	"DrawShadows",0,1,1,
@@ -95,11 +100,17 @@ LTBOOL CFolderPerformance::Build()
 {
 	uint32 dwAdvancedOptions = g_pInterfaceMgr->GetAdvancedOptions();
 
+#ifdef NOLFSRC_MODERN
+	// M-P1-35: the High preset leaves triple buffering off. Only d3d7.ren
+	// reads it, and it can add a frame of delay.
+	sPresets[1].nSetting[2] = 0;
+#else
 	//disable triple buffer 
 	if ((dwAdvancedOptions & AO_TRIPLEBUFFER))
 		sPresets[1].nSetting[2] = 1;
 	else
 		sPresets[1].nSetting[2] = 0;
+#endif
 
 	if (g_pLayoutMgr->HasCustomValue(FOLDER_ID_PERFORMANCE,"ColumnWidth"))
 		kGap = g_pLayoutMgr->GetFolderCustomInt(FOLDER_ID_PERFORMANCE,"ColumnWidth");

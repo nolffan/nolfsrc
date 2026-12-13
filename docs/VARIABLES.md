@@ -79,15 +79,15 @@ the modern build.
 |---|---|---|
 | `RenderDll` | `d3d9.ren` (modern), `d3d.ren` (retail) | The renderer. The modern build has `d3d9.ren` (default), `opengl.ren` and `d3d7.ren`; a config naming `d3d.ren` gets `d3d9.ren`. |
 | `ScreenWidth`, `ScreenHeight` | 640, 480 | The screen mode. |
-| `BitDepth` | 16 | The screen's colour depth. |
+| `BitDepth` | 16 | The screen's colour depth. The modern launcher gives a new install a 32-bit mode (M-P1-17). |
 | `FovX`, `FovY` | 90, 78 | The game camera's field of view, in degrees. The modern build widens the horizontal one for wide screens. |
 | `HardwareCursor` | 0 | 1 uses the hardware cursor in menus (`DisableHardwareCursor 1` forbids it). |
-| `TripleBuffer` | 0 | `d3d7.ren`: 1 uses two back buffers. |
+| `TripleBuffer` | 0 | `d3d7.ren`: 1 uses two back buffers. The High performance level sets it to 1 in retail, and to 0 in the modern build (M-P1-35). |
 | `ForceClear` | 0 | 1 clears the whole screen every frame. |
 | `LetterBox` | 0 | 1 forces the cinematic letterbox bars on. |
 | `ScreenFadeAtLevelStart` | 1 | 0 skips the fade-in when a level starts. |
 | `DynamicLoadScreen` | 1 | 0 shows a still loading screen instead of the animated one. |
-| `PerformanceLevel` | 1 | The overall detail preset, 0-2. It also sets how many effects (such as gibs) are made. |
+| `PerformanceLevel` | 2 (modern), 1 (retail) | The overall detail preset: 0 Low, 1 Average, 2 High, 3 Customized. At each start, the game sets the preset's variables again from it (not for 3). It also sets how many effects (such as gibs) are made. Performance options. The modern build's config version 1.9 changes Low and Average to High once (M-P1-35). |
 
 ## Rendering
 

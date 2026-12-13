@@ -703,7 +703,12 @@ void CFolderDisplay::OnFocus(LTBOOL bFocus)
 
 		if (GetConsoleInt("BitDepth",16) == 16)
 			WriteConsoleInt("DrawPortals",0);
+#ifdef NOLFSRC_MODERN
+		// M-P1-35: High is the default performance level
+		else if ((GetConsoleInt("BitDepth",16) == 32) && (GetConsoleInt("PerformanceLevel",P1_DEFAULT_PERFORMANCE) == 2))
+#else
 		else if ((GetConsoleInt("BitDepth",16) == 32) && (GetConsoleInt("PerformanceLevel",1) == 2))
+#endif
 			WriteConsoleInt("DrawPortals",1);
 
         g_pLTClient->WriteConfigFile("autoexec.cfg");

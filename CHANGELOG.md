@@ -12,6 +12,16 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **High detail by default.** The game started at the Average performance
+  level. Average turns off the mirrors, the environment maps on the world
+  and trilinear filtering, makes fewer impact and debris effects, and
+  draws the effect, prop, character, weapon and sky textures at half
+  size. Now a new install starts at High, with all textures at full size.
+  The modern High does not turn on triple buffering. In the launcher's
+  first-run dialog, "Select High Detail" is the default button. A config
+  of an earlier modern build at Low or Average goes to High once; a config
+  with changed settings ("Customized") stays as it is. To select a lower
+  level, use Options, Performance. (M-P1-35)
 - **The game keeps running in the background.** In a window or a
   borderless window, the game stopped when another window got the focus
   (Alt+Tab, or a click on another window): the picture stopped, some

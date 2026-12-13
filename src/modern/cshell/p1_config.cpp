@@ -24,6 +24,8 @@
 #include "CommandIDs.h"
 #include "cshell/p1_modern.h"
 #include "cshell/p7_pad.h"
+#include "InterfaceMgr.h"
+#include "FolderPerformance.h"
 
 namespace
 {
@@ -281,6 +283,24 @@ void P1Config_AfterInit()
 	{
 		// M-P1-33: the mouse buttons, when none is bound (issue #59).
 		RestoreMouseButtons();
+	}
+
+	if (fSeen >= 1.0f && fSeen < 1.9f)
+	{
+		// M-P1-35: High is the default performance level now; it was
+		// Average (1). A config at Low (0) or Average goes to High once.
+		// The variables of such a config are the preset's: CInterfaceMgr::
+		// Init has just set them from PerformanceLevel, as at each start,
+		// and a player who changed one of them in the menus has the level
+		// Customized (3), which stays as it is. High (2) needs nothing:
+		// the start has applied the new High preset (no triple buffering).
+		// A config from before 1.0 (a new install, or retail's) keeps its
+		// level: there, the launcher's first-run dialog can have set it.
+		int nLevel = GetConsoleInt("PerformanceLevel", P1_DEFAULT_PERFORMANCE);
+		CFolderPerformance* pFolder = g_pInterfaceMgr ?
+			(CFolderPerformance*)g_pInterfaceMgr->GetFolderMgr()->GetFolderFromID(FOLDER_ID_PERFORMANCE) : LTNULL;
+		if ((nLevel == 0 || nLevel == 1) && pFolder)
+			pFolder->SetOverall(P1_DEFAULT_PERFORMANCE);
 	}
 
 	WriteConsoleFloat("ModPatchNum", P1_CONFIG_VERSION);

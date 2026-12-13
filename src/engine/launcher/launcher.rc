@@ -67,6 +67,27 @@ BEGIN
     CONTROL         "Renderers:",IDC_STATIC,"Static",0x20000,7,7,140,8
 END
 
+#ifdef NOLFSRC_MODERN
+// M-P1-35: High Detail is the default button (Enter), first in the tab
+// order (it has the focus), and the recommended choice
+DETAIL DIALOG DISCARDABLE 0, 0, 273, 257
+STYLE WS_POPUP | WS_CAPTION | DS_CENTER | DS_MODALFRAME | DS_SETFONT
+CAPTION "NOLF - Performance Settings"
+FONT 8, "MS Sans Serif"
+BEGIN
+    CONTROL         "Select High &Detail",1048,"Button",0x30001,86,209,100,16
+    CONTROL         "Select &Average Performance",1047,"Button",0x30000,86,143,100,16
+    CONTROL         "Select High &Performance",1045,"Button",0x30000,86,75,100,16
+    CONTROL         "Cancel",2,"Button",0x30000,86,234,100,16
+    CONTROL         "In order to get the best gameplay experience from NOLF, please select the initial performance setting you would like the game to use.  You can change this setting later using NOLF's in-game menus.",IDC_STATIC,"Static",0x20000,7,5,259,26
+    CONTROL         "High Performance",IDC_STATIC,"Button",0x7,7,34,259,64
+    CONTROL         "High performance will provide the best game performance at the sacrifice of visual quality.  The Recommended System Specs:  PII 300 MHz, 64MB Ram,  8MB Direct 3D Compatible Video Card.",IDC_STATIC,"Static",0x20000,15,47,250,25
+    CONTROL         "Average Performance",IDC_STATIC,"Button",0x7,7,102,259,62
+    CONTROL         "Average performance will provide a good trade-off between game performance and visual quality.  The Recommended System Specs:  PIII 500 MHz, 128MB RAM, 32MB Direct 3D Compatible Video Card.",IDC_STATIC,"Static",0x20000,12,114,250,26
+    CONTROL         "High Detail (Recommended)",IDC_STATIC,"Button",0x7,7,169,259,61
+    CONTROL         "High detail will provide the best visual quality, but game performance may suffer on slower systems.  The Recommended System Specs:  PIII 750 MHz, 256MB RAM, 64MB Direct 3D Compatible Video Card.",IDC_STATIC,"Static",0x20000,12,180,250,27
+END
+#else
 DETAIL DIALOG DISCARDABLE 0, 0, 273, 257
 STYLE WS_POPUP | WS_CAPTION | DS_CENTER | DS_MODALFRAME | DS_SETFONT
 CAPTION "NOLF - Performance Settings"
@@ -84,6 +105,7 @@ BEGIN
     CONTROL         "High Detail",IDC_STATIC,"Button",0x7,7,169,259,61
     CONTROL         "High detail will provide the best visual quality, but game performance may suffer on slower systems.  The Recommended System Specs:  PIII 750 MHz, 256MB RAM, 64MB Direct 3D Compatible Video Card.",IDC_STATIC,"Static",0x20000,12,180,250,27
 END
+#endif
 
 #ifdef NOLFSRC_MODERN
 // M-P1-29: a row more, for "Disable launcher sound"
