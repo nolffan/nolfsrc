@@ -13,6 +13,8 @@
 #include "cshell/p2_console.h"
 // M-P7-05: the controller's menu keys wait while a control is captured
 #include "cshell/p7_pad.h"
+// M-P7-11: the help text names the right button and Delete
+#include "cres/p7.h"
 #endif
 
 extern CommandID g_CommandArray[];
@@ -267,7 +269,12 @@ void CFolderCustomControls::InitColumns(int nFilter,int nFirstEntry,int nEntries
 	for (i=0; i < nEntries; i++)
 	{
 		// The initial column (contains the action)
+#ifdef NOLFSRC_MODERN
+		// M-P7-11: the help names how to clear a control too
+		CLTGUIColumnTextCtrl *pCtrl=AddColumnText(FOLDER_CMD_CHANGE_CONTROL, IDS_P7_HELP_SETCONTROL, LTFALSE);
+#else
 		CLTGUIColumnTextCtrl *pCtrl=AddColumnText(FOLDER_CMD_CHANGE_CONTROL, IDS_HELP_SETCONTROL, LTFALSE);
+#endif
 
 		// The "action" column
 		pCtrl->AddColumn(m_pEntries[nFirstEntry+i].nStringID, m_nActionWidth, LTF_JUSTIFY_LEFT);
@@ -563,7 +570,14 @@ LTBOOL CFolderCustomControls::Render(HSURFACE hDestSurf)
 				{
 					if (SetCurrentSelection (&m_pInputArray[i]))
 					{
+#ifdef NOLFSRC_MODERN
+						// M-P7-11: only a mouse button's release comes to the
+						// folder; a pad button left the next click eaten
+						if (m_pInputArray[i].m_ControlType == CONTROLTYPE_BUTTON &&
+							m_pInputArray[i].m_DeviceType == DEVICETYPE_MOUSE)
+#else
 						if (m_pInputArray[i].m_ControlType == CONTROLTYPE_BUTTON)
+#endif
                             bEatMouseButtonUp = LTTRUE;
                         m_bWaitingForKey = LTFALSE;
                         g_pLTClient->EndDeviceTrack();
@@ -813,6 +827,26 @@ LTBOOL CFolderCustomControls::OnRButtonUp(int x, int y)
         bEatMouseButtonUp = LTFALSE;
         return LTTRUE;
 	}
+#ifdef NOLFSRC_MODERN
+	// M-P7-11: a right-click on an action clears its controls, as Delete
+	// does. The click must start and end on the same action.
+	if (!m_bWaitingForKey && !m_fInputPauseTimeLeft)
+	{
+		int nControlIndex = 0;
+		if (GetControlUnderPoint(x, y, &nControlIndex) && nControlIndex == m_nRMouseDownItemSel)
+		{
+			CLTGUICtrl *pCtrl = GetControl(nControlIndex);
+			int nIndex = pCtrl ? (int)pCtrl->GetParam1() - 1 : -1;
+			if (pCtrl && pCtrl->IsEnabled() && nIndex >= 0 && nIndex < m_nEntries)
+			{
+				SetSelection(nControlIndex);
+				HandleKeyDown(VK_DELETE, 0);
+				g_pInterfaceMgr->RequestInterfaceSound(IS_SELECT);
+				return LTTRUE;
+			}
+		}
+	}
+#endif
 	else
 		return CBaseFolder::OnRButtonUp(x,y);
 }

@@ -33,7 +33,7 @@
 //
 //           Menus (M-P7-05): outside play, the d-pad or the left stick is
 //           the arrow keys (repeating while held), A is Enter, B and
-//           Start are Escape; in play Start is Escape (the menu), and A,
+//           Start are Escape, X is Delete (M-P7-11); in play Start is Escape (the menu), and A,
 //           in a cut-scene or on the death screen, Space (skip, go on).  The
 //           keys go through the client shell's own OnKeyDown / OnKeyUp
 //           (IClientShell's), as the engine delivers a key.  Not while the Controls folder
@@ -318,6 +318,11 @@ namespace
 
 		if (wPressed & (P7PAD_B | P7PAD_START))
 			PressKey(VK_ESCAPE);
+
+		// M-P7-11: X is Delete, which clears an action's controls in
+		// Customize controls (no other menu uses Delete)
+		if (wPressed & P7PAD_X)
+			PressKey(VK_DELETE);
 
 		nKey = MenuDirection();
 

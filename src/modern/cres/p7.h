@@ -20,4 +20,7 @@
 #define IDS_P7_HELP_RESTORE             31612
 #define IDS_P7_CONFIRM_RESTORE          31613
 
+// M-P7-11: Customize controls, the help of an action
+#define IDS_P7_HELP_SETCONTROL          31614
+
 #endif // __P7_STRINGS_H__

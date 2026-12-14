@@ -860,6 +860,20 @@ screen. Thus a mirror gets the tint twice. A screenshot of M08S02's
 puddle mirror while the player takes damage shows it: the puddle is much
 redder than the rest of the screen.
 
+### After a joystick button is bound, the next mouse click is lost
+`CFolderCustomControls::Render` (CShell.dll) · `src/game/ClientShellDLL/FolderCustomControls.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`): the folder waits for
+> a release only when the control is a mouse button.
+
+In Customize controls, when a control is captured, the folder ignores the
+next release of a mouse button (`bEatMouseButtonUp`), so that the release of
+the mouse button that was bound does not also select an action. The folder
+does this for each control of the type "button", also a joystick button.
+The release of a joystick button does not come to the folder, so the flag
+stays set, and the folder ignores the release of the next mouse click. Thus,
+after a joystick button is bound, the next click on an action does nothing.
+
 ## Crashes and corruption: checks that are missing
 
 ### `GetMovementData` reads one past its table, and the word there is a NaN

@@ -12,6 +12,11 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **Clear a control with the mouse or the controller.** In Customize
+  controls, only the Delete key cleared the controls of an action. Now a
+  right-click on an action, or the controller's X, also clears them. The
+  help text tells how. Also, after a controller button was bound, the next
+  mouse click did nothing; now it works. (M-P7-11)
 - **High detail by default.** The game started at the Average performance
   level. Average turns off the mirrors, the environment maps on the world
   and trilinear filtering, makes fewer impact and debris effects, and

@@ -19,4 +19,5 @@ BEGIN
     IDS_P7_RESTORE                  "Restore controller defaults"
     IDS_P7_HELP_RESTORE             "Put the controller's buttons back as they were. The keyboard and mouse are left as they are."
     IDS_P7_CONFIRM_RESTORE          "Restore the controller's default buttons?"
+    IDS_P7_HELP_SETCONTROL          "Enter, left-click or A: set a control. Delete, right-click or X: clear the controls."
 END
