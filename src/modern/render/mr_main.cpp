@@ -9,6 +9,7 @@
 // two differ.
 
 #include "mr.h"
+#include "shotfile.h"
 
 MRGlobals g;
 
@@ -492,11 +493,16 @@ static void* r_GetHook(const char* pName)
     return mr_MovieHook(pName);
 }
 
+static void mr_WriteScreenShot(void);
+
 static void r_SwapBuffers(uint32_t nFlags)
 {
     (void)nFlags;
     if (g.bContext)
+    {
+        mr_WriteScreenShot();
         rd_Present();
+    }
 }
 
 static uint32_t r_GetInfoFlags(void) { return 0; }
@@ -526,58 +532,59 @@ static void r_GetScreenFormat(PFormat* pFormat)
     }
 }
 
-// F8: the front buffer as a 24-bit .bmp, whose rows are bottom-up.
+// F8 (M-P0-08): the screen as a PNG, or as a 24-bit BMP when the engine's
+// name ends in ".bmp" (ScreenshotBMP 1). shotfile.h makes the file.
+//
+// The engine calls MakeScreenShot between two frames. The front buffer is
+// not a dependable source: OpenGL under Wine and Xvfb (Mesa) gave a black
+// picture, and with a compositor, the front buffer of a window can hold
+// nothing. Thus the name is kept, and the next SwapBuffers reads the
+// finished frame from the back buffer before it presents it: the
+// screenshot is the frame after the key.
+static char s_szShotName[260];
+
 static void r_MakeScreenShot(const char* pFilename)
 {
-    if (!g.bContext || !pFilename)
+    if (!pFilename)
         return;
-    uint32_t nPitch = (g.nWidth * 3 + 3) & ~3u;
-    uint8_t* pBits = (uint8_t*)calloc(nPitch, g.nHeight);
-    uint32_t* pRead = (uint32_t*)malloc(g.nWidth * g.nHeight * 4);
-    if (!pBits || !pRead)
-    {
-        free(pBits);
-        free(pRead);
-        return;
-    }
-    rd_ReadPixels(0, 0, g.nWidth, g.nHeight, RD_PIX_BGRA, pRead, true);
-    for (uint32_t y = 0; y < g.nHeight; y++)
-    {
-        const uint32_t* pSrc = pRead + (g.nHeight - 1 - y) * g.nWidth;
-        uint8_t* pDst = pBits + y * nPitch;
-        for (uint32_t x = 0; x < g.nWidth; x++, pDst += 3)
-        {
-            pDst[0] = (uint8_t)pSrc[x];
-            pDst[1] = (uint8_t)(pSrc[x] >> 8);
-            pDst[2] = (uint8_t)(pSrc[x] >> 16);
-        }
-    }
-    free(pRead);
+    snprintf(s_szShotName, sizeof(s_szShotName), "%s", pFilename);
+}
 
-    FILE* f = fopen(pFilename, "wb");
+static void mr_WriteScreenShot(void)
+{
+    if (!s_szShotName[0])
+        return;
+    char szName[sizeof(s_szShotName)];
+    memcpy(szName, s_szShotName, sizeof(szName));
+    s_szShotName[0] = 0;
+
+    uint32_t* pRead = (uint32_t*)malloc(g.nWidth * g.nHeight * 4);
+    if (!pRead)
+        return;
+    rd_ReadPixels(0, 0, g.nWidth, g.nHeight, RD_PIX_BGRA, pRead, false);
+
+    ShotU32 nSize = 0;
+    ShotU8* pFile = Shot_Encode(szName, pRead, g.nWidth, g.nHeight, &nSize);
+    free(pRead);
+    if (!pFile)
+    {
+        mr_Print("ScreenShot: cannot make %s", szName);
+        return;
+    }
+
+    FILE* f = fopen(szName, "wb");
     if (f)
     {
-        BITMAPFILEHEADER fh;
-        BITMAPINFOHEADER ih;
-        memset(&fh, 0, sizeof(fh));
-        memset(&ih, 0, sizeof(ih));
-        fh.bfType = 0x4d42;
-        fh.bfOffBits = sizeof(fh) + sizeof(ih);
-        fh.bfSize = fh.bfOffBits + nPitch * g.nHeight;
-        ih.biSize = sizeof(ih);
-        ih.biWidth = g.nWidth;
-        ih.biHeight = g.nHeight;
-        ih.biPlanes = 1;
-        ih.biBitCount = 24;
-        ih.biCompression = BI_RGB;
-        ih.biSizeImage = nPitch * g.nHeight;
-        fwrite(&fh, sizeof(fh), 1, f);
-        fwrite(&ih, sizeof(ih), 1, f);
-        fwrite(pBits, nPitch, g.nHeight, f);
-        fclose(f);
-        mr_Print("Wrote screenshot %s", pFilename);
+        bool bOk = fwrite(pFile, 1, nSize, f) == nSize;
+        bOk = fclose(f) == 0 && bOk;
+        if (bOk)
+            mr_Print("Wrote screenshot %s", szName);
+        else
+            mr_Print("ScreenShot: cannot write %s", szName);
     }
-    free(pBits);
+    else
+        mr_Print("ScreenShot: cannot open %s", szName);
+    free(pFile);
 }
 
 static void r_ReadConsoleVariables(void)

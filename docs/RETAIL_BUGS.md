@@ -58,6 +58,7 @@ in.
 * [`ServerMessage::ReadData` and `WriteData` bound-check a truncated size](#servermessagereaddata-and-writedata-bound-check-a-truncated-size)
 * [The fragment-record allocator passes a null to the list splice](#the-fragment-record-allocator-passes-a-null-to-the-list-splice)
 * [Checks reported at the wrong debug level](#checks-reported-at-the-wrong-debug-level)
+* [A screenshot BMP is not correct at some widths](#a-screenshot-bmp-is-not-correct-at-some-widths)
 * [The value-returning readers quote the shutdown message](#the-value-returning-readers-quote-the-shutdown-message)
 * [The compressed-vector codec does not round-trip](#the-compressed-vector-codec-does-not-round-trip)
 * [The box-intersect test reports the wrong plane on three of six faces](#the-box-intersect-test-reports-the-wrong-plane-on-three-of-six-faces)
@@ -873,6 +874,22 @@ does this for each control of the type "button", also a joystick button.
 The release of a joystick button does not come to the folder, so the flag
 stays set, and the folder ignores the release of the next mouse click. Thus,
 after a joystick button is bound, the next click on an action does nothing.
+
+### A screenshot BMP is not correct at some widths
+`sub_10036e40` (d3d.ren, MakeScreenShot) · `src/engine/d3d/d3dblit.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`): the screenshot is a
+> PNG, and the BMP (`ScreenshotBMP` 1) has the row padding
+> (`src/modern/render/shotfile.h`; MODERN.md, M-P0-08).
+
+F8 makes `d3d.ren` write the screen as a 24-bit BMP. It writes each pixel
+with `fwrite(pPixel, 3, 1, fp)`, and a row has no more bytes. A BMP row
+must be a multiple of 4 bytes long. Thus when the width is not a multiple
+of 4 (1366 or 1365, say), each row is short by 1 to 3 bytes. A viewer reads
+each row from the wrong position, thus it shows the picture sheared, or it
+does not open the file because the file is too short. `bfSize` also counts
+the rows without the padding. At the widths of the retail screen modes
+(640, 800, 1024, ...) the rows need no padding, so this was not seen.
 
 ## Crashes and corruption: checks that are missing
 

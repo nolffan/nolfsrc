@@ -406,7 +406,9 @@ What the hooks answer:
 
 **+0xf4 MakeScreenShot(const char\* filename)**
 * **Called** on the WM_KEYUP F8 handler (E/clientwin.cpp:1137-1156) with "Screenshot%d.bmp".
-  The first index 0..2999 whose file does not exist is used; the base name is set by the "ScreenShot" console command.
+  The first index 0..2999 whose file does not exist is used; the base name is set by the "SSFile" console command.
+  The modern engine gives "Screenshot%d.png" (or ".bmp" with `ScreenshotBMP` 1), and the modern renderers
+  write the format the name ends in (`shotfile.h`; MODERN.md, M-P0-08).
 * **Not null-tested and not gated on m_bInited.**
 * **d3d (0x10036e40):** locks the back buffer, writes a bottom-up 24-bit BI_RGB **.bmp**, reports through +0x14.
 * **Mac:** writes a 24-bit TGA despite the name.
@@ -1195,7 +1197,7 @@ The ones that matter for the device/2D half are in **bold**:
    * BindTexture → GetTexture(+0x08) → upload (BGRA8888, or S3TC) → FreeTexture(+0x0c);
    * store your object in SharedTexture+0x0c and NULL it in UnbindTexture;
    * clamp the mip count to 8.
-10. **MakeScreenShot** must be callable at any time (F8) and write a .bmp.
+10. **MakeScreenShot** must be callable at any time (F8) and write a .bmp (the modern build: a .png, or a .bmp when the name ends in ".bmp"; M-P0-08).
 11. **RenderScene while Optimized2D is open** must be refused (both renderers do).
     **End3D** should close an open Optimized2D bracket.
 12. **Known engine quirks to tolerate:**

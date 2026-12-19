@@ -40,7 +40,7 @@ What happens when you press Enter in the modern console:
 | `EnableDevice` | `<device>` | Turn on an input device, e.g. `"##gamepad"`. |
 | `ListInputDevices` | | List the input devices. |
 | `TimeDemo` | `<demo>` | Play a recorded demo as a benchmark. Give the file name without its extension. |
-| `SSFile` | `<name>` | Base name for screenshots (default `Screenshot`). |
+| `SSFile` | `<name>` | Base name for screenshots (default `Screenshot`). F8 saves `<name><N>.bmp` in the game directory; in the modern build, `<name><N>.png` (`ScreenshotBMP` in `VARIABLES.md`). |
 | `UpdateServer` | `0\|1` | `0` stops updating the local server each frame, which freezes the game world. |
 | `RenderCommand`, `RCom` | `<args ...>` | Pass a command to the renderer DLL. |
 | `RestartRender` | `[dll]` | Restart the renderer, optionally with another `.ren` file. |

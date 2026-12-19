@@ -12,6 +12,13 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **Screenshots as PNG.** F8 saved the screenshot as a large BMP file. Now
+  it saves a PNG file, `Screenshot0.png`, `Screenshot1.png` and so on, in
+  the game directory as before, with each renderer. The numbers go on
+  after the BMP files that are there. To save BMP files, set
+  `ScreenshotBMP 1` in the console. Also, the BMP files of the Direct3D 7
+  renderer were not correct at some widths (1366, say); now they are.
+  (M-P0-08)
 - **Clear a control with the mouse or the controller.** In Customize
   controls, only the Delete key cleared the controls of an action. Now a
   right-click on an action, or the controller's X, also clears them. The

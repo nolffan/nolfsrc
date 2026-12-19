@@ -1114,6 +1114,14 @@ struct BmpInfoHeader26
 
 void    sub_10021d10(const char* pszFmt, ...);          // console print
 
+#ifdef NOLFSRC_MODERN
+// M-P0-08: the screenshot is a PNG, or a BMP when the engine's name ends in
+// ".bmp" (ScreenshotBMP 1). The modern renderers' shotfile.h makes the
+// file; its BMP rows have the padding that the retail code below leaves
+// out (RETAIL_BUGS.md).
+#include "../../modern/render/shotfile.h"
+#endif
+
 
 // ======================================================================= //
 //  0x10036e40  913 bytes.  MakeScreenShot(pFilename).  IDENTICAL: the
@@ -1179,6 +1187,40 @@ void sub_10036e40(const char* pFilename)
 		sub_10021d10("ScreenShot: FormatMgr::ConvertPixels returned %d.", hr);
 		return;
 	}
+
+#ifdef NOLFSRC_MODERN
+	{
+		ShotU32 nSize = 0;
+		ShotU8* pFile = Shot_Encode(pFilename, (const ShotU32*)buffer.GetArray(),
+		                            nWidth, nHeight, &nSize);
+		unsigned int nWritten;
+
+		if (!pFile)
+		{
+			sub_10021d10("ScreenShot: cannot make %s.", pFilename);
+			return;
+		}
+
+		fp = fopen(pFilename, "wb");
+		if (!fp)
+		{
+			free(pFile);
+			sub_10021d10("ScreenShot: fopen(%s) failed.", pFilename);
+			return;
+		}
+
+		nWritten = fwrite(pFile, 1, nSize, fp);
+		free(pFile);
+		if (fclose(fp) != 0 || nWritten != nSize)
+		{
+			sub_10021d10("ScreenShot: cannot write %s.", pFilename);
+			return;
+		}
+
+		sub_10021d10("ScreenShot: Created %s successfully.", pFilename);
+		return;
+	}
+#endif
 
 	fp = fopen(pFilename, "wb");
 	if (!fp)

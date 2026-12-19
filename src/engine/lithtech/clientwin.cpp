@@ -1079,6 +1079,52 @@ static int P1_OnActivateApp(WPARAM wParam)
 }
 #endif
 
+#ifdef NOLFSRC_MODERN
+// M-P0-08: F8 writes a PNG.  The name keeps the retail scheme, the SSFile
+// base name (default "Screenshot") and the first free number from 0 to
+// 2999, in the same directory (the current directory: the game's), but
+// ends in ".png" -- or ".bmp" when ScreenshotBMP is 1.  A number is free
+// only when neither "<name><N>.png" nor "<name><N>.bmp" is there, so the
+// numbers go on after the BMPs of an earlier build.  The renderer writes
+// the format that the name ends in (src/modern/render/shotfile.h).
+static int P0_FileExists(char* pName)
+{
+	FILE* pFile = fopen(pName, "rb");
+
+	if (!pFile)
+		return 0;
+
+	fclose(pFile);
+	return 1;
+}
+
+static void P0_MakeScreenShot()
+{
+	LTCommandVarView* pVar;
+	char  szPng[200];
+	char  szBmp[200];
+	int   bBmp;
+	int   i;
+
+	pVar = con_FindVar(&g_ClientConsoleState, "ScreenshotBMP");
+	bBmp = pVar && pVar->m_FloatVal != 0.0f;
+
+	for (i = 0; i < 3000; i++)
+	{
+		_snprintf(szPng, sizeof(szPng), "%s%d.png", g_CluScreenShotName, i);
+		_snprintf(szBmp, sizeof(szBmp), "%s%d.bmp", g_CluScreenShotName, i);
+		szPng[sizeof(szPng) - 1] = 0;
+		szBmp[sizeof(szBmp) - 1] = 0;
+
+		if (!P0_FileExists(szPng) && !P0_FileExists(szBmp))
+		{
+			g_pCluMakeScreenShot(bBmp ? szBmp : szPng);
+			return;
+		}
+	}
+}
+#endif
+
 LRESULT CALLBACK clu_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	PAINTSTRUCT ps;
@@ -1221,6 +1267,10 @@ LRESULT CALLBACK clu_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			{
 				if (g_CluScreenShotDir)
 				{
+#ifdef NOLFSRC_MODERN
+					P0_MakeScreenShot();
+					return 0;
+#endif
 					for (i = 0; i < 3000; i++)
 					{
 						sprintf(szFile, "%s%d.bmp", g_CluScreenShotName, i);
