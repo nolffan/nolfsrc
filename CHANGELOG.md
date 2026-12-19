@@ -26,6 +26,10 @@ Since the first public release:
   the shot: for example the waiter in the first restaurant scene, with
   Bruno and Cate at the table. Now the character is on the floor
   immediately. (M-P5-26)
+- **No-clip ends at a level change.** After the no-clip cheat (`mpclip`),
+  the next level or a loaded game gave a player who flew but did not go
+  through walls, and the next `mpclip` did nothing. Now no-clip goes off
+  when a level or a saved game loads. (M-P2-17)
 - **Clear a control with the mouse or the controller.** In Customize
   controls, only the Delete key cleared the controls of an action. Now a
   right-click on an action, or the controller's X, also clears them. The

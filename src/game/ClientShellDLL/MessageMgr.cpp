@@ -1269,6 +1269,19 @@ void CCheatMgr::SetHealth(LTBOOL bPlaySound)
 }
 
 
+#ifdef NOLFSRC_MODERN
+// M-P2-17: the client side of no-clip off, with no message to the server.
+// The server's player object does not keep its spectator mode through a
+// level change or a save (CPlayerObj does not save m_bSpectatorMode).
+void CCheatMgr::P2_ClipModeOff()
+{
+	s_CheatInfo[CHEAT_CLIP].bActive = LTFALSE;
+
+	if (g_pGameClientShell && g_pGameClientShell->IsSpectatorMode())
+		g_pGameClientShell->SetSpectatorMode(LTFALSE);
+}
+#endif
+
 // ----------------------------------------------------------------------- //
 //
 //	ROUTINE:	CCheatMgr::SetClipMode()
