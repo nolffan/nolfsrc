@@ -16,6 +16,7 @@ in.
 
 **Fixed so far** (in the modern build):
 
+* [After a pause, characters are stuck or out of step](#after-a-pause-characters-are-stuck-or-out-of-step)
 * [`CSoundMgr::GetFilterIndex`: the name comparison is inverted](#csoundmgrgetfilterindex-the-name-comparison-is-inverted)
 * [The hit-sphere debug view loads a model that does not exist](#the-hit-sphere-debug-view-loads-a-model-that-does-not-exist)
 * [The ammo HUD surface is sized for a 10000-shot clip](#the-ammo-hud-surface-is-sized-for-a-10000-shot-clip)
@@ -92,6 +93,33 @@ shipped, so their entries name the function and the source file instead.
 ---
 
 ## Wrong results
+
+### After a pause, characters are stuck or out of step
+`cs_UpdateAnimations` (lithtech.exe 0x00415d00) · `src/engine/lithtech/clientmgr2.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, MODERN.md M-P1-36):
+> while the local server is paused, the client does not advance its model
+> animations.
+
+To pause the game (the menus, the Pause key, a message box), the client
+shell sends `MID_GAME_PAUSE`, and the server shell sets `SS_PAUSED`.
+`CServerMgr::Update` then runs no ticks, so the server's clock and the
+animations of its models stop. The client animates its own copies of the
+models with its frame time, and nothing tells it about the pause: each
+frame, `cs_UpdateAnimations` advances every model's trackers by the frame
+time. The server sends a new animation when it starts one, but not the
+time in an animation. Thus, after the pause:
+
+* an animation that does not loop is at its end on the client, and the
+  character stays frozen there until the server starts the next
+  animation;
+* an animation that loops is out of step with the server by the pause
+  time modulo the animation length, until the next animation.
+
+The retail menus and pause screen do not draw the world, so the player
+sees only the result after the return. Measured in the T01S02 restaurant
+cinematic: after 9.5 s in the Escape menu, a looping 3 s animation was 0.4
+s ahead of the server.
 
 ### On a scaled display the cursor is held to part of the screen
 `WinMain` (lithtech.exe) · `src/engine/lithtech/clientwin.cpp`

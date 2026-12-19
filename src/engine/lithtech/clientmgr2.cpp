@@ -2298,6 +2298,10 @@ void spr_UpdateTrackerQ14(void* pTracker, int msDelta);             // 0x00483d0
 void cs_ModelKeyCallback(CAnimTrackerView* pTracker,
                          CAnimKeyFrameView* pKey);                  // 0x00415da0
 
+#ifdef NOLFSRC_MODERN
+LTBOOL P1_IsLocalServerPaused();                                    // smgr.cpp
+#endif
+
 void cs_UpdateAnimations(CClientMgrView* pMgr)
 {
 	LTLink* pCur;
@@ -2309,6 +2313,15 @@ void cs_UpdateAnimations(CClientMgrView* pMgr)
 	// M-P1-23: the fraction of a millisecond carried to the next frame
 	static float s_fP1Carry;
 	msDelta = (int)P1_FrameMs(pMgr->m_fFrameTime, &s_fP1Carry);
+
+	// M-P1-36: the server animates its models with its own clock, and
+	// that clock stops while the game is paused (SS_PAUSED).  Retail
+	// advanced the client's copies all the same: an animation that does
+	// not loop went to its end and stayed there until the server started
+	// the next one, and one that loops came back out of step with the
+	// server.  With a paused local server, the client holds them too.
+	if (P1_IsLocalServerPaused())
+		msDelta = 0;
 #else
 	msDelta = (int)(pMgr->m_fFrameTime * 1000.0f);
 #endif
