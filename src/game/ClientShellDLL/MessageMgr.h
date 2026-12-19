@@ -198,6 +198,11 @@ class CCheatMgr
         LTBOOL   Check( char *pzText );
         void    ClearCheater() { m_bPlayerCheated = LTFALSE; }
         LTBOOL   IsCheater() { return m_bPlayerCheated; }
+#ifdef NOLFSRC_MODERN
+		// M-P2-17: no-clip ends when a world loads (the server's player
+		// object is not a spectator in the new world)
+		void	P2_ClipModeOff();
+#endif
 
 	protected:
 		void	Process( CheatCode nCheatCode );

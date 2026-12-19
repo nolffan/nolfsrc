@@ -7619,6 +7619,20 @@ void CGameClientShell::UnpackClientSaveMsg(HMESSAGEREAD hMessage)
     m_eDifficulty               = (GameDifficulty) g_pLTClient->ReadFromMessageByte(hData);
     m_bFlashScreen              = (LTBOOL) g_pLTClient->ReadFromMessageByte(hData);
     m_bSpectatorMode            = (LTBOOL) g_pLTClient->ReadFromMessageByte(hData);
+#ifdef NOLFSRC_MODERN
+	// M-P2-17: the client's state comes back through the server at each
+	// level change and load, with the spectator mode of the last world. The
+	// server's new player object is not a spectator, so the player flew
+	// with collision (the Modernizer, StenApp efea35a).
+	if (m_bSpectatorMode)
+	{
+		m_bSpectatorMode = LTFALSE;
+		m_InterfaceMgr.DrawPlayerStats(LTTRUE);
+		m_weaponModel.SetVisible(LTTRUE);
+	}
+	if (g_pCheatMgr)
+		g_pCheatMgr->P2_ClipModeOff();
+#endif
     m_bLastSent3rdPerson        = (LTBOOL) g_pLTClient->ReadFromMessageByte(hData);
 //    m_bStartedDuckingDown       = (LTBOOL) g_pLTClient->ReadFromMessageByte(hData);
 //    m_bStartedDuckingUp         = (LTBOOL) g_pLTClient->ReadFromMessageByte(hData);

@@ -12,6 +12,10 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **No-clip ends at a level change.** After the no-clip cheat (`mpclip`),
+  the next level or a loaded game gave a player who flew but did not go
+  through walls, and the next `mpclip` did nothing. Now no-clip goes off
+  when a level or a saved game loads. (M-P2-17)
 - **Clear a control with the mouse or the controller.** In Customize
   controls, only the Delete key cleared the controls of an action. Now a
   right-click on an action, or the controller's X, also clears them. The
