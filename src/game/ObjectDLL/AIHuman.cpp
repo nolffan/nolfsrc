@@ -532,6 +532,9 @@ void CAIHuman::HandleTeleport(const LTVector& vPos)
 {
 	CAI::HandleTeleport(vPos);
 	m_bPosDirty = LTTRUE;
+#ifdef NOLFSRC_MODERN
+	P5_MoveToFloorNow();
+#endif
 }
 
 // ----------------------------------------------------------------------- //
@@ -543,8 +546,54 @@ void CAIHuman::HandleTeleport(TeleportPoint* pTeleportPoint)
 	if ( pTeleportPoint->IsMoveToFloor() )
 	{
 		m_bPosDirty = LTTRUE;
+#ifdef NOLFSRC_MODERN
+		P5_MoveToFloorNow();
+#endif
 	}
 }
+
+#ifdef NOLFSRC_MODERN
+// ----------------------------------------------------------------------- //
+//
+//	ROUTINE:	CAIHuman::P5_MoveToFloorNow
+//
+//	PURPOSE:	M-P5-26: put a teleported AI on the floor at once.
+//				Retail puts the AI at the point and lets the next
+//				UpdateMovement (m_bPosDirty) move it to the floor, so
+//				the clients see it for one server tick at the point's
+//				height, then fall or rise to the floor (T01S02's waiter:
+//				3 units down, as he comes into a cinematic's shot).
+//				Same floor test as UpdateMovement's cheap movement, so
+//				that next update finds nothing more to do.
+//
+// ----------------------------------------------------------------------- //
+
+void CAIHuman::P5_MoveToFloorNow()
+{
+	if ( !m_bCheapMovement || IsScuba() )
+	{
+		return;
+	}
+
+	LTVector vPos;
+	g_pLTServer->GetObjectPos(m_hObject, &vPos);
+
+	IntersectQuery IQuery;
+	IntersectInfo IInfo;
+
+	IQuery.m_From = LTVector(vPos.x, vPos.y + m_vDims.y, vPos.z);
+	IQuery.m_To = LTVector(vPos.x, vPos.y - m_vDims.y*3.0f, vPos.z);
+	IQuery.m_Flags = INTERSECT_OBJECTS | IGNORE_NONSOLID;
+	IQuery.m_FilterFn = GroundFilterFn;
+
+	g_cIntersectSegmentCalls++;
+	if (g_pLTServer->IntersectSegment(&IQuery, &IInfo) && (IsMainWorld(IInfo.m_hObject) || (OT_WORLDMODEL == g_pLTServer->GetObjectType(IInfo.m_hObject))))
+	{
+		vPos.y = IInfo.m_Point.y + m_vDims.y;
+		g_pLTServer->TeleportObject(m_hObject, &vPos);
+	}
+}
+#endif
 
 // ----------------------------------------------------------------------- //
 //

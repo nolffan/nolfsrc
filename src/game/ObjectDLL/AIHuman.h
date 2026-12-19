@@ -139,6 +139,9 @@ class CAIHuman : public CAI
 		virtual LTBOOL HandleCommand(char **pTokens, int nArgs);
 		virtual void HandleTeleport(const LTVector& vPos);
 		virtual void HandleTeleport(TeleportPoint* pTeleportPoint);
+#ifdef NOLFSRC_MODERN
+		void P5_MoveToFloorNow();	// M-P5-26
+#endif
 
 		// Updates
 

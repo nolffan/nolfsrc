@@ -12,6 +12,13 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **Characters that a cinematic moves into a shot do not fall.** When a
+  level script moved a character to a point, the game put the character
+  at the height of the point, and moved it to the floor a moment later.
+  Thus the character could fall or rise a small distance as it came into
+  the shot: for example the waiter in the first restaurant scene, with
+  Bruno and Cate at the table. Now the character is on the floor
+  immediately. (M-P5-26)
 - **Clear a control with the mouse or the controller.** In Customize
   controls, only the Delete key cleared the controls of an action. Now a
   right-click on an action, or the controller's X, also clears them. The
