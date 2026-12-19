@@ -890,6 +890,37 @@ each row from the wrong position, thus it shows the picture sheared, or it
 does not open the file because the file is too short. `bfSize` also counts
 the rows without the padding. At the widths of the retail screen modes
 (640, 800, 1024, ...) the rows need no padding, so this was not seen.
+### A teleported AI is at the teleport point's height for one tick, then at the floor
+`CAIHuman::HandleTeleport` (Object.lto) · `src/game/ObjectDLL/AIHuman.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, MODERN.md M-P5-26):
+> `HandleTeleport` puts the AI on the floor at once, with the floor test of
+> `UpdateMovement`. The release build keeps the retail code.
+
+A level script moves an AI with `msg <ai> (teleport <point>)`. `CAI::HandleTeleport`
+moves the AI to the position of the `TeleportPoint`. When the point has
+`MoveToFloor` (the default), `CAIHuman::HandleTeleport` only sets
+`m_bPosDirty`. The move to the floor occurs in the next `UpdateMovement`,
+in the next server tick. The server sends the two positions to the
+clients, each as a teleport. Thus the AI shows at the height of the point
+for one tick (10 to 16 ms), and then falls or rises to the floor. The
+distance is the difference between the height of the point and the height
+at which the AI stands.
+
+Many cinematics teleport an AI into the shot at a camera cut. Example:
+T01S02 (the first restaurant scene, Bruno and Cate at the table). The
+dialogue `dialogue2`, line 3 (`10005`, the waiter), sends
+`msg waiter (teleport tp0)` and moves the camera `cinema1` to `cama08`
+with the same message. The waiter has `Dims` y 53 and stands at y -1099.
+The point `tp0` is at y -1096. Thus the waiter comes into the shot 3 units
+high and falls 3 units after one tick. Measured in the modern build, with
+a temporary log on the server and on the client: teleport at 63.8166 s to
+y -1096, then 16 ms later y -1099; the client received both positions.
+
+The waiter also comes into view in the middle of the screen, from no
+position: `cama08` is also the first shot of the scene (the trigger
+`clean1`), and in that shot the waiter is not there. That is how the level
+was made, and it is not a bug. The legacy build shows the same.
 
 ## Crashes and corruption: checks that are missing
 
