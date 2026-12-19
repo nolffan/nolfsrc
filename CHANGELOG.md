@@ -30,6 +30,14 @@ Since the first public release:
   the next level or a loaded game gave a player who flew but did not go
   through walls, and the next `mpclip` did nothing. Now no-clip goes off
   when a level or a saved game loads. (M-P2-17)
+- **Characters stay in step after a pause.** When the game paused (the
+  console, the menus or the Pause key), the characters continued their
+  animation on your computer, but the game world stopped. After the
+  return, a character could stay frozen at the end of an animation, or
+  be out of step, until the next animation started. With the console
+  open in a cinematic, you saw the characters move and then stop. Now
+  the characters stop with the game and continue from the same point.
+  (M-P1-36)
 - **Clear a control with the mouse or the controller.** In Customize
   controls, only the Delete key cleared the controls of an action. Now a
   right-click on an action, or the controller's X, also clears them. The

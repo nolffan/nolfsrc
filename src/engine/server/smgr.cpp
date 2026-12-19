@@ -3474,6 +3474,16 @@ uint32 si_SetServerFlags(uint32 flags)
 	return g_pServerMgr->m_ServerFlags;
 }
 
+#ifdef NOLFSRC_MODERN
+// M-P1-36: is there a local server, and has the game paused it (SS_PAUSED:
+// the console, the menus, the pause key, a popup)?  The client then holds
+// its model animations as well (cs_UpdateAnimations, clientmgr2.cpp).
+LTBOOL P1_IsLocalServerPaused()
+{
+	return g_pServerMgr && (g_pServerMgr->m_ServerFlags & SS_PAUSED);
+}
+#endif
+
 LTRESULT si_CacheFile(uint32 fileType, char* pFilename)
 {
 	return sm_CacheFile(g_pServerMgr, fileType, pFilename);
