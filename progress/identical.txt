@@ -1,5 +1,5 @@
 # Every function the scoreboard has verified byte-identical to the retail binaries
-# (target<TAB>function). Written by tools/ratchet.py update; `make progress`
+# (target<TAB>function). Written by ext/tools/ratchet.py update; `make progress`
 # fails if one of them stops matching.
 ButeMgrNoMFC	??0?$zSymTab@VCSymTabItem@CButeMgr@@@@QAE@W4cleanup_behaviour@zPtrColl@@@Z
 ButeMgrNoMFC	??0CButeMgr@@QAE@XZ
@@ -701,6 +701,7 @@ CShell.dll	sub_10005c60
 CShell.dll	sub_10005cb0
 CShell.dll	sub_10005d10
 CShell.dll	sub_10005e90
+CShell.dll	sub_10005ec0
 CShell.dll	sub_10005ee0
 CShell.dll	sub_10005ef0
 CShell.dll	sub_10006000
@@ -751,6 +752,7 @@ CShell.dll	sub_10007d40
 CShell.dll	sub_10007db0
 CShell.dll	sub_10007e10
 CShell.dll	sub_10007e50
+CShell.dll	sub_10007e80
 CShell.dll	sub_10007ea0
 CShell.dll	sub_10007ef0
 CShell.dll	sub_10007f50
@@ -783,6 +785,7 @@ CShell.dll	sub_10008ce0
 CShell.dll	sub_10008d70
 CShell.dll	sub_10008dd0
 CShell.dll	sub_10008e30
+CShell.dll	sub_10008e90
 CShell.dll	sub_10008eb0
 CShell.dll	sub_10008ec0
 CShell.dll	sub_100090a0
@@ -793,12 +796,14 @@ CShell.dll	sub_100093a0
 CShell.dll	sub_100093c0
 CShell.dll	sub_100093e0
 CShell.dll	sub_10009410
+CShell.dll	sub_10009430
 CShell.dll	sub_10009450
 CShell.dll	sub_10009460
 CShell.dll	sub_100094b0
 CShell.dll	sub_10009510
 CShell.dll	sub_100095a0
 CShell.dll	sub_10009b70
+CShell.dll	sub_10009ba0
 CShell.dll	sub_10009bc0
 CShell.dll	sub_10009bd0
 CShell.dll	sub_10009cb0
@@ -829,6 +834,7 @@ CShell.dll	sub_1000a6e0
 CShell.dll	sub_1000a700
 CShell.dll	sub_1000a710
 CShell.dll	sub_1000a730
+CShell.dll	sub_1000a770
 CShell.dll	sub_1000a790
 CShell.dll	sub_1000a7a0
 CShell.dll	sub_1000aa50
@@ -965,11 +971,13 @@ CShell.dll	sub_10011e00
 CShell.dll	sub_10011e10
 CShell.dll	sub_100120e0
 CShell.dll	sub_10012570
+CShell.dll	sub_10012590
 CShell.dll	sub_10012600
 CShell.dll	sub_10012750
 CShell.dll	sub_100127c0
 CShell.dll	sub_10012940
 CShell.dll	sub_10012950
+CShell.dll	sub_10012970
 CShell.dll	sub_10012990
 CShell.dll	sub_100129a0
 CShell.dll	sub_100129c0
@@ -982,12 +990,14 @@ CShell.dll	sub_10012f60
 CShell.dll	sub_10012fb0
 CShell.dll	sub_10013470
 CShell.dll	sub_10013580
+CShell.dll	sub_100135a0
 CShell.dll	sub_100135c0
 CShell.dll	sub_100135d0
 CShell.dll	sub_100135f0
 CShell.dll	sub_10013640
 CShell.dll	sub_100136a0
 CShell.dll	sub_10013790
+CShell.dll	sub_100137f0
 CShell.dll	sub_10013810
 CShell.dll	sub_10013820
 CShell.dll	sub_10013be0
@@ -1002,6 +1012,7 @@ CShell.dll	sub_10014180
 CShell.dll	sub_10014450
 CShell.dll	sub_10014540
 CShell.dll	sub_100145b0
+CShell.dll	sub_10014680
 CShell.dll	sub_100147e0
 CShell.dll	sub_10014830
 CShell.dll	sub_10014cf0
@@ -1021,6 +1032,7 @@ CShell.dll	sub_10015030
 CShell.dll	sub_10015050
 CShell.dll	sub_10015060
 CShell.dll	sub_10015080
+CShell.dll	sub_10015160
 CShell.dll	sub_10015180
 CShell.dll	sub_10015190
 CShell.dll	sub_10015aa0
@@ -1076,6 +1088,7 @@ CShell.dll	sub_10018c70
 CShell.dll	sub_10018d30
 CShell.dll	sub_10018d40
 CShell.dll	sub_10018d60
+CShell.dll	sub_10018d80
 CShell.dll	sub_10018da0
 CShell.dll	sub_10018db0
 CShell.dll	sub_10018f20
@@ -1084,6 +1097,7 @@ CShell.dll	sub_10019480
 CShell.dll	sub_10019530
 CShell.dll	sub_10019550
 CShell.dll	sub_10019600
+CShell.dll	sub_10019680
 CShell.dll	sub_100196a0
 CShell.dll	sub_10019710
 CShell.dll	sub_100198c0
@@ -1354,10 +1368,12 @@ CShell.dll	sub_10025ae0
 CShell.dll	sub_10025b00
 CShell.dll	sub_10025b10
 CShell.dll	sub_10025bc0
+CShell.dll	sub_10025c70
 CShell.dll	sub_10025c90
 CShell.dll	sub_10025cc0
 CShell.dll	sub_10025d00
 CShell.dll	sub_10025d30
+CShell.dll	sub_10025e60
 CShell.dll	sub_10025e80
 CShell.dll	sub_10025e90
 CShell.dll	sub_10025ea0
@@ -1415,6 +1431,7 @@ CShell.dll	sub_10028390
 CShell.dll	sub_100283b0
 CShell.dll	sub_100283c0
 CShell.dll	sub_100283e0
+CShell.dll	sub_10028470
 CShell.dll	sub_10028490
 CShell.dll	sub_100284a0
 CShell.dll	sub_10028ac0
@@ -1431,6 +1448,7 @@ CShell.dll	sub_1002a820
 CShell.dll	sub_1002a850
 CShell.dll	sub_1002a920
 CShell.dll	sub_1002a940
+CShell.dll	sub_1002a960
 CShell.dll	sub_1002a980
 CShell.dll	sub_1002a990
 CShell.dll	sub_1002aa00
@@ -1444,6 +1462,7 @@ CShell.dll	sub_1002b4d0
 CShell.dll	sub_1002b540
 CShell.dll	sub_1002b570
 CShell.dll	sub_1002b5a0
+CShell.dll	sub_1002b5c0
 CShell.dll	sub_1002b5e0
 CShell.dll	sub_1002b5f0
 CShell.dll	sub_1002b6f0
@@ -1452,6 +1471,7 @@ CShell.dll	sub_1002b8e0
 CShell.dll	sub_1002b900
 CShell.dll	sub_1002b910
 CShell.dll	sub_1002b920
+CShell.dll	sub_1002b930
 CShell.dll	sub_1002b950
 CShell.dll	sub_1002b960
 CShell.dll	sub_1002b990
@@ -1462,6 +1482,7 @@ CShell.dll	sub_1002bb20
 CShell.dll	sub_1002bb30
 CShell.dll	sub_1002c090
 CShell.dll	sub_1002c0b0
+CShell.dll	sub_1002c0c0
 CShell.dll	sub_1002c0e0
 CShell.dll	sub_1002c0f0
 CShell.dll	sub_1002c130
@@ -1516,6 +1537,7 @@ CShell.dll	sub_1002f5a0
 CShell.dll	sub_1002f5d0
 CShell.dll	sub_1002f680
 CShell.dll	sub_1002f6b0
+CShell.dll	sub_1002f6d0
 CShell.dll	sub_1002f6f0
 CShell.dll	sub_1002f700
 CShell.dll	sub_1002f720
@@ -1593,6 +1615,7 @@ CShell.dll	sub_10031640
 CShell.dll	sub_10031e10
 CShell.dll	sub_10031e30
 CShell.dll	sub_10032300
+CShell.dll	sub_10032310
 CShell.dll	sub_10032330
 CShell.dll	sub_10032f70
 CShell.dll	sub_10032ff0
@@ -1762,6 +1785,7 @@ CShell.dll	sub_1003b610
 CShell.dll	sub_1003b650
 CShell.dll	sub_1003b660
 CShell.dll	sub_1003b6c0
+CShell.dll	sub_1003b810
 CShell.dll	sub_1003b830
 CShell.dll	sub_1003b930
 CShell.dll	sub_1003ba60
@@ -1789,6 +1813,7 @@ CShell.dll	sub_1003ca30
 CShell.dll	sub_1003ca70
 CShell.dll	sub_1003cb40
 CShell.dll	sub_1003cba0
+CShell.dll	sub_1003cc20
 CShell.dll	sub_1003cc40
 CShell.dll	sub_1003ccc0
 CShell.dll	sub_1003cce0
@@ -1833,6 +1858,7 @@ CShell.dll	sub_1003eb60
 CShell.dll	sub_1003eb90
 CShell.dll	sub_1003ebd0
 CShell.dll	sub_1003ee40
+CShell.dll	sub_1003ef30
 CShell.dll	sub_1003ef50
 CShell.dll	sub_1003f120
 CShell.dll	sub_1003f380
@@ -2021,9 +2047,11 @@ CShell.dll	sub_100423d0
 CShell.dll	sub_10042420
 CShell.dll	sub_10042480
 CShell.dll	sub_10042510
+CShell.dll	sub_10042550
 CShell.dll	sub_100426c0
 CShell.dll	sub_100426e0
 CShell.dll	sub_10042700
+CShell.dll	sub_10042810
 CShell.dll	sub_10042830
 CShell.dll	sub_100428d0
 CShell.dll	sub_10042990
@@ -2166,6 +2194,7 @@ CShell.dll	sub_10049b70
 CShell.dll	sub_10049ba0
 CShell.dll	sub_10049c20
 CShell.dll	sub_10049c80
+CShell.dll	sub_10049e00
 CShell.dll	sub_10049e20
 CShell.dll	sub_10049f40
 CShell.dll	sub_10049f70
@@ -2195,20 +2224,28 @@ CShell.dll	sub_1004aeb0
 CShell.dll	sub_1004aee0
 CShell.dll	sub_1004af10
 CShell.dll	sub_1004af40
+CShell.dll	sub_1004b090
 CShell.dll	sub_1004b0d0
 CShell.dll	sub_1004b110
 CShell.dll	sub_1004b140
+CShell.dll	sub_1004b180
 CShell.dll	sub_1004b1c0
+CShell.dll	sub_1004b2e0
 CShell.dll	sub_1004b320
 CShell.dll	sub_1004b420
 CShell.dll	sub_1004b440
 CShell.dll	sub_1004b470
 CShell.dll	sub_1004b490
 CShell.dll	sub_1004b4b0
+CShell.dll	sub_1004b4d0
+CShell.dll	sub_1004b4f0
+CShell.dll	sub_1004b510
+CShell.dll	sub_1004b530
 CShell.dll	sub_1004b590
 CShell.dll	sub_1004b5c0
 CShell.dll	sub_1004b5d0
 CShell.dll	sub_1004b610
+CShell.dll	sub_1004b6b0
 CShell.dll	sub_1004b6d0
 CShell.dll	sub_1004b750
 CShell.dll	sub_1004b850
@@ -2222,7 +2259,7 @@ CShell.dll	sub_1004bed0
 CShell.dll	sub_1004bf00
 CShell.dll	sub_1004bfd0
 CShell.dll	sub_1004c0d0
-CShell.dll	sub_1004c220
+CShell.dll	sub_1004c200
 CShell.dll	sub_1004c230
 CShell.dll	sub_1004c460
 CShell.dll	sub_1004c490
@@ -2237,6 +2274,7 @@ CShell.dll	sub_1004c950
 CShell.dll	sub_1004c980
 CShell.dll	sub_1004c990
 CShell.dll	sub_1004c9a0
+CShell.dll	sub_1004c9d0
 CShell.dll	sub_1004c9f0
 CShell.dll	sub_1004ca40
 CShell.dll	sub_1004cab0
@@ -2999,6 +3037,7 @@ CShell.dll	sub_10074190
 CShell.dll	sub_100746f0
 CShell.dll	sub_10074710
 CShell.dll	sub_10074720
+CShell.dll	sub_10074740
 CShell.dll	sub_10074760
 CShell.dll	sub_10074920
 CShell.dll	sub_10074c90
@@ -3025,6 +3064,7 @@ CShell.dll	sub_100776b0
 CShell.dll	sub_100776c0
 CShell.dll	sub_100776d0
 CShell.dll	sub_10077720
+CShell.dll	sub_10077730
 CShell.dll	sub_10077750
 CShell.dll	sub_10078060
 CShell.dll	sub_10078130
@@ -3263,6 +3303,7 @@ CShell.dll	sub_10088920
 CShell.dll	sub_10088b30
 CShell.dll	sub_10089630
 CShell.dll	sub_100896d0
+CShell.dll	sub_100896e0
 CShell.dll	sub_10089700
 CShell.dll	sub_100897e0
 CShell.dll	sub_100898a0
@@ -3274,6 +3315,7 @@ CShell.dll	sub_10089fd0
 CShell.dll	sub_1008a040
 CShell.dll	sub_1008a0b0
 CShell.dll	sub_1008a1a0
+CShell.dll	sub_1008a580
 CShell.dll	sub_1008a5a0
 CShell.dll	sub_1008a5b0
 CShell.dll	sub_1008a7f0
@@ -3295,6 +3337,7 @@ CShell.dll	sub_1008b5a0
 CShell.dll	sub_1008b5e0
 CShell.dll	sub_1008b5f0
 CShell.dll	sub_1008b610
+CShell.dll	sub_1008b7a0
 CShell.dll	sub_1008b7c0
 CShell.dll	sub_1008b880
 CShell.dll	sub_1008bb20
@@ -3321,6 +3364,7 @@ CShell.dll	sub_1008cac0
 CShell.dll	sub_1008d080
 CShell.dll	sub_1008d0c0
 CShell.dll	sub_1008d230
+CShell.dll	sub_1008d290
 CShell.dll	sub_1008d2b0
 CShell.dll	sub_1008d310
 CShell.dll	sub_1008d3c0
@@ -3332,6 +3376,7 @@ CShell.dll	sub_1008d730
 CShell.dll	sub_1008d760
 CShell.dll	sub_1008d790
 CShell.dll	sub_1008d7c0
+CShell.dll	sub_1008d900
 CShell.dll	sub_1008d920
 CShell.dll	sub_1008d9f0
 CShell.dll	sub_1008da40
@@ -3388,6 +3433,7 @@ CShell.dll	sub_1008f950
 CShell.dll	sub_1008f970
 CShell.dll	sub_1008fb90
 CShell.dll	sub_1008fd30
+CShell.dll	sub_1008fd50
 CShell.dll	sub_1008fd60
 CShell.dll	sub_1008fdd0
 CShell.dll	sub_1008fde0
@@ -3417,6 +3463,7 @@ CShell.dll	sub_10090620
 CShell.dll	sub_10090650
 CShell.dll	sub_10090760
 CShell.dll	sub_10090a30
+CShell.dll	sub_10090b60
 CShell.dll	sub_10090b80
 CShell.dll	sub_10090df0
 CShell.dll	sub_10090f30
@@ -3442,6 +3489,7 @@ CShell.dll	sub_10092840
 CShell.dll	sub_10092940
 CShell.dll	sub_10092b80
 CShell.dll	sub_10092be0
+CShell.dll	sub_10092c60
 CShell.dll	sub_10092c80
 CShell.dll	sub_10092cb0
 CShell.dll	sub_10092de0
@@ -3452,6 +3500,7 @@ CShell.dll	sub_10092ff0
 CShell.dll	sub_100931b0
 CShell.dll	sub_100931f0
 CShell.dll	sub_10093230
+CShell.dll	sub_100932e0
 CShell.dll	sub_10093300
 CShell.dll	sub_10093490
 CShell.dll	sub_10094360
@@ -3483,8 +3532,10 @@ CShell.dll	sub_10094a40
 CShell.dll	sub_10094aa0
 CShell.dll	sub_10094ac0
 CShell.dll	sub_10094b40
+CShell.dll	sub_10094c10
 CShell.dll	sub_10094c30
 CShell.dll	sub_10094c90
+CShell.dll	sub_10094ce0
 CShell.dll	sub_10094d00
 CShell.dll	sub_10095030
 CShell.dll	sub_10095040
@@ -3562,6 +3613,7 @@ CShell.dll	sub_1009a100
 CShell.dll	sub_1009a140
 CShell.dll	sub_1009a180
 CShell.dll	sub_1009a1c0
+CShell.dll	sub_1009a1e0
 CShell.dll	sub_1009a200
 CShell.dll	sub_1009a220
 CShell.dll	sub_1009a2b0
@@ -3575,10 +3627,12 @@ CShell.dll	sub_1009a850
 CShell.dll	sub_1009a8a0
 CShell.dll	sub_1009a8c0
 CShell.dll	sub_1009a900
+CShell.dll	sub_1009a910
 CShell.dll	sub_1009a930
 CShell.dll	sub_1009a9a0
 CShell.dll	sub_1009a9c0
 CShell.dll	sub_1009aa60
+CShell.dll	sub_1009aba0
 CShell.dll	sub_1009abc0
 CShell.dll	sub_1009ae20
 CShell.dll	sub_1009b1e0
@@ -3592,12 +3646,14 @@ CShell.dll	sub_1009bf90
 CShell.dll	sub_1009bfa0
 CShell.dll	sub_1009bfc0
 CShell.dll	sub_1009c1b0
+CShell.dll	sub_1009c1c0
 CShell.dll	sub_1009c1e0
 CShell.dll	sub_1009c280
 CShell.dll	sub_1009c510
 CShell.dll	sub_1009c830
 CShell.dll	sub_1009c970
 CShell.dll	sub_1009cc00
+CShell.dll	sub_1009ccd0
 CShell.dll	sub_1009ccf0
 CShell.dll	sub_1009cd00
 CShell.dll	sub_1009cd20
@@ -3807,6 +3863,7 @@ CShell.dll	sub_100a9a10
 CShell.dll	sub_100a9a20
 CShell.dll	sub_100a9aa0
 CShell.dll	sub_100a9bf0
+CShell.dll	sub_100a9c00
 CShell.dll	sub_100a9c20
 CShell.dll	sub_100a9c60
 CShell.dll	sub_100a9cc0
@@ -3845,6 +3902,7 @@ CShell.dll	sub_100ac140
 CShell.dll	sub_100ac160
 CShell.dll	sub_100ac170
 CShell.dll	sub_100ac1d0
+CShell.dll	sub_100ac3e0
 CShell.dll	sub_100ac400
 CShell.dll	sub_100ac5e0
 CShell.dll	sub_100ac9a0
@@ -3872,7 +3930,9 @@ CShell.dll	sub_100afad0
 CShell.dll	sub_100afc40
 CShell.dll	sub_100afd90
 CShell.dll	sub_100afde0
+CShell.dll	sub_100affe0
 CShell.dll	sub_100b0000
+CShell.dll	sub_100b0160
 CShell.dll	sub_100b0180
 CShell.dll	sub_100b01a0
 CShell.dll	sub_100b0360
@@ -3915,6 +3975,7 @@ CShell.dll	sub_100b24b0
 CShell.dll	sub_100b24c0
 CShell.dll	sub_100b2530
 CShell.dll	sub_100b2570
+CShell.dll	sub_100b2600
 CShell.dll	sub_100b2620
 CShell.dll	sub_100b26f0
 CShell.dll	sub_100b2720
@@ -3925,6 +3986,7 @@ CShell.dll	sub_100b2d60
 CShell.dll	sub_100b2d90
 CShell.dll	sub_100b2db0
 CShell.dll	sub_100b2dd0
+CShell.dll	sub_100b2f70
 CShell.dll	sub_100b2f90
 CShell.dll	sub_100b2fa0
 CShell.dll	sub_100b3090
@@ -3934,13 +3996,17 @@ CShell.dll	sub_100b3a30
 CShell.dll	sub_100b3a60
 CShell.dll	sub_100b3aa0
 CShell.dll	sub_100b3b60
+CShell.dll	sub_100b3c80
 CShell.dll	sub_100b3ca0
 CShell.dll	sub_100b3f10
 CShell.dll	sub_100b4030
 CShell.dll	sub_100b4170
+CShell.dll	sub_100b41d0
 CShell.dll	sub_100b41e0
 CShell.dll	sub_100b41f0
 CShell.dll	sub_100b4320
+CShell.dll	sub_100b4330
+CShell.dll	sub_100b4340
 CShell.dll	sub_100b4350
 CShell.dll	sub_100b4360
 CShell.dll	sub_100b4380
@@ -4135,25 +4201,31 @@ CShell.dll	sub_100b84f0
 CShell.dll	sub_100b8550
 CShell.dll	sub_100b8590
 CShell.dll	sub_100b85c0
+CShell.dll	sub_100b85d0
 CShell.dll	sub_100b85f0
 CShell.dll	sub_100b8700
 CShell.dll	sub_100b8890
+CShell.dll	sub_100b88a0
 CShell.dll	sub_100b88c0
 CShell.dll	sub_100b8a60
 CShell.dll	sub_100b8c80
+CShell.dll	sub_100b8c90
 CShell.dll	sub_100b8cb0
 CShell.dll	sub_100b8e60
 CShell.dll	sub_100b8e70
 CShell.dll	sub_100b9020
 CShell.dll	sub_100b9220
 CShell.dll	sub_100b9250
+CShell.dll	sub_100b9260
 CShell.dll	sub_100b9280
 CShell.dll	sub_100b9300
 CShell.dll	sub_100b94f0
 CShell.dll	sub_100b96a0
+CShell.dll	sub_100b96b0
 CShell.dll	sub_100b96d0
 CShell.dll	sub_100b9740
 CShell.dll	sub_100b9930
+CShell.dll	sub_100b9940
 CShell.dll	sub_100b9960
 CShell.dll	sub_100b99d0
 CShell.dll	sub_100b9b90
@@ -4165,11 +4237,13 @@ CShell.dll	sub_100ba170
 CShell.dll	sub_100ba2d0
 CShell.dll	sub_100ba2e0
 CShell.dll	sub_100ba330
+CShell.dll	sub_100ba340
 CShell.dll	sub_100ba360
 CShell.dll	sub_100ba4b0
 CShell.dll	sub_100ba5d0
 CShell.dll	sub_100ba7a0
 CShell.dll	sub_100ba7f0
+CShell.dll	sub_100ba800
 CShell.dll	sub_100ba820
 CShell.dll	sub_100ba8c0
 CShell.dll	sub_100ba9e0
@@ -4179,6 +4253,7 @@ CShell.dll	sub_100bad40
 CShell.dll	sub_100bad70
 CShell.dll	sub_100bad80
 CShell.dll	sub_100baea0
+CShell.dll	sub_100bb0f0
 CShell.dll	sub_100bb110
 CShell.dll	sub_100bb1b0
 CShell.dll	sub_100bb2d0
@@ -4204,22 +4279,26 @@ CShell.dll	sub_100bc810
 CShell.dll	sub_100bc930
 CShell.dll	sub_100bcb60
 CShell.dll	sub_100bcc80
+CShell.dll	sub_100bcc90
 CShell.dll	sub_100bccb0
 CShell.dll	sub_100bcd80
 CShell.dll	sub_100bcf30
 CShell.dll	sub_100bd050
 CShell.dll	sub_100bd250
 CShell.dll	sub_100bd2c0
+CShell.dll	sub_100bd2d0
 CShell.dll	sub_100bd2f0
 CShell.dll	sub_100bd410
 CShell.dll	sub_100bd530
 CShell.dll	sub_100bd740
+CShell.dll	sub_100bd750
 CShell.dll	sub_100bd770
 CShell.dll	sub_100bd880
 CShell.dll	sub_100bd940
 CShell.dll	sub_100bd980
 CShell.dll	sub_100bdaa0
 CShell.dll	sub_100bdc80
+CShell.dll	sub_100bdc90
 CShell.dll	sub_100bdcb0
 CShell.dll	sub_100bdd60
 CShell.dll	sub_100bde80
@@ -4231,11 +4310,13 @@ CShell.dll	sub_100be340
 CShell.dll	sub_100be460
 CShell.dll	sub_100be600
 CShell.dll	sub_100be810
+CShell.dll	sub_100be820
 CShell.dll	sub_100be840
 CShell.dll	sub_100be8f0
 CShell.dll	sub_100bea10
 CShell.dll	sub_100bebb0
 CShell.dll	sub_100bed60
+CShell.dll	sub_100bed70
 CShell.dll	sub_100bed90
 CShell.dll	sub_100bee00
 CShell.dll	sub_100bef20
@@ -4244,6 +4325,7 @@ CShell.dll	sub_100bf0e0
 CShell.dll	sub_100bf200
 CShell.dll	sub_100bf450
 CShell.dll	sub_100bf4c0
+CShell.dll	sub_100bf4d0
 CShell.dll	sub_100bf4f0
 CShell.dll	sub_100bf5f0
 CShell.dll	sub_100bf710
@@ -4253,12 +4335,14 @@ CShell.dll	sub_100bfb50
 CShell.dll	sub_100bfb60
 CShell.dll	sub_100bfc80
 CShell.dll	sub_100bfe20
+CShell.dll	sub_100bfe30
 CShell.dll	sub_100bfe50
 CShell.dll	sub_100bfec0
 CShell.dll	sub_100bffe0
 CShell.dll	sub_100c01b0
 CShell.dll	sub_100c02d0
 CShell.dll	sub_100c0450
+CShell.dll	sub_100c0460
 CShell.dll	sub_100c0480
 CShell.dll	sub_100c04b0
 CShell.dll	sub_100c0650
@@ -4344,6 +4428,7 @@ CShell.dll	sub_100c3d30
 CShell.dll	sub_100c3e50
 CShell.dll	sub_100c3e90
 CShell.dll	sub_100c4170
+CShell.dll	sub_100c4290
 CShell.dll	sub_100c42b0
 CShell.dll	sub_100c4520
 CShell.dll	sub_100c4640
@@ -4387,6 +4472,7 @@ CShell.dll	sub_100c6200
 CShell.dll	sub_100c6210
 CShell.dll	sub_100c6230
 CShell.dll	sub_100c63a0
+CShell.dll	sub_100c63b0
 CShell.dll	sub_100c63d0
 CShell.dll	sub_100c64d0
 CShell.dll	sub_100c65d0
@@ -4399,6 +4485,7 @@ CShell.dll	sub_100c6d00
 CShell.dll	sub_100c6d20
 CShell.dll	sub_100c6d30
 CShell.dll	sub_100c6d50
+CShell.dll	sub_100c6db0
 CShell.dll	sub_100c6dd0
 CShell.dll	sub_100c6e00
 CShell.dll	sub_100c6fe0
@@ -4419,6 +4506,7 @@ CShell.dll	sub_100c79f0
 CShell.dll	sub_100c7a20
 CShell.dll	sub_100c7a50
 CShell.dll	sub_100c7b10
+CShell.dll	sub_100c7c30
 CShell.dll	sub_100c7c50
 CShell.dll	sub_100c7ec0
 CShell.dll	sub_100c7fd0
@@ -4536,6 +4624,7 @@ CShell.dll	sub_100d1170
 CShell.dll	sub_100d13c0
 CShell.dll	sub_100d1400
 CShell.dll	sub_100d1480
+CShell.dll	sub_100d14b0
 CShell.dll	sub_100d14d0
 CShell.dll	sub_100d14e0
 CShell.dll	sub_100d14f0
@@ -4545,6 +4634,7 @@ CShell.dll	sub_100d1820
 CShell.dll	sub_100d1990
 CShell.dll	sub_100d1b10
 CShell.dll	sub_100d1b70
+CShell.dll	sub_100d1ba0
 CShell.dll	sub_100d1bc0
 CShell.dll	sub_100d1bd0
 CShell.dll	sub_100d1be0
@@ -4603,6 +4693,7 @@ CShell.dll	sub_100d63e0
 CShell.dll	sub_100d6650
 CShell.dll	sub_100d6680
 CShell.dll	sub_100d66c0
+CShell.dll	sub_100d6990
 CShell.dll	sub_100d69b0
 CShell.dll	sub_100d6c80
 CShell.dll	sub_100d72c0
@@ -4644,6 +4735,7 @@ CShell.dll	sub_100da140
 CShell.dll	sub_100da160
 CShell.dll	sub_100da170
 CShell.dll	sub_100da190
+CShell.dll	sub_100da440
 CShell.dll	sub_100da460
 CShell.dll	sub_100da5d0
 CShell.dll	sub_100da930
@@ -4762,6 +4854,7 @@ CShell.dll	sub_100e17e0
 CShell.dll	sub_100e1800
 CShell.dll	sub_100e1810
 CShell.dll	sub_100e1820
+CShell.dll	sub_100e1830
 CShell.dll	sub_100e1850
 CShell.dll	sub_100e1890
 CShell.dll	sub_100e18e0
@@ -4773,7 +4866,9 @@ CShell.dll	sub_100e1a80
 CShell.dll	sub_100e1b10
 CShell.dll	sub_100e1fb0
 CShell.dll	sub_100e2450
+CShell.dll	sub_100e2570
 CShell.dll	sub_100e25a0
+CShell.dll	sub_100e25b0
 CShell.dll	sub_100e25e0
 CShell.dll	sub_100e2620
 CShell.dll	sub_100e2640
@@ -4788,9 +4883,11 @@ CShell.dll	sub_100e2c20
 CShell.dll	sub_100e2c60
 CShell.dll	sub_100e2ca0
 CShell.dll	sub_100e2cb0
+CShell.dll	sub_100e2d00
 CShell.dll	sub_100e2d30
 CShell.dll	sub_100e2d40
 CShell.dll	sub_100e2d60
+CShell.dll	sub_100e2d90
 CShell.dll	sub_100e2dc0
 CShell.dll	sub_100e2de0
 CShell.dll	sub_100e2e00
@@ -4948,8 +5045,6 @@ CShell.dll	sub_100e9f50
 CShell.dll	sub_100e9f90
 CShell.dll	sub_100ea0e0
 CShell.dll	sub_100ea160
-CShell.dll	sub_100ea190
-CShell.dll	sub_100ea1b0
 CShell.dll	sub_100ea1d0
 CShell.dll	sub_100ea1f0
 CShell.dll	sub_100ea260
@@ -5476,6 +5571,7 @@ NolfServ.exe	sub_403c10
 NolfServ.exe	sub_403d60
 NolfServ.exe	sub_403d80
 NolfServ.exe	sub_403df0
+NolfServ.exe	sub_403e60
 NolfServ.exe	sub_403e80
 NolfServ.exe	sub_403e90
 NolfServ.exe	sub_4040e0
@@ -5484,6 +5580,7 @@ NolfServ.exe	sub_4041c0
 NolfServ.exe	sub_4043b0
 NolfServ.exe	sub_404610
 NolfServ.exe	sub_404630
+NolfServ.exe	sub_404640
 NolfServ.exe	sub_404660
 NolfServ.exe	sub_404680
 NolfServ.exe	sub_404810
@@ -5541,6 +5638,7 @@ NolfServ.exe	sub_4084e0
 NolfServ.exe	sub_4086f0
 NolfServ.exe	sub_408700
 NolfServ.exe	sub_408790
+NolfServ.exe	sub_4088c0
 NolfServ.exe	sub_4088e0
 NolfServ.exe	sub_408900
 NolfServ.exe	sub_408950
@@ -5548,9 +5646,11 @@ NolfServ.exe	sub_408af0
 NolfServ.exe	sub_408b10
 NolfServ.exe	sub_408c60
 NolfServ.exe	sub_408cf0
+NolfServ.exe	sub_408d00
 NolfServ.exe	sub_408d20
 NolfServ.exe	sub_408d80
 NolfServ.exe	sub_408d90
+NolfServ.exe	sub_408eb0
 NolfServ.exe	sub_408ed0
 NolfServ.exe	sub_408f90
 NolfServ.exe	sub_4090b0
@@ -5564,6 +5664,7 @@ NolfServ.exe	sub_409760
 NolfServ.exe	sub_4097c0
 NolfServ.exe	sub_409860
 NolfServ.exe	sub_409870
+NolfServ.exe	sub_4099e0
 NolfServ.exe	sub_409a00
 NolfServ.exe	sub_409ab0
 NolfServ.exe	sub_409b20
@@ -5657,7 +5758,10 @@ NolfServ.exe	sub_40e740
 NolfServ.exe	sub_40e750
 NolfServ.exe	sub_40e7f0
 NolfServ.exe	sub_40e800
+NolfServ.exe	sub_40e830
 NolfServ.exe	sub_40e850
+NolfServ.exe	sub_40e870
+NolfServ.exe	sub_40e890
 NolfServ.exe	sub_40e900
 NolfServ.exe	sub_40e910
 NolfServ.exe	sub_40e920
@@ -5762,6 +5866,7 @@ Object.lto	sub_100010d0
 Object.lto	sub_10002ac0
 Object.lto	sub_10002b10
 Object.lto	sub_10002b40
+Object.lto	sub_10002b50
 Object.lto	sub_10002b70
 Object.lto	sub_10002b80
 Object.lto	sub_10002b90
@@ -5909,6 +6014,7 @@ Object.lto	sub_10009810
 Object.lto	sub_10009820
 Object.lto	sub_10009830
 Object.lto	sub_10009840
+Object.lto	sub_100098a0
 Object.lto	sub_10009900
 Object.lto	sub_10009960
 Object.lto	sub_10009980
@@ -5999,6 +6105,7 @@ Object.lto	sub_1000b0d0
 Object.lto	sub_1000b0f0
 Object.lto	sub_1000b120
 Object.lto	sub_1000b140
+Object.lto	sub_1000b160
 Object.lto	sub_1000b170
 Object.lto	sub_1000b180
 Object.lto	sub_1000b3a0
@@ -6051,6 +6158,7 @@ Object.lto	sub_1000d140
 Object.lto	sub_1000d230
 Object.lto	sub_1000d320
 Object.lto	sub_1000d350
+Object.lto	sub_1000d360
 Object.lto	sub_1000d3c0
 Object.lto	sub_1000d3f0
 Object.lto	sub_1000d450
@@ -6121,6 +6229,7 @@ Object.lto	sub_1000e670
 Object.lto	sub_1000e690
 Object.lto	sub_1000e710
 Object.lto	sub_1000e780
+Object.lto	sub_1000e7c0
 Object.lto	sub_1000e800
 Object.lto	sub_1000e820
 Object.lto	sub_1000e840
@@ -6142,8 +6251,10 @@ Object.lto	sub_1000fc40
 Object.lto	sub_1000ffe0
 Object.lto	sub_10010000
 Object.lto	sub_10010010
+Object.lto	sub_10010030
 Object.lto	sub_100100a0
 Object.lto	sub_100101f0
+Object.lto	sub_10010260
 Object.lto	sub_100103d0
 Object.lto	sub_100103f0
 Object.lto	sub_10010400
@@ -6244,6 +6355,7 @@ Object.lto	sub_100157d0
 Object.lto	sub_100157e0
 Object.lto	sub_10016bf0
 Object.lto	sub_10016c30
+Object.lto	sub_10016c50
 Object.lto	sub_10016c60
 Object.lto	sub_10016cd0
 Object.lto	sub_10016ce0
@@ -7521,6 +7633,7 @@ Object.lto	sub_1005d500
 Object.lto	sub_1005d5b0
 Object.lto	sub_1005d690
 Object.lto	sub_1005d6f0
+Object.lto	sub_1005d920
 Object.lto	sub_1005d970
 Object.lto	sub_1005d9b0
 Object.lto	sub_1005dbb0
@@ -8070,6 +8183,7 @@ Object.lto	sub_10074920
 Object.lto	sub_10074980
 Object.lto	sub_100749b0
 Object.lto	sub_10074a90
+Object.lto	sub_10074ae0
 Object.lto	sub_10074b40
 Object.lto	sub_10074c80
 Object.lto	sub_10074d30
@@ -8096,6 +8210,7 @@ Object.lto	sub_10076b10
 Object.lto	sub_10076b20
 Object.lto	sub_10076b90
 Object.lto	sub_10076c00
+Object.lto	sub_10076c80
 Object.lto	sub_10076ca0
 Object.lto	sub_10076cb0
 Object.lto	sub_10076d20
@@ -8106,6 +8221,7 @@ Object.lto	sub_10077f30
 Object.lto	sub_10077fa0
 Object.lto	sub_10078020
 Object.lto	sub_10078030
+Object.lto	sub_10078160
 Object.lto	sub_10078180
 Object.lto	sub_10078270
 Object.lto	sub_100782a0
@@ -8209,6 +8325,7 @@ Object.lto	sub_1007c6e0
 Object.lto	sub_1007c800
 Object.lto	sub_1007c830
 Object.lto	sub_1007c8a0
+Object.lto	sub_1007c910
 Object.lto	sub_1007c930
 Object.lto	sub_1007c9b0
 Object.lto	sub_1007c9e0
@@ -8289,6 +8406,7 @@ Object.lto	sub_1007ea40
 Object.lto	sub_1007ea50
 Object.lto	sub_1007ef90
 Object.lto	sub_1007f000
+Object.lto	sub_1007f030
 Object.lto	sub_1007f050
 Object.lto	sub_1007f0c0
 Object.lto	sub_1007f170
@@ -8624,11 +8742,13 @@ Object.lto	sub_10087cb0
 Object.lto	sub_10087d80
 Object.lto	sub_10087d90
 Object.lto	sub_10087db0
+Object.lto	sub_10087dd0
 Object.lto	sub_10087de0
 Object.lto	sub_10088030
 Object.lto	sub_100880d0
 Object.lto	sub_10088150
 Object.lto	sub_10088180
+Object.lto	sub_100881c0
 Object.lto	sub_100881e0
 Object.lto	sub_10088250
 Object.lto	sub_10088440
@@ -8702,6 +8822,7 @@ Object.lto	sub_1008e8f0
 Object.lto	sub_1008e900
 Object.lto	sub_1008ecb0
 Object.lto	sub_1008ed20
+Object.lto	sub_1008ed70
 Object.lto	sub_1008ed90
 Object.lto	sub_1008ee30
 Object.lto	sub_1008ef30
@@ -8787,12 +8908,14 @@ Object.lto	sub_10091030
 Object.lto	sub_100912c0
 Object.lto	sub_10091310
 Object.lto	sub_10091520
+Object.lto	sub_10091540
 Object.lto	sub_10091560
 Object.lto	sub_10091570
 Object.lto	sub_10091680
 Object.lto	sub_100916f0
 Object.lto	sub_10091780
 Object.lto	sub_100917f0
+Object.lto	sub_10091890
 Object.lto	sub_10091a00
 Object.lto	sub_10091c80
 Object.lto	sub_10091f40
@@ -8820,6 +8943,7 @@ Object.lto	sub_10092e20
 Object.lto	sub_10092ed0
 Object.lto	sub_10092f50
 Object.lto	sub_10092fc0
+Object.lto	sub_10092fd0
 Object.lto	sub_10092ff0
 Object.lto	sub_10093040
 Object.lto	sub_100931a0
@@ -8827,12 +8951,14 @@ Object.lto	sub_100931b0
 Object.lto	sub_100931d0
 Object.lto	sub_10093290
 Object.lto	sub_10093300
+Object.lto	sub_10093310
 Object.lto	sub_10093330
 Object.lto	sub_10093340
 Object.lto	sub_10093350
 Object.lto	sub_10093370
 Object.lto	sub_100933c0
 Object.lto	sub_100933e0
+Object.lto	sub_100933f0
 Object.lto	sub_10093410
 Object.lto	sub_10093480
 Object.lto	sub_100934c0
@@ -8863,6 +8989,7 @@ Object.lto	sub_10093d50
 Object.lto	sub_10093d70
 Object.lto	sub_10093d90
 Object.lto	sub_10093da0
+Object.lto	sub_10093e50
 Object.lto	sub_10093e70
 Object.lto	sub_10093f30
 Object.lto	sub_10094070
@@ -8909,6 +9036,7 @@ Object.lto	sub_10095b90
 Object.lto	sub_10095c00
 Object.lto	sub_10095d20
 Object.lto	sub_10095d40
+Object.lto	sub_10095d60
 Object.lto	sub_10095d70
 Object.lto	sub_10095eb0
 Object.lto	sub_100960c0
@@ -8948,6 +9076,7 @@ Object.lto	sub_10098e40
 Object.lto	sub_10098f30
 Object.lto	sub_10098f60
 Object.lto	sub_10098fc0
+Object.lto	sub_10098ff0
 Object.lto	sub_10099050
 Object.lto	sub_10099080
 Object.lto	sub_100990e0
@@ -9332,6 +9461,7 @@ Object.lto	sub_100b0e30
 Object.lto	sub_100b0ea0
 Object.lto	sub_100b0eb0
 Object.lto	sub_100b0fc0
+Object.lto	sub_100b1010
 Object.lto	sub_100b1050
 Object.lto	sub_100b1060
 Object.lto	sub_100b1170
@@ -9483,7 +9613,10 @@ Object.lto	sub_100b6e20
 Object.lto	sub_100b6e60
 Object.lto	sub_100b6eb0
 Object.lto	sub_100b6ef0
+Object.lto	sub_100b6f20
 Object.lto	sub_100b6f30
+Object.lto	sub_100b6f40
+Object.lto	sub_100b6f50
 Object.lto	sub_100b6f60
 Object.lto	sub_100b6f70
 Object.lto	sub_100b7020
@@ -9729,6 +9862,7 @@ Object.lto	sub_100c41c0
 Object.lto	sub_100c4c00
 Object.lto	sub_100c4c70
 Object.lto	sub_100c4ca0
+Object.lto	sub_100c4cc0
 Object.lto	sub_100c4cd0
 Object.lto	sub_100c4d80
 Object.lto	sub_100c4de0
@@ -9741,6 +9875,7 @@ Object.lto	sub_100c5140
 Object.lto	sub_100c5170
 Object.lto	sub_100c51e0
 Object.lto	sub_100c5250
+Object.lto	sub_100c52b0
 Object.lto	sub_100c52c0
 Object.lto	sub_100c5350
 Object.lto	sub_100c5540
@@ -9897,8 +10032,11 @@ Object.lto	sub_100ce740
 Object.lto	sub_100ce760
 Object.lto	sub_100ce770
 Object.lto	sub_100ce790
+Object.lto	sub_100ce7d0
 Object.lto	sub_100ce7e0
 Object.lto	sub_100ce7f0
+Object.lto	sub_100ce820
+Object.lto	sub_100ce830
 Object.lto	sub_100ce840
 Object.lto	sub_100ce850
 Object.lto	sub_100ce870
@@ -9955,6 +10093,7 @@ Object.lto	sub_100d2ae0
 Object.lto	sub_100d2af0
 Object.lto	sub_100d2fd0
 Object.lto	sub_100d2fe0
+Object.lto	sub_100d2ff0
 Object.lto	sub_100d3010
 Object.lto	sub_100d3040
 Object.lto	sub_100d3090
@@ -10093,6 +10232,7 @@ Object.lto	sub_100d81b0
 Object.lto	sub_100d8520
 Object.lto	sub_100d8590
 Object.lto	sub_100d8750
+Object.lto	sub_100d8770
 Object.lto	sub_100d8780
 Object.lto	sub_100d8880
 Object.lto	sub_100d88b0
@@ -10294,6 +10434,7 @@ Object.lto	sub_100e5e10
 Object.lto	sub_100e6040
 Object.lto	sub_100e60b0
 Object.lto	sub_100e6100
+Object.lto	sub_100e6120
 Object.lto	sub_100e6130
 Object.lto	sub_100e6310
 Object.lto	sub_100e63b0
@@ -10333,6 +10474,7 @@ Object.lto	sub_100e7410
 Object.lto	sub_100e7520
 Object.lto	sub_100e7530
 Object.lto	sub_100e7560
+Object.lto	sub_100e7570
 Object.lto	sub_100e75b0
 Object.lto	sub_100e75d0
 Object.lto	sub_100e7610
@@ -10351,9 +10493,13 @@ Object.lto	sub_100e7bd0
 Object.lto	sub_100e7bf0
 Object.lto	sub_100e7c10
 Object.lto	sub_100e7c30
+Object.lto	sub_100e7c40
 Object.lto	sub_100e7c60
+Object.lto	sub_100e7c70
 Object.lto	sub_100e7c90
+Object.lto	sub_100e7ca0
 Object.lto	sub_100e7cc0
+Object.lto	sub_100e7cd0
 Object.lto	sub_100e7cf0
 Object.lto	sub_100e7e20
 Object.lto	sub_100e7e40
@@ -10853,6 +10999,7 @@ Object.lto	sub_10105370
 Object.lto	sub_101053c0
 Object.lto	sub_101053d0
 Object.lto	sub_10105440
+Object.lto	sub_10105490
 Object.lto	sub_101054d0
 Object.lto	sub_101054e0
 Object.lto	sub_10105550
@@ -10862,6 +11009,7 @@ Object.lto	sub_10105650
 Object.lto	sub_101056c0
 Object.lto	sub_101056d0
 Object.lto	sub_10105740
+Object.lto	sub_10105790
 Object.lto	sub_101057d0
 Object.lto	sub_101058a0
 Object.lto	sub_101058c0
@@ -11253,6 +11401,7 @@ Object.lto	sub_1011bff0
 Object.lto	sub_1011c010
 Object.lto	sub_1011c020
 Object.lto	sub_1011c380
+Object.lto	sub_1011c3a0
 Object.lto	sub_1011c3b0
 Object.lto	sub_1011c420
 Object.lto	sub_1011c490
@@ -11270,6 +11419,7 @@ Object.lto	sub_1011cd60
 Object.lto	sub_1011ce40
 Object.lto	sub_1011ce70
 Object.lto	sub_1011cf00
+Object.lto	sub_1011cf20
 Object.lto	sub_1011d090
 Object.lto	sub_1011d0c0
 Object.lto	sub_1011d200
@@ -11296,6 +11446,7 @@ Object.lto	sub_1011dcc0
 Object.lto	sub_1011df40
 Object.lto	sub_1011df90
 Object.lto	sub_1011dfa0
+Object.lto	sub_1011dfc0
 Object.lto	sub_1011e000
 Object.lto	sub_1011e1b0
 Object.lto	sub_1011e210
@@ -11505,6 +11656,7 @@ Object.lto	sub_1012b6c0
 Object.lto	sub_1012b760
 Object.lto	sub_1012b770
 Object.lto	sub_1012bcb0
+Object.lto	sub_1012bd10
 Object.lto	sub_1012bd50
 Object.lto	sub_1012bd60
 Object.lto	sub_1012c2a0
@@ -11561,6 +11713,7 @@ Object.lto	sub_1012fed0
 Object.lto	sub_101301c0
 Object.lto	sub_101301f0
 Object.lto	sub_10130260
+Object.lto	sub_101302a0
 Object.lto	sub_101302b0
 Object.lto	sub_10130410
 Object.lto	sub_10130530
@@ -11684,6 +11837,7 @@ Object.lto	sub_1013a040
 Object.lto	sub_1013a050
 Object.lto	sub_1013a570
 Object.lto	sub_1013a5e0
+Object.lto	sub_1013a610
 Object.lto	sub_1013a620
 Object.lto	sub_1013a640
 Object.lto	sub_1013a660
@@ -11803,6 +11957,7 @@ Object.lto	sub_101408a0
 Object.lto	sub_101408c0
 Object.lto	sub_101408d0
 Object.lto	sub_101408e0
+Object.lto	sub_101408f0
 Object.lto	sub_10140910
 Object.lto	sub_10141b30
 Object.lto	sub_10141c50
@@ -12035,7 +12190,6 @@ d3d.ren	sub_10009d40
 d3d.ren	sub_10009d60
 d3d.ren	sub_10009ef0
 d3d.ren	sub_10009f10
-d3d.ren	sub_1000a0e0
 d3d.ren	sub_1000a1f0
 d3d.ren	sub_1000a220
 d3d.ren	sub_1000a3c0
@@ -12145,9 +12299,8 @@ d3d.ren	sub_1001c6e0
 d3d.ren	sub_1001c720
 d3d.ren	sub_1001c760
 d3d.ren	sub_1001c790
-d3d.ren	sub_1001c7e0
+d3d.ren	sub_1001c7b0
 d3d.ren	sub_1001c880
-d3d.ren	sub_1001c8b0
 d3d.ren	sub_1001ca80
 d3d.ren	sub_1001ccb0
 d3d.ren	sub_1001cce0
@@ -12318,7 +12471,6 @@ d3d.ren	sub_1002e4c0
 d3d.ren	sub_1002e690
 d3d.ren	sub_1002e6c0
 d3d.ren	sub_1002e710
-d3d.ren	sub_1002e7f0
 d3d.ren	sub_1002e820
 d3d.ren	sub_1002e9d0
 d3d.ren	sub_1002ea00
@@ -12396,7 +12548,6 @@ d3d.ren	sub_100374a0
 d3d.ren	sub_100374d0
 d3d.ren	sub_10037520
 d3d.ren	sub_10037550
-d3d.ren	sub_10037590
 d3d.ren	sub_100375b0
 d3d.ren	sub_100375f0
 d3d.ren	sub_10037b10
@@ -12493,6 +12644,7 @@ d3d.ren	sub_1004e3d0
 d3d.ren	sub_1004faf0
 d3d.ren	sub_1004fb70
 d3d.ren	sub_1004fb80
+d3d.ren	sub_1004fe40
 d3d.ren	sub_100500a0
 d3d.ren	sub_10050284
 d3d.ren	sub_10050330
@@ -12505,6 +12657,7 @@ d3d.ren	sub_10050560
 d3d.ren	sub_10050670
 d3d.ren	sub_10050690
 d3d.ren	sub_100506b0
+d3d.ren	sub_100506d0
 d3d.ren	sub_100506f0
 d3d.ren	sub_10050730
 d3d.ren	sub_10050770
@@ -12541,7 +12694,6 @@ d3d.ren	sub_100598a0
 d3d.ren	sub_100598f0
 d3d.ren	sub_10059980
 d3d.ren	sub_10059c80
-d3d.ren	sub_10059ef0
 d3d.ren	sub_10059f70
 d3d.ren	sub_10059fc0
 d3d.ren	sub_1005a040
@@ -12730,15 +12882,12 @@ d3d.ren	sub_1007f360
 d3d.ren	sub_1007f390
 d3d.ren	sub_1007f3c0
 d3d.ren	sub_1007f3f0
-d3d.ren	sub_1007f420
 d3d.ren	sub_1007f560
 d3d.ren	sub_1007f5a0
 d3d.ren	sub_1007f670
 d3d.ren	sub_1007f730
 d3d.ren	sub_1007f750
 d3d.ren	sub_1007f770
-d3d.ren	sub_1007f790
-d3d.ren	sub_1007f7b0
 d3d.ren	sub_1007f7e0
 d3d.ren	sub_1007f810
 d3d.ren	sub_1007f8b0
@@ -12777,6 +12926,7 @@ lithtech.exe	sub_401a50
 lithtech.exe	sub_401b50
 lithtech.exe	sub_401b70
 lithtech.exe	sub_401b90
+lithtech.exe	sub_401c00
 lithtech.exe	sub_401c20
 lithtech.exe	sub_401c40
 lithtech.exe	sub_401c70
@@ -12820,6 +12970,7 @@ lithtech.exe	sub_403e30
 lithtech.exe	sub_403f90
 lithtech.exe	sub_403fd0
 lithtech.exe	sub_4040e0
+lithtech.exe	sub_4040f0
 lithtech.exe	sub_4041b0
 lithtech.exe	sub_4041d0
 lithtech.exe	sub_4041f0
@@ -12837,9 +12988,12 @@ lithtech.exe	sub_404950
 lithtech.exe	sub_4049c0
 lithtech.exe	sub_4049d0
 lithtech.exe	sub_404a00
+lithtech.exe	sub_404a20
+lithtech.exe	sub_404a60
 lithtech.exe	sub_404aa0
 lithtech.exe	sub_404af0
 lithtech.exe	sub_404b90
+lithtech.exe	sub_404cf0
 lithtech.exe	sub_404d10
 lithtech.exe	sub_404d90
 lithtech.exe	sub_404e10
@@ -13257,6 +13411,17 @@ lithtech.exe	sub_412a70
 lithtech.exe	sub_412bb0
 lithtech.exe	sub_412bd0
 lithtech.exe	sub_412bf0
+lithtech.exe	sub_412c10
+lithtech.exe	sub_412c50
+lithtech.exe	sub_412c90
+lithtech.exe	sub_412cd0
+lithtech.exe	sub_412d10
+lithtech.exe	sub_412d50
+lithtech.exe	sub_412d90
+lithtech.exe	sub_412dd0
+lithtech.exe	sub_412e10
+lithtech.exe	sub_412e50
+lithtech.exe	sub_412e90
 lithtech.exe	sub_412ed0
 lithtech.exe	sub_412f10
 lithtech.exe	sub_412f50
@@ -13283,6 +13448,7 @@ lithtech.exe	sub_413b40
 lithtech.exe	sub_413c60
 lithtech.exe	sub_413cd0
 lithtech.exe	sub_413cf0
+lithtech.exe	sub_413d20
 lithtech.exe	sub_413d30
 lithtech.exe	sub_414200
 lithtech.exe	sub_4143b0
@@ -13322,6 +13488,8 @@ lithtech.exe	sub_415050
 lithtech.exe	sub_4150e0
 lithtech.exe	sub_4151f0
 lithtech.exe	sub_415210
+lithtech.exe	sub_415230
+lithtech.exe	sub_415270
 lithtech.exe	sub_4152b0
 lithtech.exe	sub_4152d0
 lithtech.exe	sub_415560
@@ -13498,6 +13666,7 @@ lithtech.exe	sub_41e890
 lithtech.exe	sub_41e920
 lithtech.exe	sub_41e930
 lithtech.exe	sub_41e950
+lithtech.exe	sub_41e970
 lithtech.exe	sub_41e990
 lithtech.exe	sub_41e9a0
 lithtech.exe	sub_41e9b0
@@ -13522,6 +13691,7 @@ lithtech.exe	sub_41eee0
 lithtech.exe	sub_41ef40
 lithtech.exe	sub_41efa0
 lithtech.exe	sub_41eff0
+lithtech.exe	sub_41f040
 lithtech.exe	sub_41f090
 lithtech.exe	sub_41f0f0
 lithtech.exe	sub_41f150
@@ -13588,8 +13758,10 @@ lithtech.exe	sub_420930
 lithtech.exe	sub_4209b0
 lithtech.exe	sub_4209f0
 lithtech.exe	sub_420a30
+lithtech.exe	sub_420a40
 lithtech.exe	sub_420a80
 lithtech.exe	sub_420ac0
+lithtech.exe	sub_420ad0
 lithtech.exe	sub_420b00
 lithtech.exe	sub_420b30
 lithtech.exe	sub_420b60
@@ -13611,6 +13783,7 @@ lithtech.exe	sub_421940
 lithtech.exe	sub_4219c0
 lithtech.exe	sub_4219f0
 lithtech.exe	sub_421a20
+lithtech.exe	sub_421a60
 lithtech.exe	sub_421aa0
 lithtech.exe	sub_421ac0
 lithtech.exe	sub_421b20
@@ -13720,6 +13893,7 @@ lithtech.exe	sub_428cc0
 lithtech.exe	sub_428dd0
 lithtech.exe	sub_428e30
 lithtech.exe	sub_428e70
+lithtech.exe	sub_428eb0
 lithtech.exe	sub_428ed0
 lithtech.exe	sub_428ef0
 lithtech.exe	sub_428f40
@@ -13830,10 +14004,13 @@ lithtech.exe	sub_42d0a0
 lithtech.exe	sub_42d0c0
 lithtech.exe	sub_42d0f0
 lithtech.exe	sub_42d120
+lithtech.exe	sub_42d140
 lithtech.exe	sub_42d180
 lithtech.exe	sub_42d190
 lithtech.exe	sub_42d1b0
 lithtech.exe	sub_42d1c0
+lithtech.exe	sub_42d1d0
+lithtech.exe	sub_42d1f0
 lithtech.exe	sub_42d210
 lithtech.exe	sub_42d2d0
 lithtech.exe	sub_42d330
@@ -13944,6 +14121,7 @@ lithtech.exe	sub_430290
 lithtech.exe	sub_4302c0
 lithtech.exe	sub_4303c0
 lithtech.exe	sub_430530
+lithtech.exe	sub_430550
 lithtech.exe	sub_4309d0
 lithtech.exe	sub_430db0
 lithtech.exe	sub_431650
@@ -14353,6 +14531,7 @@ lithtech.exe	sub_444090
 lithtech.exe	sub_4440a0
 lithtech.exe	sub_4440b0
 lithtech.exe	sub_4440d0
+lithtech.exe	sub_4440e0
 lithtech.exe	sub_444110
 lithtech.exe	sub_444120
 lithtech.exe	sub_444130
@@ -14380,6 +14559,7 @@ lithtech.exe	sub_444710
 lithtech.exe	sub_444760
 lithtech.exe	sub_4447e0
 lithtech.exe	sub_444820
+lithtech.exe	sub_444840
 lithtech.exe	sub_444880
 lithtech.exe	sub_4449b0
 lithtech.exe	sub_444ac0
@@ -14458,6 +14638,7 @@ lithtech.exe	sub_4460a0
 lithtech.exe	sub_446140
 lithtech.exe	sub_446180
 lithtech.exe	sub_4461e0
+lithtech.exe	sub_446240
 lithtech.exe	sub_4462c0
 lithtech.exe	sub_446330
 lithtech.exe	sub_446640
@@ -14507,7 +14688,10 @@ lithtech.exe	sub_4488e0
 lithtech.exe	sub_448a40
 lithtech.exe	sub_448b70
 lithtech.exe	sub_448ba0
+lithtech.exe	sub_448bd0
 lithtech.exe	sub_448cd0
+lithtech.exe	sub_448dd0
+lithtech.exe	sub_448f00
 lithtech.exe	sub_449000
 lithtech.exe	sub_449030
 lithtech.exe	sub_4491b0
@@ -14582,6 +14766,7 @@ lithtech.exe	sub_44c7a0
 lithtech.exe	sub_44c7d0
 lithtech.exe	sub_44c810
 lithtech.exe	sub_44c8b0
+lithtech.exe	sub_44c970
 lithtech.exe	sub_44c9b0
 lithtech.exe	sub_44ca90
 lithtech.exe	sub_44cab0
@@ -14607,6 +14792,7 @@ lithtech.exe	sub_44dc60
 lithtech.exe	sub_44e4e0
 lithtech.exe	sub_44e550
 lithtech.exe	sub_44e5f0
+lithtech.exe	sub_44e670
 lithtech.exe	sub_44e690
 lithtech.exe	sub_44e6a0
 lithtech.exe	sub_44e6d0
@@ -14735,6 +14921,7 @@ lithtech.exe	sub_459f60
 lithtech.exe	sub_459f80
 lithtech.exe	sub_45a000
 lithtech.exe	sub_45a020
+lithtech.exe	sub_45a120
 lithtech.exe	sub_45a160
 lithtech.exe	sub_45a1c0
 lithtech.exe	sub_45a210
@@ -14765,6 +14952,7 @@ lithtech.exe	sub_45ac80
 lithtech.exe	sub_45aca0
 lithtech.exe	sub_45acc0
 lithtech.exe	sub_45ace0
+lithtech.exe	sub_45ad00
 lithtech.exe	sub_45ad20
 lithtech.exe	sub_45ad40
 lithtech.exe	sub_45ae50
@@ -14790,17 +14978,23 @@ lithtech.exe	sub_45b450
 lithtech.exe	sub_45b470
 lithtech.exe	sub_45b4d0
 lithtech.exe	sub_45b500
+lithtech.exe	sub_45b520
 lithtech.exe	sub_45b530
 lithtech.exe	sub_45b550
 lithtech.exe	sub_45b560
+lithtech.exe	sub_45b580
 lithtech.exe	sub_45b590
+lithtech.exe	sub_45b5e0
+lithtech.exe	sub_45b600
 lithtech.exe	sub_45b700
 lithtech.exe	sub_45b720
 lithtech.exe	sub_45b7c0
 lithtech.exe	sub_45b7f0
 lithtech.exe	sub_45b860
+lithtech.exe	sub_45b8d0
 lithtech.exe	sub_45b8f0
 lithtech.exe	sub_45b940
+lithtech.exe	sub_45b9b0
 lithtech.exe	sub_45b9d0
 lithtech.exe	sub_45ba20
 lithtech.exe	sub_45ba50
@@ -14808,6 +15002,7 @@ lithtech.exe	sub_45ba70
 lithtech.exe	sub_45baa0
 lithtech.exe	sub_45bad0
 lithtech.exe	sub_45bb00
+lithtech.exe	sub_45bb10
 lithtech.exe	sub_45bb30
 lithtech.exe	sub_45bc70
 lithtech.exe	sub_45bcf0
@@ -15037,6 +15232,7 @@ lithtech.exe	sub_46bb00
 lithtech.exe	sub_46bb60
 lithtech.exe	sub_46bb80
 lithtech.exe	sub_46bbf0
+lithtech.exe	sub_46bce0
 lithtech.exe	sub_46bd00
 lithtech.exe	sub_46bdf0
 lithtech.exe	sub_46bec0
@@ -15138,6 +15334,7 @@ lithtech.exe	sub_46f7a0
 lithtech.exe	sub_46f820
 lithtech.exe	sub_46f8a0
 lithtech.exe	sub_46f970
+lithtech.exe	sub_46f9a0
 lithtech.exe	sub_46f9c0
 lithtech.exe	sub_46faa0
 lithtech.exe	sub_46fbd0
@@ -15602,6 +15799,7 @@ lithtech.exe	sub_485490
 lithtech.exe	sub_485560
 lithtech.exe	sub_485a40
 lithtech.exe	sub_485a80
+lithtech.exe	sub_485c20
 lithtech.exe	sub_485c40
 lithtech.exe	sub_485cb0
 lithtech.exe	sub_485d30
@@ -15818,6 +16016,7 @@ lithtech.exe	sub_4906e0
 lithtech.exe	sub_4906f0
 lithtech.exe	sub_490710
 lithtech.exe	sub_490740
+lithtech.exe	sub_4907e0
 lithtech.exe	sub_490800
 lithtech.exe	sub_490870
 lithtech.exe	sub_490910
@@ -16389,7 +16588,6 @@ server.dll	sub_100061aa
 server.dll	sub_100061f8
 server.dll	sub_10006246
 server.dll	sub_10006294
-server.dll	sub_100062db
 server.dll	sub_10006369
 server.dll	sub_100063bc
 server.dll	sub_10006406
@@ -16423,6 +16621,8 @@ server.dll	sub_10006c80
 server.dll	sub_10006cd2
 server.dll	sub_10006d24
 server.dll	sub_10006d88
+server.dll	sub_10006dba
+server.dll	sub_10006de3
 server.dll	sub_10006df7
 server.dll	sub_10006e35
 server.dll	sub_10006e3f
@@ -16438,6 +16638,7 @@ server.dll	sub_100074df
 server.dll	sub_100075b5
 server.dll	sub_100075ba
 server.dll	sub_100075c6
+server.dll	sub_100075cb
 server.dll	sub_100075f1
 server.dll	sub_10007628
 server.dll	sub_1000764b
@@ -16546,11 +16747,11 @@ server.dll	sub_1000afbc
 server.dll	sub_1000afd1
 server.dll	sub_1000afe0
 server.dll	sub_1000aff5
+server.dll	sub_1000b006
 server.dll	sub_1000b013
 server.dll	sub_1000b09c
 server.dll	sub_1000b12b
 server.dll	sub_1000b152
-server.dll	sub_1000b15c
 server.dll	sub_1000b17e
 server.dll	sub_1000b207
 server.dll	sub_1000b295
@@ -16598,7 +16799,6 @@ server.dll	sub_1000bbba
 server.dll	sub_1000bbcb
 server.dll	sub_1000bbd8
 server.dll	sub_1000bc7e
-server.dll	sub_1000bca5
 server.dll	sub_1000bcc7
 server.dll	sub_1000bcdc
 server.dll	sub_1000bd91
@@ -16685,7 +16885,9 @@ server.dll	sub_1000de23
 server.dll	sub_1000de33
 server.dll	sub_1000de4c
 server.dll	sub_1000de74
+server.dll	sub_1000de9b
 server.dll	sub_1000dea0
+server.dll	sub_1000debb
 server.dll	sub_1000deeb
 server.dll	sub_1000dfb0
 server.dll	sub_1000dff4
@@ -16867,6 +17069,7 @@ server.dll	sub_100140ad
 server.dll	sub_100140d3
 server.dll	sub_10014107
 server.dll	sub_1001412d
+server.dll	sub_1001415d
 server.dll	sub_10014179
 server.dll	sub_10014185
 server.dll	sub_1001418a
@@ -16939,6 +17142,7 @@ server.dll	sub_100152ef
 server.dll	sub_10015316
 server.dll	sub_10015379
 server.dll	sub_10015512
+server.dll	sub_1001553a
 server.dll	sub_10015567
 server.dll	sub_1001557d
 server.dll	sub_10015587
@@ -16972,6 +17176,7 @@ server.dll	sub_10015b00
 server.dll	sub_10015b2e
 server.dll	sub_10015b4a
 server.dll	sub_10015b65
+server.dll	sub_10015b9d
 server.dll	sub_10015bcd
 server.dll	sub_10015ce2
 server.dll	sub_10015e17
@@ -16995,6 +17200,7 @@ server.dll	sub_10016207
 server.dll	sub_10016240
 server.dll	sub_10016279
 server.dll	sub_100162e6
+server.dll	sub_10016300
 server.dll	sub_10016304
 server.dll	sub_10016352
 server.dll	sub_10016361
@@ -17034,6 +17240,7 @@ server.dll	sub_1001690b
 server.dll	sub_10016922
 server.dll	sub_1001694e
 server.dll	sub_10016971
+server.dll	sub_10016974
 server.dll	sub_10016990
 server.dll	sub_100169b8
 server.dll	sub_100169dd
@@ -17083,6 +17290,7 @@ server.dll	sub_10017b69
 server.dll	sub_10017b8a
 server.dll	sub_10017bcd
 server.dll	sub_10017c17
+server.dll	sub_10017cac
 server.dll	sub_10017ce0
 server.dll	sub_10017d16
 server.dll	sub_10017d2b
@@ -17090,6 +17298,7 @@ server.dll	sub_10017d3c
 server.dll	sub_10017d49
 server.dll	sub_10017df2
 server.dll	sub_10017ea7
+server.dll	sub_10017edb
 server.dll	sub_10017f0f
 server.dll	sub_10017f33
 server.dll	sub_10017f48
@@ -17135,8 +17344,7 @@ server.dll	sub_100189a8
 server.dll	sub_100189cf
 server.dll	sub_100189f1
 server.dll	sub_10018a05
-server.dll	sub_10018a14
-server.dll	sub_10018a29
+server.dll	sub_10018a3a
 server.dll	sub_10018a47
 server.dll	sub_10018ad0
 server.dll	sub_10018b5e
@@ -17145,12 +17353,14 @@ server.dll	sub_10018c1b
 server.dll	sub_10018c4f
 server.dll	sub_10018c5e
 server.dll	sub_10018c6b
+server.dll	sub_10018c92
 server.dll	sub_10018cc6
 server.dll	sub_10018ce7
 server.dll	sub_10018cfc
 server.dll	sub_10018d0d
 server.dll	sub_10018d1a
 server.dll	sub_10018dce
+server.dll	sub_10018e8f
 server.dll	sub_10018ec3
 server.dll	sub_10018ef9
 server.dll	sub_10018f1c
@@ -17245,6 +17455,7 @@ server.dll	sub_1001b71a
 server.dll	sub_1001b730
 server.dll	sub_1001b76a
 server.dll	sub_1001b7d4
+server.dll	sub_1001b84c
 server.dll	sub_1001b885
 server.dll	sub_1001b8fa
 server.dll	sub_1001b910
@@ -17416,7 +17627,9 @@ server.dll	sub_10023f72
 server.dll	sub_10023f83
 server.dll	sub_10023f87
 server.dll	sub_10023fdb
+server.dll	sub_10023fe7
 server.dll	sub_10024009
+server.dll	sub_10024097
 server.dll	sub_100240b9
 server.dll	sub_100240cd
 server.dll	sub_100240db
@@ -17427,6 +17640,7 @@ server.dll	sub_1002417f
 server.dll	sub_100241bd
 server.dll	sub_100241c1
 server.dll	sub_100241cc
+server.dll	sub_100241d7
 server.dll	sub_100241f4
 server.dll	sub_10024226
 server.dll	sub_10024242
@@ -17498,8 +17712,10 @@ server.dll	sub_10025149
 server.dll	sub_10025165
 server.dll	sub_10025170
 server.dll	sub_1002518e
+server.dll	sub_10025197
 server.dll	sub_100251b3
 server.dll	sub_100251be
+server.dll	sub_10025202
 server.dll	sub_1002521e
 server.dll	sub_10025229
 server.dll	sub_1002532d
@@ -17510,9 +17726,11 @@ server.dll	sub_10025461
 server.dll	sub_100254cc
 server.dll	sub_100254e8
 server.dll	sub_10025530
+server.dll	sub_100255a8
 server.dll	sub_100255c4
 server.dll	sub_10025610
 server.dll	sub_10025630
+server.dll	sub_1002564d
 server.dll	sub_10025669
 server.dll	sub_10025674
 server.dll	sub_10025696
@@ -17565,6 +17783,7 @@ server.dll	sub_10025e12
 server.dll	sub_10025e42
 server.dll	sub_10025e72
 server.dll	sub_10025ea2
+server.dll	sub_10025ed2
 server.dll	sub_10025f02
 server.dll	sub_10025f32
 server.dll	sub_10025f62
@@ -17759,12 +17978,15 @@ server.dll	sub_1002c644
 server.dll	sub_1002c660
 server.dll	sub_1002c6be
 server.dll	sub_1002c761
+server.dll	sub_1002c85e
 server.dll	sub_1002c87b
 server.dll	sub_1002c8aa
+server.dll	sub_1002c90d
 server.dll	sub_1002c929
 server.dll	sub_1002ca7c
 server.dll	sub_1002cb99
 server.dll	sub_1002cbb7
+server.dll	sub_1002cbe3
 server.dll	sub_1002cc05
 server.dll	sub_1002ccb0
 server.dll	sub_1002ccb5
@@ -17774,6 +17996,7 @@ server.dll	sub_1002cd4d
 server.dll	sub_1002ce15
 server.dll	sub_1002ce31
 server.dll	sub_1002ce4c
+server.dll	sub_1002ce7c
 server.dll	sub_1002ceac
 server.dll	sub_1002cecf
 server.dll	sub_1002cee7
@@ -18015,6 +18238,7 @@ server.dll	sub_10031c8e
 server.dll	sub_10031ce9
 server.dll	sub_10031d47
 server.dll	sub_10031daf
+server.dll	sub_10031dd7
 server.dll	sub_10031dfa
 server.dll	sub_10031f2f
 server.dll	sub_10031f5f
@@ -18094,6 +18318,7 @@ server.dll	sub_10034ddd
 server.dll	sub_10034e3f
 server.dll	sub_10034e4f
 server.dll	sub_10034e7b
+server.dll	sub_10034e96
 server.dll	sub_10034ec6
 server.dll	sub_10034f85
 server.dll	sub_10034f9b
@@ -18153,7 +18378,9 @@ server.dll	sub_10035ec6
 server.dll	sub_10035ed3
 server.dll	sub_10036002
 server.dll	sub_10036060
+server.dll	sub_100360db
 server.dll	sub_100360f8
+server.dll	sub_100360fc
 server.dll	sub_10036118
 server.dll	sub_10036159
 server.dll	sub_100361d3
@@ -18193,6 +18420,7 @@ server.dll	sub_10037c9c
 server.dll	sub_10037cf5
 server.dll	sub_10037d1e
 server.dll	sub_10037d33
+server.dll	sub_10037d44
 server.dll	sub_10037d51
 server.dll	sub_10037d55
 server.dll	sub_10037e1a
@@ -18343,6 +18571,7 @@ server.dll	sub_1003cd10
 server.dll	sub_1003cd30
 server.dll	sub_1003cd50
 server.dll	sub_1003cd60
+server.dll	sub_1003ce00
 server.dll	sub_1003ce20
 server.dll	sub_1003ce90
 server.dll	sub_1003cf30
@@ -18360,6 +18589,7 @@ server.dll	sub_1003d2f0
 server.dll	sub_1003d300
 server.dll	sub_1003d310
 server.dll	sub_1003d330
+server.dll	sub_1003d380
 server.dll	sub_1003d3a0
 server.dll	sub_1003d3f0
 server.dll	sub_1003d440

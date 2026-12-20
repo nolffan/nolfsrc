@@ -30,13 +30,13 @@ of each binary's code, by size, those functions make up.
 
 | Binary | | Byte-identical functions | Byte-identical code | | Unwritten | Unplaced |
 |---|---|--:|--:|---|--:|--:|
-| `lithtech.exe` | the engine | 3,146 / 3,422 | 437,373 / 570,846 bytes | `███████████████░░░░░` 76.6% | 5 | 8 |
-| `server.dll` | the server | 2,124 / 2,271 | 212,480 / 249,554 bytes | `█████████████████░░░` 85.1% | 8 | 3 |
-| `d3d.ren` | the Direct3D renderer | 763 / 944 | 153,505 / 514,919 bytes | `█████░░░░░░░░░░░░░░░` 29.8% | 0 | 2 |
+| `lithtech.exe` | the engine | 3,196 / 3,421 | 440,315 / 570,846 bytes | `███████████████░░░░░` 77.1% | 0 | 32 |
+| `server.dll` | the server | 2,155 / 2,271 | 213,476 / 249,554 bytes | `█████████████████░░░` 85.5% | 2 | 5 |
+| `d3d.ren` | the Direct3D renderer | 757 / 944 | 152,847 / 514,909 bytes | `█████░░░░░░░░░░░░░░░` 29.6% | 1 | 0 |
 | `NOLF.exe` | the launcher | 201 / 221 | 34,353 / 35,033 bytes | `███████████████████░` 98.0% | 0 | 0 |
-| `NolfServ.exe` | the dedicated server | 335 / 356 | 58,344 / 59,112 bytes | `███████████████████░` 98.7% | 2 | 0 |
-| `CShell.dll` | the game: client | 4,461 / 4,924 | 920,499 / 933,023 bytes | `███████████████████░` 98.6% | 20 | 0 |
-| `Object.lto` | the game: server objects | 6,061 / 6,906 | 1,246,797 / 1,260,900 bytes | `███████████████████░` 98.8% | 3 | 0 |
+| `NolfServ.exe` | the dedicated server | 344 / 356 | 58,696 / 59,112 bytes | `███████████████████░` 99.2% | 0 | 0 |
+| `CShell.dll` | the game: client | 4,556 / 4,924 | 924,094 / 933,023 bytes | `███████████████████░` 99.0% | 8 | 4 |
+| `Object.lto` | the game: server objects | 6,112 / 6,906 | 1,249,287 / 1,260,900 bytes | `███████████████████░` 99.0% | 0 | 0 |
 | libraries | the shared libraries | 807 / 812 | 96,039 / 98,226 bytes | `███████████████████░` 97.7% | 0 | 0 |
 | `CRes.dll` | the game's resources, not in the total | 411 / 411 resources | 704,745 / 704,745 bytes | `████████████████████` 100.0% | 0 | -- |
 | `lithtech.exe:rsrc` | the engine's resources, not in the total | 25 / 25 resources | 22,896 / 22,896 bytes | `████████████████████` 100.0% | 0 | -- |
@@ -46,7 +46,7 @@ of each binary's code, by size, those functions make up.
 | `NolfServ.exe:rsrc` | the dedicated server's resources, not in the total | 39 / 39 resources | 48,906 / 48,906 bytes | `████████████████████` 100.0% | 0 | -- |
 | `ltmsg.dll:rsrc` | the engine's messages, not in the total | 8 / 8 resources | 3,322 / 3,322 bytes | `████████████████████` 100.0% | 0 | -- |
 | `sres.dll:rsrc` | the server's resource DLL, not in the total | no resources | -- | -- | -- | -- |
-| **All** | | **17,898 / 19,856** | **3,159,390 / 3,721,613 bytes** | `████████████████░░░░` **84.8%** | **38** | **13** |
+| **All** | | **18,128 / 19,855** | **3,169,107 / 3,721,603 bytes** | `█████████████████░░░` **85.1%** | **11** | **41** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `progress/identical.txt`, and

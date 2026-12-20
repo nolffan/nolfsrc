@@ -1,5 +1,5 @@
-## The floating-point constants tools/fpconst.py last checked against the
-## retail images, for the check without them (`fpconst.py --targets --ci`;
+## The floating-point constants ext/tools/fpconst.py last checked against
+## the retail images, for the check without them (`fpconst.py --targets --ci`;
 ## written by `--targets --hashes`). No retail bytes: SHA-256 hashes.
 ## <target> <module> <function> <offset> <width> <SHA-256 of the shipped constant>
 lithtech.exe	cchandler.obj	?sub_479d50@@YAKPAVCClientShellQ478@@PAVCPacketQ478@@PAUPlaySoundInfo@@PAVCClientFileRefQ478@@PAM@Z	220	4	52c37b242f7ae8185a2b223b5b9d0b8772d97180a46b1d6a4d6c8b018c803d64
