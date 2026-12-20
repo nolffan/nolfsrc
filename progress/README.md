@@ -372,6 +372,7 @@ and the libraries are skipped with a note; `make progress-update` needs them.
 | `reference.sha256` | the retail images `out/reference/` must hold to be scored |
 | `vtab-known.txt` | the vtable and wiring differences `ext/tools/vtabcheck.py` finds that are known, each with its reason |
 | `evidence.json` | what the recorded run rested on (`ext/tools/evidence.py`) |
+| `COMPILERS.md` | which compiler built each retail binary, and the evidence |
 | `hashes/` | what each check compared against, as hashes, for `make progress-ci` ("The check without the retail game"). Written by `make progress-update` |
 | `corrections.txt` | the functions taken out of `identical.txt` when the scoring was corrected (2026-11-02), each with why: matches inside another identical function (the same bytes counted twice), and matches outside the image's own code |
 | `*-screen-exclude.csv` | per image (`lithtech`, `server`, `d3d`, `nolfserv`, and for the game DLLs `cshell`, `object`): enumerated addresses examined by hand. A reason that starts `NOT A FUNCTION` or `NOT GAME CODE` removes the row from the count (an operand byte, a jump target inside another function, padding); any other reason only marks the address as `attempted` (not in the game DLLs, where only the removal applies) |
