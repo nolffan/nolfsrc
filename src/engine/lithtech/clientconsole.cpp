@@ -2119,7 +2119,7 @@ LTBOOL con_ICompare(char* p1, char* p2)
 // src/LT2/sdk/inc/iltclient.h declares these three as virtual methods appended
 // after EndQuery, the last retail slot, so every retail slot keeps its
 // place. lithtech.exe's ILTClient vtable is not compiled from a class but
-// assembled by tools/mkvtabobj.py from link/vtables.txt, whose
+// assembled by ext/tools/mkvtabobj.py from link/vtables.txt, whose
 // "%ifdef NOLFSRC_MODERN" block names the three members below as slots 113
 // to 115. They are plain (non-virtual) thiscall members of a class of their
 // own: `this` is the CLTClient object, which none of them reads.

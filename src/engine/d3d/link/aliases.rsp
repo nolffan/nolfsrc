@@ -1,6 +1,6 @@
 # d3d.ren link aliases: /ALTERNATENAME:<unresolved>=<defined>, each with its shipped-address
 # evidence in a comment above it. Built into weak externals by
-# tools/mkaliasobj.py (VC6 LINK has no /ALTERNATENAME).
+# ext/tools/mkaliasobj.py (VC6 LINK has no /ALTERNATENAME).
 # Address-proven aliases: each unresolved symbol and
 # its target read back as the same d3d.ren address (the comment above each).
 # 0x1000a0e0

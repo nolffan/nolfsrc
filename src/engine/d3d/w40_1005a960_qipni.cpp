@@ -334,7 +334,7 @@
 //  ------------------------------------------------------------------- //
 //  SECOND PASS: from 10432 bytes / residue 122 / 156 diff blocks to
 //  10272 bytes / residue 37 / 68 blocks (shipped 10256).  Each item was
-//  measured with tools/fndiff.py and tools/census.py; the four identical
+//  measured with ext/tools/fndiff.py and ext/tools/census.py; the four identical
 //  functions of this file stayed identical throughout.
 //  ------------------------------------------------------------------- //
 //

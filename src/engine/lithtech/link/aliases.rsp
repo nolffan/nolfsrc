@@ -1,6 +1,6 @@
 # lithtech.exe link aliases: /ALTERNATENAME:<unresolved>=<defined>, each with its
 # shipped-address evidence in a comment above it. Built
-# into weak externals by tools/mkaliasobj.py (VC6 LINK has no /ALTERNATENAME).
+# into weak externals by ext/tools/mkaliasobj.py (VC6 LINK has no /ALTERNATENAME).
 # Address-proven aliases: each unresolved symbol and
 # its target read back as the same lithtech.exe address (the comment above each).
 # 0x402ec0

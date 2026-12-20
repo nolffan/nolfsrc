@@ -11,7 +11,7 @@
 //  byte-identical at 0x1007cc90, and `sub_1007cc90$`, the register entry
 //  and body, NEAR at 0x1007cc94 -- 2,424 bytes against the shipped
 //  2,439 (0x1007cc94..0x1007d61b), frame 0x50 as shipped, all 6 calls in
-//  agreement (tools/callseq.py), the first 272 bytes and the whole
+//  agreement (ext/tools/callseq.py), the first 272 bytes and the whole
 //  descent from 0x1007d546 on byte-exact.  What is left is x87 scheduling
 //  inside the two MatMuls and one register swap in REGION 5 -- see
 //  MEASURED at the bottom.
@@ -1348,8 +1348,8 @@ void D3DRenderInfo::sub_1007cc90(uint32 nNodeIndex, LTMat *pParentXForm)
 //      three declared-but-not-defined callees really do emit calls
 //      (they came back as undefined references, which is the point).
 //
-//  MEASURED (build/engine.sh d3d-one big7cc90.cpp, tools/fndiff.py,
-//  tools/callseq.py):
+//  MEASURED (build/engine.sh d3d-one big7cc90.cpp, ext/tools/fndiff.py,
+//  ext/tools/callseq.py):
 //    * flags.  /Os /Qip and /Os /Qip /Qip_no_inlining, /Os /Oi- /Qip,
 //      /Os /Qip /Qsfalign16 and /O1 /Qip all give the same 2,424 bytes;
 //      /O2 /Qip comes out ~80 bytes short with a 0x40 frame, /Os /G5

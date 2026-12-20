@@ -1,4 +1,4 @@
-# Full-length vtables for server.dll (tools/mkvtabobj.py; build/build.mk
+# Full-length vtables for server.dll (ext/tools/mkvtabobj.py; build/build.mk
 # links the object ahead of the compiled ones, so this copy is the one kept).
 #
 # server.dll's own code never ran against the game until NolfServ.exe, the
@@ -7,7 +7,7 @@
 # game's Object.lto, calling through ILTServer, stopped the server with
 # "R6025 pure virtual function call". Each table is the shipped one, slot
 # for slot, every slot the function of ours that progress.py places at the
-# shipped target (drafted by `tools/vtabcheck.py server.dll --spec=...`, as
+# shipped target (drafted by `ext/tools/vtabcheck.py server.dll --spec=...`, as
 # lithtech.exe's link/vtables.txt was). No code changes, so nothing
 # byte-identical moves.
 
@@ -690,7 +690,7 @@ vtable ??_7LMessageImpl@@6B@ 0x1004de10  # compiled with 1 slots
 #   0x54 ConnectTCP         0x10037b7c                     worldtree.cpp's TCPDriver_A::ConnectTCP
 #   0x58 SendTo             0x10037bda                     worldtree.cpp's TCPDriver_A::SendToAddr
 #   0x68 GetRecvSize        0x100360f8 `push $0x1c; pop eax; ret`  CMessageHelperTinyView::_vb4
-# (tools/vtabcheck.py server.dll --sym=TCPDriver reads the shipped table.)
+# (ext/tools/vtabcheck.py server.dll --sym=TCPDriver reads the shipped table.)
 vtable ??_7TCPDriver@@6B@ 0x1004e94c
     ??_GTCPDriver@@UAEPAXI@Z
     ?Init@TCPDriver@@UAEIXZ

@@ -8,7 +8,7 @@
 // clientblit.cpp, cissurf.cpp, clientdsi.cpp) and confirmed against both
 // renderers that implement the other side: the retail d3d.ren
 // (src/engine/d3d/) and the Mac release's OpenGL renderer, whose functions
-// keep their names (tools/pef.py). Every size is checked at compile time.
+// keep their names (ext/tools/pef.py). Every size is checked at compile time.
 //
 // Everything crossing the boundary is cdecl, 32-bit, little-endian.
 

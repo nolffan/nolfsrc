@@ -1,6 +1,6 @@
 # The Mac renderer's console variables: the module that registers each,
 # where its ConVar lives in the Mac engine's data, its name and default
-# (tools/pef.py; read off the __sinit_* constructors).
+# (ext/tools/pef.py; read off the __sinit_* constructors).
 __sinit_opengl_init_cpp      obj=data+0x28550   name=data+0x1f8b2 'RenderID'        def=0.0f     pInt=0              pFloat=0
 __sinit_opengl_init_cpp      obj=data+0x28530   name=data+0x1f8bb 'DepthBufferBits' def=0.0f     pInt=0              pFloat=0
 __sinit_opengl_init_cpp      obj=data+0x28510   name=data+0x1f8cb 'LodBias'         def=-2.0f    pInt=0              pFloat=0

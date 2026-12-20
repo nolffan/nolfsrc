@@ -60,8 +60,8 @@
 //      below: RoundF IS inlined at every one of 0x10061a30's 33 sites
 //      (the thirty lerp bytes and the three ambient terms, 0x10062bf9..
 //      0x10062c69) -- the earlier "stays a call" verdict does not hold
-//      for this text.  Measured on 0x10061a30 (tools/census.py,
-//      tools/fndiff.py, ship 11280 B / 2719 instructions):
+//      for this text.  Measured on 0x10061a30 (ext/tools/census.py,
+//      ext/tools/fndiff.py, ship 11280 B / 2719 instructions):
 //          (uint8)(int32) casts, /O2 /Qip   12256 B / 3302, residue 1217,
 //                                            242 blocks, frame 0x978; the
 //                                            33 sites each the 12-instruction

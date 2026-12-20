@@ -1,6 +1,6 @@
 # src/engine/d3d/link/d3dviews.txt -- generated.
 # d3d.ren objects that the d3d TUs reach under several names at several offsets
-# (a view block and its separately-named fields). tools/mkviewobj.py turns this into
+# (a view block and its separately-named fields). ext/tools/mkviewobj.py turns this into
 # link/d3dviews.obj at d3d-link time: one COFF section per region, one name per offset.
 region 0x1008b014 0xf54 bss 4
 sym 0x0 _d3dview_1008b014
