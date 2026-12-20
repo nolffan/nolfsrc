@@ -1192,7 +1192,14 @@ void WEAPON::Cache(CWeaponMgr* pWeaponMgr)
         g_pLTServer->CacheFile(FT_MODEL, szPVModel);
 	}
 
+#ifdef NOLFSRC_MODERN
+	// M-P5-28: "Hands" is not a file. The client puts the hands skin of
+	// the player's model style in its place (CWeaponModel::CreateModel),
+	// thus there is nothing to cache for it here.
+	if (szPVSkin[0] && strcmp(szPVSkin, "Hands") != 0)
+#else
 	if (szPVSkin[0])
+#endif
 	{
         g_pLTServer->CacheFile(FT_TEXTURE, szPVSkin);
 	}

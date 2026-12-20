@@ -12,6 +12,14 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **No missing-file errors for the bare hands.** With `DebugLevel 1`,
+  `error.log` showed five `CacheFile returned LT_NOTFOUND` errors when the
+  player got the bare hands (at the start of a new game): one for `Hands`
+  and one each for four sounds of the bare hands (dry fire, reload, select
+  and deselect). The game data names these sounds, but they
+  are not in the game. Now the data does not name them, and the game does
+  not look for a file called `Hands`. The bare hands sound and look the
+  same as before. (M-P5-28)
 - **Field of view in the options.** The field of view could only be
   changed in the console (`FovX`, `FovY`). Now Display options has a
   "Field of view" slider, from 60 to 120 degrees (90 by default, as in

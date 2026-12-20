@@ -1,5 +1,23 @@
 --- a/ATTRIBUTES/WEAPONS.txt
 +++ b/ATTRIBUTES/WEAPONS.txt
+@@ -3582,12 +3582,12 @@
+ InterfaceModelScale = 1.000000
+ InterfaceOffset		= <0.000000, 0.000000, 0.000000>
+ SilencedFireSnd     = ""
+-AltFireSnd          = "Guns\Snd\Karatechop\altfire.wav"
++AltFireSnd          = ""
+ FireSnd	            = "Guns\Snd\Karatechop\fire.wav"
+-DryFireSnd          = "Guns\Snd\Karatechop\dryfire.wav"
+-ReloadSnd1          = "Guns\Snd\Karatechop\reload1.wav"
+-SelectSnd           = "Guns\Snd\Karatechop\select.wav"
+-DeselectSnd         = "Guns\Snd\Karatechop\deselect.wav"
++DryFireSnd          = ""
++ReloadSnd1          = ""
++SelectSnd           = ""
++DeselectSnd         = ""
+ FireSndRadius       = 128
+ AIFireSndRadius		= 8
+ EnvironmentMap      = 0
 @@ -4418,7 +4418,7 @@
  [Weapon32]
  
@@ -9,3 +27,57 @@
  DescriptionId		= 4062
  Gadget				= 0
  AniType				= 0
+@@ -4570,12 +4570,12 @@
+ InterfaceModelScale = 1.000000
+ InterfaceOffset		= <0.000000, 0.000000, 0.000000>
+ SilencedFireSnd     = ""
+-AltFireSnd          = "Guns\Snd\Karatechop\altfire.wav"
++AltFireSnd          = ""
+ FireSnd	            = "Guns\Snd\Karatechop\fire.wav"
+-DryFireSnd          = "Guns\Snd\Karatechop\dryfire.wav"
+-ReloadSnd1          = "Guns\Snd\Karatechop\reload1.wav"
+-SelectSnd           = "Guns\Snd\Karatechop\select.wav"
+-DeselectSnd         = "Guns\Snd\Karatechop\deselect.wav"
++DryFireSnd          = ""
++ReloadSnd1          = ""
++SelectSnd           = ""
++DeselectSnd         = ""
+ FireSndRadius       = 128
+ AIFireSndRadius		= 8
+ EnvironmentMap      = 0
+@@ -4630,12 +4630,12 @@
+ InterfaceModelScale = 1.000000
+ InterfaceOffset		= <0.000000, 0.000000, 0.000000>
+ SilencedFireSnd     = ""
+-AltFireSnd          = "Guns\Snd\Karatechop\altfire.wav"
++AltFireSnd          = ""
+ FireSnd	            = "Guns\Snd\Karatechop\fire.wav"
+-DryFireSnd          = "Guns\Snd\Karatechop\dryfire.wav"
+-ReloadSnd1          = "Guns\Snd\Karatechop\reload1.wav"
+-SelectSnd           = "Guns\Snd\Karatechop\select.wav"
+-DeselectSnd         = "Guns\Snd\Karatechop\deselect.wav"
++DryFireSnd          = ""
++ReloadSnd1          = ""
++SelectSnd           = ""
++DeselectSnd         = ""
+ FireSndRadius       = 128
+ AIFireSndRadius		= 8
+ EnvironmentMap      = 0
+@@ -4691,12 +4691,12 @@
+ InterfaceModelScale = 1.000000
+ InterfaceOffset		= <0.000000, 0.000000, 0.000000>
+ SilencedFireSnd     = ""
+-AltFireSnd          = "Guns\Snd\Karatechop\altfire.wav"
++AltFireSnd          = ""
+ FireSnd	            = "Guns\Snd\Karatechop\fire.wav"
+-DryFireSnd          = "Guns\Snd\Karatechop\dryfire.wav"
+-ReloadSnd1          = "Guns\Snd\Karatechop\reload1.wav"
+-SelectSnd           = "Guns\Snd\Karatechop\select.wav"
+-DeselectSnd         = "Guns\Snd\Karatechop\deselect.wav"
++DryFireSnd          = ""
++ReloadSnd1          = ""
++SelectSnd           = ""
++DeselectSnd         = ""
+ FireSndRadius       = 128
+ AIFireSndRadius		= 8
+ EnvironmentMap      = 0

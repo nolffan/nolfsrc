@@ -88,6 +88,7 @@ in.
 * [After a joystick button is bound, the next mouse click is lost](#after-a-joystick-button-is-bound-the-next-mouse-click-is-lost) (M-P7-11)
 * [A teleported AI is at the teleport point's height for one tick, then at the floor](#a-teleported-ai-is-at-the-teleport-points-height-for-one-tick-then-at-the-floor) (M-P5-26)
 * [With another field of view at the start, the overlays have the wrong size](#with-another-field-of-view-at-the-start-the-overlays-have-the-wrong-size) (M-P1-37)
+* [The bare hands name sound files that are not in the game, and cache "Hands" as a texture](#the-bare-hands-name-sound-files-that-are-not-in-the-game-and-cache-hands-as-a-texture) (M-P5-28)
 
 Every entry names the retail address it was read from, the binary, and the
 file that reproduces it. An entry is listed only once its function is
@@ -771,6 +772,63 @@ Not all missing voice files are of this type. Some lines with real text
 have no voice file in any release, for example `IDS_DIALOGUE_13717` ("I
 guess the blokes in the lab have something new to show you.", T01S03,
 `guardconv2`). The modern build still reports these.
+
+### The bare hands name sound files that are not in the game, and cache "Hands" as a texture
+`ATTRIBUTES/WEAPONS.txt` (NOLF.REZ, attribute data) · `src/game/Shared/WeaponMgr.cpp` (`WEAPON::Cache`)
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, MODERN.md M-P5-28,
+> refs issue #76): a data recipe
+> (`src/modern/data/ATTRIBUTES/WEAPONS.txt.patch`) sets the five missing
+> sounds of the four bare-hands weapons to `""`, which the game reads as
+> "no sound". `WEAPON::Cache` does not cache a `PVSkin` of `"Hands"`
+> (`WeaponMgr.cpp`). The release build keeps the retail code and data.
+
+When a character gets a weapon, the server caches the files of the
+weapon (`CHHWeaponModel::SetParent` calls `CWeapon::CacheFiles`, which
+calls `WEAPON::Cache`). In a new game, the player gets the bare hands as
+the default weapon (`CPlayerObj::AcquireDefaultWeapon`). With
+`DebugLevel 1` or more, `error.log` then shows five lines:
+
+```
+LT ERROR: ILTServer::CacheFile returned LT_NOTFOUND (Hands)
+LT ERROR: ILTServer::CacheFile returned LT_NOTFOUND (Guns\Snd\Karatechop\dryfire.wav)
+LT ERROR: ILTServer::CacheFile returned LT_NOTFOUND (Guns\Snd\Karatechop\reload1.wav)
+LT ERROR: ILTServer::CacheFile returned LT_NOTFOUND (Guns\Snd\Karatechop\select.wav)
+LT ERROR: ILTServer::CacheFile returned LT_NOTFOUND (Guns\Snd\Karatechop\deselect.wav)
+```
+
+There are two causes.
+
+The sounds are a mistake in the data. Four weapons of
+`ATTRIBUTES/WEAPONS.txt` are bare hands: "Fisty cuffs" (`[Weapon18]`),
+"Space Fists", "Scot Punch" and "Scot Slam". Each gives six sounds in
+`Guns\Snd\Karatechop\`: `AltFireSnd` `altfire.wav`, `FireSnd`
+`fire.wav`, `DryFireSnd` `dryfire.wav`, `ReloadSnd1` `reload1.wav`,
+`SelectSnd` `select.wav` and `DeselectSnd` `deselect.wav`. The only file
+in that folder is `GUNS/SND/KARATECHOP/FIRE.wav` (9,314 bytes, NOLF.REZ).
+No other archive (NOLF2.REZ, NOLFU003.REZ, NOLFGOTY.REZ and the
+`*CRES*` archives of the EU GOTY release) has a file in that folder.
+`WEAPON::Cache` caches the fire, dry-fire, reload, select and deselect
+sounds, but not the alternative-fire and silenced-fire sounds. Thus
+`altfire.wav` is also missing, but it gives no error at load time. These
+sounds never played, thus the only effect is the error lines.
+
+`"Hands"` is a mistake in the code. It is the `PVSkin` of "Fisty cuffs"
+and "Space Fists". The comment at the top of `WEAPONS.txt` tells that
+`"Hands"` is a special value: "use the player-view hands texture
+associated with the current player model style". The client knows this:
+`CWeaponModel::CreateModel` and `CWeaponModel::SetupModel` put the hands
+skin of the model style (or `MultiHands_pv.dtx` in multiplayer) in its
+place. But `WEAPON::Cache`, on the server, does not know it, and caches
+`Hands` as a texture file. The hands skin itself is correct in the game.
+
+Other weapons also name sound files that are not in the game (for
+example `Guns\Snd\Lighter\dryfire.wav`). These are not part of this
+entry, and the modern build does not change them.
+
+Tested: a new game with `ErrorLog 1` and `DebugLevel 1`. The legacy
+build gives the five lines in T01S01. The modern build gives none of
+them.
 
 ### Twelve worlds use a music theme that is not in the game
 `WORLDS/T01S03.dat` and 11 other worlds (NOLF.REZ, NOLFGOTY.REZ, level data) · `0x0043fcd0` (lithtech.exe) · `src/engine/lithtech/clientmusic.cpp` (`CLTDirectMusicMgr::InitLevel`)
