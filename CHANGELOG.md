@@ -20,13 +20,14 @@ Since the first public release:
   the menu. Also, with a field of view other than 90 at the start, the
   sunglasses, scuba mask and space suit views had the wrong size; now
   they fit. (M-P1-37)
-- **Screenshots as PNG.** F8 saved the screenshot as a large BMP file. Now
-  it saves a PNG file, `Screenshot0.png`, `Screenshot1.png` and so on, in
-  the game directory as before, with each renderer. The numbers go on
-  after the BMP files that are there. To save BMP files, set
-  `ScreenshotBMP 1` in the console. Also, the BMP files of the Direct3D 7
-  renderer were not correct at some widths (1366, say); now they are.
-  (M-P0-08)
+- **Screenshot format.** F8 saves the screenshot as a BMP file, as
+  before. To save a PNG file, which is smaller and also lossless, set
+  `ScreenshotFormat png` in the console; `ScreenshotFormat bmp` sets BMP
+  again. The files are `Screenshot0.png`, `Screenshot1.png` and so on, in
+  the game directory as before, with each renderer. The numbers do not
+  start again when the format changes. Also, the BMP files of the
+  Direct3D 7 renderer were not correct at some widths (1366, say); now
+  they are. (M-P0-08. Refs issue #75)
 - **Characters that a cinematic moves into a shot do not fall.** When a
   level script moved a character to a point, the game put the character
   at the height of the point, and moved it to the floor a moment later.

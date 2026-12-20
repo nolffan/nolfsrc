@@ -407,7 +407,7 @@ What the hooks answer:
 **+0xf4 MakeScreenShot(const char\* filename)**
 * **Called** on the WM_KEYUP F8 handler (E/clientwin.cpp:1137-1156) with "Screenshot%d.bmp".
   The first index 0..2999 whose file does not exist is used; the base name is set by the "SSFile" console command.
-  The modern engine gives "Screenshot%d.png" (or ".bmp" with `ScreenshotBMP` 1), and the modern renderers
+  The modern engine gives "Screenshot%d.bmp" (or ".png" with `ScreenshotFormat` `png`), and the modern renderers
   write the format the name ends in (`shotfile.h`; MODERN.md, M-P0-08).
 * **Not null-tested and not gated on m_bInited.**
 * **d3d (0x10036e40):** locks the back buffer, writes a bottom-up 24-bit BI_RGB **.bmp**, reports through +0x14.

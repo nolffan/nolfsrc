@@ -1014,7 +1014,8 @@ LTBOOL clu_dsi_InitGame(CluClientGlob* pGlob, CluCommandLineArgs* pArgs)
 class LTCommandVarView
 {
 public:
-	uint8 m_pad_00[0x18];
+	uint8 m_pad_00[0x14];
+	char* m_pStringVal;                            // 0x14
 	float m_FloatVal;                              // 0x18
 };
 LTCommandVarView* con_FindVar(void* pState, char* pName);      // 0x0041b3e0
@@ -1080,13 +1081,15 @@ static int P1_OnActivateApp(WPARAM wParam)
 #endif
 
 #ifdef NOLFSRC_MODERN
-// M-P0-08: F8 writes a PNG.  The name keeps the retail scheme, the SSFile
-// base name (default "Screenshot") and the first free number from 0 to
-// 2999, in the same directory (the current directory: the game's), but
-// ends in ".png" -- or ".bmp" when ScreenshotBMP is 1.  A number is free
-// only when neither "<name><N>.png" nor "<name><N>.bmp" is there, so the
-// numbers go on after the BMPs of an earlier build.  The renderer writes
-// the format that the name ends in (src/modern/render/shotfile.h).
+// M-P0-08: ScreenshotFormat sets the format of the F8 file: "bmp" (the
+// default, as in retail) or "png", in upper or lower case; any other value
+// gives a BMP.  The name keeps the retail scheme, the SSFile base name
+// (default "Screenshot") and the first free number from 0 to 2999, in the
+// same directory (the current directory: the game's), and ends in ".bmp"
+// or ".png".  A number is free only when neither "<name><N>.png" nor
+// "<name><N>.bmp" is there, so the numbers do not start again when the
+// format changes.  The renderer writes the format that the name ends in
+// (src/modern/render/shotfile.h).
 static int P0_FileExists(char* pName)
 {
 	FILE* pFile = fopen(pName, "rb");
@@ -1106,8 +1109,9 @@ static void P0_MakeScreenShot()
 	int   bBmp;
 	int   i;
 
-	pVar = con_FindVar(&g_ClientConsoleState, "ScreenshotBMP");
-	bBmp = pVar && pVar->m_FloatVal != 0.0f;
+	pVar = con_FindVar(&g_ClientConsoleState, "ScreenshotFormat");
+	bBmp = !(pVar && pVar->m_pStringVal &&
+		stricmp(pVar->m_pStringVal, "png") == 0);
 
 	for (i = 0; i < 3000; i++)
 	{

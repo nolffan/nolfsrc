@@ -6,8 +6,8 @@
 // Intel C/C++ 4.0). Thus it is plain C++ of the year 2000: no stdint, no
 // long long, no C99. Everything is static, so each DLL has its own copy.
 //
-// The engine makes the name (clientwin.cpp: "Screenshot<N>.png", or
-// ".bmp" when ScreenshotBMP is 1). The renderer reads its frame into
+// The engine makes the name (clientwin.cpp: "Screenshot<N>.bmp", or
+// ".png" when ScreenshotFormat is "png"). The renderer reads its frame into
 // 32-bit pixels, 0x00RRGGBB, rows top-down, and calls Shot_Encode, which
 // returns the whole file in a block from malloc (the caller frees it).
 //
