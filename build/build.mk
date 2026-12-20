@@ -99,6 +99,24 @@ LINK    := $(VC9782)/VC98/Bin/LINK.EXE
 LIBEXE  := $(VC9782)/VC98/Bin/LIB.EXE
 RC      := $(VC9782)/Common/MSDev98/Bin/RC.EXE
 
+# link.exe sorts the COMDATs /OPT:ICF folds with msvcrt's qsort and keeps
+# the first of each group of equal ones. Wine's own qsort orders equal
+# elements differently from Microsoft's, so under it the linker can keep
+# another object's copy of a folded group, and every function after it
+# moves. The links run with Microsoft's msvcrt.dll (Visual C++ 6.0's, from
+# icl-5.0.1): link.exe and the tools it starts are copied into a directory
+# beside it, and run with msvcrt native. Under Microsoft's msvcrt two links
+# at once name the same temporary file (LNK1104, lnk2), so they wait on a
+# lock.
+NLINK_ROOT := $(ROOT)/out/native-link
+NLINK_DLL  := $(TC)/icl-5.0.1/BIN/Msvcrt.dll
+# $(call nlink_prep,<dir>,<link.exe>,<cvtres.exe>,<mspdb60.dll>)
+nlink_prep = $(shell mkdir -p $(1) && cp -u $(2) $(1)/link.exe && cp -u $(3) $(1)/cvtres.exe && cp -u $(4) $(1)/mspdb60.dll && cp -u $(NLINK_DLL) $(1)/msvcrt.dll)
+$(call nlink_prep,$(NLINK_ROOT)/9782,$(VC9782)/VC98/Bin/LINK.EXE,$(VC9782)/VC98/Bin/CVTRES.EXE,$(VC9782)/Common/MSDev98/Bin/MSPDB60.DLL)
+# $(NLINK) / $(NLINK8168): put where '$(NLINK)' was, after the
+# environment assignments
+NLINK     := WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock $(NLINK_ROOT)/.lock $(WINE) $(NLINK_ROOT)/9782/link.exe
+
 # Windows paths: everything is under Z: (/) ...
 wz = z:$(subst /,\,$(1))
 # ... except, in the drives prefix, src/ (S:) and ext/toolchains/ (T:)
@@ -318,7 +336,7 @@ $(CRES_RC): FORCE
 $(eval $(call tool,$(CRES)/Release/ClientRes.res,$(CRES_RC) $(filter-out %/Release %/goty %.cpp,$(wildcard $(CRES)/*)) $(wildcard $(CRES)/goty/*.rc $(CRES)/goty/*.txt) $(if $(MODERN),$(wildcard src/modern/cres/*)) | wine-drives,\
     cd $(CRES)/goty && $(ENV_GAME) $(WINE) $(RC) $(NOLFSRC_RCFLAGS) /l 0x409 /d NDEBUG /i .. '/fo..\Release\ClientRes.res' cres_goty.rc))
 $(eval $(call tool,$(CRES)/Release/CRes.dll,$(CRES)/Release/main.obj $(CRES)/Release/ClientRes.res | wine-drives,\
-    cd $(CRES) && $(ENV_GAME) $(WINE) $(LINK) $(NOLFSRC_LDFLAGS) /nologo /subsystem:windows /dll /machine:I386 /out:Release/CRes.dll \
+    cd $(CRES) && $(ENV_GAME) $(NLINK) $(NOLFSRC_LDFLAGS) /nologo /subsystem:windows /dll /machine:I386 /out:Release/CRes.dll \
     Release/main.obj Release/ClientRes.res kernel32.lib user32.lib gdi32.lib advapi32.lib))
 .PHONY: cres
 cres: $(CRES)/Release/CRes.dll
@@ -344,7 +362,7 @@ $(call tool,$(1)/$(GOUT)/$(2),$$(GOBJ_$(1)) $(foreach l,$(4),$(call lslib,$(l)))
       $(foreach l,$(4),echo '"$(call glib,$(l))"';) \
       echo '/nodefaultlib:libcimt.lib "t:\$(LIBCIMT_RTM)"'; \
       echo '$(WINLIBS)'; } > $(GOUT)/link.rsp && \
-    $(ENV_GAME) $(WINE) $(LINK) $(NOLFSRC_LDFLAGS) '@$(GOUT)/link.rsp')
+    $(ENV_GAME) $(NLINK) $(NOLFSRC_LDFLAGS) '@$(GOUT)/link.rsp')
 endef
 
 CSHELL := src/game/ClientShellDLL
@@ -412,18 +430,20 @@ E := src/engine
 # its compiler, its libcmt.lib, and its linker, whose cvtres.exe (5.00.1720)
 # turns the resources into an object.
 V8168 := $(TC)/msvc-6.00-8168
+$(call nlink_prep,$(NLINK_ROOT)/8168,$(V8168)/BIN/link.exe,$(V8168)/BIN/cvtres.exe,$(V8168)/BIN/mspdb60.dll)
+NLINK8168 := WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock $(NLINK_ROOT)/.lock $(WINE) $(NLINK_ROOT)/8168/link.exe
 ENV_LTMSG := WINEPREFIX=$(PFX_PLAIN) WINEPATH='$(V8168_W)\BIN' LIB='$(V8168_W)\LIB' INCLUDE='$(V8168_W)\INCLUDE'
 $(eval $(call compile,$(E)/ltmsg/Release/ltmsg.obj,$(E)/ltmsg,ltmsg.cpp,$(ENV_LTMSG),$(V8168)/BIN/cl.exe,$(ENG_CL) /FoRelease/,wine-plain))
 $(eval $(call tool,$(E)/ltmsg/Release/ltmsg.res,$(E)/ltmsg/ltmsg.rc | wine-plain,\
     cd $(E)/ltmsg && $(ENV) $(WINE) $(RC) $(NOLFSRC_RCFLAGS) /l 0x409 /d NDEBUG /foRelease/ltmsg.res ltmsg.rc))
 $(eval $(call tool,$(E)/ltmsg/Release/ltmsg.dll,$(E)/ltmsg/Release/ltmsg.obj $(E)/ltmsg/Release/ltmsg.res | wine-plain,\
-    cd $(E)/ltmsg && $(ENV_LTMSG) $(WINE) $(V8168)/BIN/link.exe $(NOLFSRC_LDFLAGS) /nologo /subsystem:windows /dll /machine:I386 \
+    cd $(E)/ltmsg && $(ENV_LTMSG) $(NLINK8168) $(NOLFSRC_LDFLAGS) /nologo /subsystem:windows /dll /machine:I386 \
     /out:Release/ltmsg.dll /map:Release/ltmsg.map Release/ltmsg.obj Release/ltmsg.res kernel32.lib))
 
 # sres.dll
 $(eval $(call compile,$(E)/sres/Release/sres.obj,$(E)/sres,sres.cpp,$(ENV),$(CL),$(ENG_CL) /FoRelease/,wine-plain))
 $(eval $(call tool,$(E)/sres/Release/sres.dll,$(E)/sres/Release/sres.obj | wine-plain,\
-    cd $(E)/sres && $(ENV) $(WINE) $(LINK) $(NOLFSRC_LDFLAGS) /nologo /subsystem:windows /dll /machine:I386 \
+    cd $(E)/sres && $(ENV) $(NLINK) $(NOLFSRC_LDFLAGS) /nologo /subsystem:windows /dll /machine:I386 \
     /out:Release/sres.dll Release/sres.obj kernel32.lib))
 
 # NOLF.exe, the launcher; its art (res/) is read out of the retail NOLF.exe
@@ -463,7 +483,7 @@ define link_launcher
 $(eval $(call tool,$(LAUNCHER)/Release/$(1).exe,$(LAUNCHER_SRC:%.cpp=$(LAUNCHER)/Release/%.obj) $(LAUNCHER)/Release/launcher.res \
     $(if $(MODERN),$(LAUNCHER)/Release/$(call launcher_entry,$(1)).obj) \
     $(LAUNCHER)/Release/mss32.lib $(LAUNCHER)/Release/mss32dec.lib $(LAUNCHER_REGOBJ) | wine-plain,\
-    cd $(LAUNCHER) && $(ENV) $(WINE) $(LINK) $(NOLFSRC_LDFLAGS) /nologo /subsystem:windows /machine:I386 \
+    cd $(LAUNCHER) && $(ENV) $(NLINK) $(NOLFSRC_LDFLAGS) /nologo /subsystem:windows /machine:I386 \
     /out:Release/$(1).exe /map:Release/$(1).map $(LAUNCHER_LINKOBJ:%=Release/%.obj) $(if $(MODERN),Release/$(call launcher_entry,$(1)).obj) Release/launcher.res \
     $(call LAUNCHER_REGLINK,Release\) $(call q,Release\mss32dec.lib Release\mss32.lib) nafxcw.lib libcmt.lib \
     kernel32.lib user32.lib gdi32.lib advapi32.lib shell32.lib comdlg32.lib winmm.lib ole32.lib oleaut32.lib uuid.lib \
@@ -501,7 +521,7 @@ $(eval $(call tool,$(NOLFSERV)/link/server.lib,$(NOLFSERV)/link/server.def | win
     cd $(NOLFSERV) && $(ENV) $(WINE) $(LIBEXE) /nologo /machine:i386 '/def:link\server.def' '/out:link\server.lib' >/dev/null))
 $(eval $(call tool,$(NOLFSERV)/Release/NolfServ.exe,$(NOLFSERV_OBJ) $(NOLFSERV)/Release/nolfserv.res $(NOLFSERV)/link/server.lib \
     $(call lslib,CryptMgr) $(LAUNCHER_REGOBJ) $(call lslib,ButeMgr) | wine-plain,\
-    cd $(NOLFSERV) && $(ENV) $(WINE) $(LINK) $(NOLFSRC_LDFLAGS) /nologo /subsystem:windows /machine:I386 \
+    cd $(NOLFSERV) && $(ENV) $(NLINK) $(NOLFSRC_LDFLAGS) /nologo /subsystem:windows /machine:I386 \
     /out:Release/NolfServ.exe /map:Release/NolfServ.map $(NOLFSERV_OBJ:$(NOLFSERV)/%=%) Release/nolfserv.res \
     winmm.lib $(call q,link\server.lib ..\..\lithshared\out\CryptMgr.lib) $(call LAUNCHER_REGLINK,..\launcher\Release\) $(call q,..\..\lithshared\out\ButeMgr.lib) \
     /nodefaultlib:libcimt.lib $(call q,$(call wz,$(TC))\$(LIBCIMT_RTM)) winmm.lib))
@@ -542,7 +562,7 @@ $(eval $(call tool,$(SERVER)/link/vtables.obj,$(SERVER)/link/vtables.txt,python3
 $(eval $(call tool,$(SERVER)/Release/server.res,$(SERVER)/server.rc | wine-plain,\
     cd $(SERVER) && $(ENV) $(WINE) $(RC) $(NOLFSRC_RCFLAGS) /l 0x409 /d NDEBUG /foRelease/server.res server.rc))
 $(eval $(call tool,$(SERVER)/Release/server.dll,$(SERVER)/link/vtables.obj $(SERVER)/link/aliases.obj $(SERVER_OBJ) $(SERVER)/Release/server.res $(SERVER)/link/server.def $(call lslib,RezMgr) $(call lslib,StdLith) $(call lslib,Lith) | wine-plain,\
-    cd $(SERVER) && { $(ENV_ENGLINK) $(WINE) $(LINK) $(NOLFSRC_LDFLAGS) /nologo /dll /machine:I386 /out:Release/server.dll /map:Release/server.map \
+    cd $(SERVER) && { $(ENV_ENGLINK) $(NLINK) $(NOLFSRC_LDFLAGS) /nologo /dll /machine:I386 /out:Release/server.dll /map:Release/server.map \
     '/def:link\server.def' /export:CreateServer /export:DeleteServer link/vtables.obj link/aliases.obj $(SERVER_OBJ:$(SERVER)/%=%) Release/server.res \
     $(call q,..\..\lithshared\out\RezMgr.lib ..\..\lithshared\out\StdLith.lib ..\..\lithshared\out\Lith.lib) \
     winmm.lib libcmt.lib kernel32.lib user32.lib ole32.lib wsock32.lib > Release/server-link.txt 2>&1 || true; }))
@@ -604,7 +624,7 @@ $(eval $(call tool,$(LITHTECH)/Release/lithtech.res,$(LITHTECH)/lithtech.rc $(wi
     cd $(LITHTECH) && $(ENV) $(WINE) $(RC) $(NOLFSRC_RCFLAGS) /l 0x409 /d NDEBUG /foRelease/lithtech.res lithtech.rc))
 $(eval $(call tool,$(LITHTECH)/Release/lithtech.exe,$(LITHTECH)/link/vtables.obj $(LITHTECH)/link/aliases.obj $(LITHTECH_OBJ) $(LITHTECH)/Release/lithtech.res \
     $(call lslib,RezMgr) $(call lslib,StdLith) $(call lslib,Lith) $(LITHTECH)/link/mss32dec.lib $(LAUNCHER)/Release/mss32.lib | wine-plain,\
-    cd $(LITHTECH) && { $(ENV_ENGLINK) $(WINE) $(LINK) $(NOLFSRC_LDFLAGS) /nologo /subsystem:windows /machine:I386 \
+    cd $(LITHTECH) && { $(ENV_ENGLINK) $(NLINK) $(NOLFSRC_LDFLAGS) /nologo /subsystem:windows /machine:I386 \
     /out:Release/lithtech.exe /map:Release/lithtech.map link/vtables.obj link/aliases.obj $(LITHTECH_OBJ:$(LITHTECH)/%=%) Release/lithtech.res \
     $(call q,..\..\lithshared\out\RezMgr.lib ..\..\lithshared\out\StdLith.lib ..\..\lithshared\out\Lith.lib) \
     winmm.lib dinput.lib dxguid.lib libcmt.lib kernel32.lib user32.lib gdi32.lib ole32.lib uuid.lib \
@@ -662,7 +682,7 @@ $(eval $(call tool,$(D3D)/link/ddraw7.lib,,python3 ext/tools/mkimplib.py $(D3D)/
 $(eval $(call tool,$(D3D)/Release/d3d.res,$(D3D)/d3d.rc | wine-plain,\
     cd $(D3D) && $(ENV) $(WINE) $(RC) $(NOLFSRC_RCFLAGS) /l 0x409 /d NDEBUG /foRelease/d3d.res d3d.rc))
 $(eval $(call tool,$(D3D)/Release/d3d.ren,$(D3D)/link/aliases.obj $(D3D)/link/d3dviews.obj $(D3D)/link/ddraw7.lib $(D3D_OBJ) $(D3D)/Release/d3d.res $(call lslib,StdLith) | wine-plain,\
-    cd $(D3D) && { $(ENV_D3DLINK) $(WINE) $(LINK) $(NOLFSRC_LDFLAGS) /nologo /dll /machine:I386 \
+    cd $(D3D) && { $(ENV_D3DLINK) $(NLINK) $(NOLFSRC_LDFLAGS) /nologo /dll /machine:I386 \
     /out:Release/d3d.ren /map:Release/d3d.map /export:RenderDLLSetup /export:GetSupportedModes /export:FreeModeList \
     link/aliases.obj link/d3dviews.obj $(D3D_OBJ:$(D3D)/%=%) Release/d3d.res $(call q,..\..\lithshared\out\StdLith.lib) \
     ddraw.lib link/ddraw7.lib winmm.lib libmmt.lib libcmt.lib kernel32.lib user32.lib dxguid.lib > Release/d3d-link.txt 2>&1 || true; }))
