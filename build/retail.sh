@@ -4,21 +4,21 @@
 # build/discs.py -- and whether it is the right one.
 #
 # RETAIL_RELEASE  the name of the install directory
-# NOLF_RETAIL     where it is installed: out/retail/nolf-eu-goty by default
+# NOLFSRC_RETAIL     where it is installed: out/retail/nolf-eu-goty by default
 #                 (build/variant.sh sets it to the checkout's, for its tree)
 # retail_dir      prints out/retail/nolf-eu-goty, if it is installed
 # retail_install  installs the release from the disc images in isos/ (or
-#                 $NOLF_ISOS), unless it is installed already from the same
+#                 $NOLFSRC_ISOS), unless it is installed already from the same
 #                 build/retail-files.txt (`make retail` runs it; every build
 #                 does)
 # retail_verify   checks every installed file against build/retail-files.txt
 #                 (the Makefile runs it before every build;
-#                 NOLF_SKIP_RETAIL_CHECK=1 skips it)
+#                 NOLFSRC_SKIP_RETAIL_CHECK=1 skips it)
 RETAIL_RELEASE=nolf-eu-goty
 
 retail_repo() { (cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd); }
 
-retail_root() { echo "${NOLF_RETAIL:-$(retail_repo)/out/retail/$RETAIL_RELEASE}"; }
+retail_root() { echo "${NOLFSRC_RETAIL:-$(retail_repo)/out/retail/$RETAIL_RELEASE}"; }
 
 retail_dir() {
     local d
@@ -45,7 +45,7 @@ retail_install() {
 retail_verify() {
     local d
     d="$(retail_dir)" || return 1
-    [ "${NOLF_SKIP_RETAIL_CHECK:-0}" = 1 ] && return 0
+    [ "${NOLFSRC_SKIP_RETAIL_CHECK:-0}" = 1 ] && return 0
     # a stamp skips re-hashing 1.1 GB on every build while the files are unchanged
     local stamp key
     stamp="$(retail_repo)/out/.retail-verified"

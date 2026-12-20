@@ -156,7 +156,7 @@ nolfsrc_release_tree() {
     python3 "$REPO/ext/tools/releasesrc.py" outputs "$REPO/src" "$tree/src" || exit 1
     nolfsrc_tree_layout "$tree" || exit 1
     ( cd "$tree" && NOLFSRC_IN_RELEASE_TREE=1 \
-        NOLF_REFERENCE="$(cd "$REPO" && realpath -m "${NOLF_REFERENCE:-out/reference}")" \
+        NOLFSRC_REFERENCE="$(cd "$REPO" && realpath -m "${NOLFSRC_REFERENCE:-out/reference}")" \
         bash "build/$script" "$@" ) || rc=$?
     python3 "$REPO/ext/tools/releasesrc.py" outputs "$tree/src" "$REPO/src" || exit 1
     exit $rc

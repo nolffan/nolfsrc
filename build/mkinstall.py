@@ -79,7 +79,7 @@ CHUNK = 1 << 20
 RAW_SECTOR = 2352
 LITERAL_LINE = 3 * 1024          # raw bytes per L record (4 KB of base64)
 LITERAL_MAX = 1 << 20            # more than this of ours means a wrong source
-NODISCS_MARK = "NOT-PLAYABLE.txt"   # build/all.sh, NOLF_NODISCS=1
+NODISCS_MARK = "NOT-PLAYABLE.txt"   # build/all.sh, NOLFSRC_NODISCS=1
 
 
 def sha256(path):
@@ -251,15 +251,15 @@ rem
 rem It checks each image's SHA-256, copies the game's data out of them into
 rem this folder and checks every file it writes. Nothing else is changed.
 setlocal
-set "NOLF_SELF=%~f0"
-set "NOLF_PS1=%TEMP%\nolf-install-%RANDOM%%RANDOM%.ps1"
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$t=[IO.File]::ReadAllText($env:NOLF_SELF); $m='#'+'__NOLF_PS__'; $a=$t.IndexOf($m); $b=$t.IndexOf($m,$a+1); [IO.File]::WriteAllText($env:NOLF_PS1,$t.Substring($a,$b-$a))"
+set "NOLFSRC_SELF=%~f0"
+set "NOLFSRC_PS1=%TEMP%\nolf-install-%RANDOM%%RANDOM%.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$t=[IO.File]::ReadAllText($env:NOLFSRC_SELF); $m='#'+'__NOLF_PS__'; $a=$t.IndexOf($m); $b=$t.IndexOf($m,$a+1); [IO.File]::WriteAllText($env:NOLFSRC_PS1,$t.Substring($a,$b-$a))"
 if errorlevel 1 goto failed
-powershell -NoProfile -ExecutionPolicy Bypass -File "%NOLF_PS1%" "%~f0" %*
-set "NOLF_RC=%errorlevel%"
-del "%NOLF_PS1%" 2>nul
+powershell -NoProfile -ExecutionPolicy Bypass -File "%NOLFSRC_PS1%" "%~f0" %*
+set "NOLFSRC_RC=%errorlevel%"
+del "%NOLFSRC_PS1%" 2>nul
 pause
-exit /b %NOLF_RC%
+exit /b %NOLFSRC_RC%
 :failed
 echo Could not start PowerShell.
 pause

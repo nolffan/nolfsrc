@@ -61,7 +61,7 @@ no source for: Miles Sound System (mss32.dll and its .flt / .m3d / .asi /
 .as6 providers) and Bink (binkw32.dll). These are the only binaries from the
 retail game that go into ours, and they come only from here.
 
-`openruntime` is the modern build's step 2 instead (NOLF_MIDDLEWARE=open,
+`openruntime` is the modern build's step 2 instead (NOLFSRC_MIDDLEWARE=open,
 build/all.sh): it removes any retail Miles / Bink file a previous build left
 in the game directory and installs OpenMiles' mss32.dll and our FFmpeg-based
 binkw32.dll, which build/ext.sh built from ext/ into <extdir>. OpenMiles

@@ -13,7 +13,7 @@ They are under the release's licence, as `src/game/` is
 (`src/MONOLITH-README.txt`, section IV).
 
 Nothing is built from them: they are what `make progress` measures our
-rebuilt libraries against. This directory is the default `NOLF_SOURCE`
+rebuilt libraries against. This directory is the default `NOLFSRC_SOURCE`
 (`progress/README.md`), so `make progress` and `make progress-update` need
 nothing else.
 

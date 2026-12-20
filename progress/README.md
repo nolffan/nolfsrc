@@ -69,7 +69,7 @@ by name):
 | Target | Compared against | Our side |
 |---|---|---|
 | `lithtech.exe`, `server.dll`, `d3d.ren`, `NOLF.exe`, `NolfServ.exe` | the retail images, extracted from disc 2 into `out/reference/` | `src/engine/*/Release/*.obj` (plus the lithshared libraries each links; `NolfServ.exe`'s ButeMgr is the MFC flavour, which the source release has no prebuilt copy of and is scored only here) |
-| `StdLith`, `CryptMgr`, `RegMgr`, `MFCStub`, `ButeMgrNoMFC`, `ltguimgr_LT2`, `LithFontMgr_LT2` | Monolith's prebuilt `.lib`s from the NOLF Source Code v1.003 release (`reference/`, or `NOLF_SOURCE`) | `src/lithshared/out/*.lib` |
+| `StdLith`, `CryptMgr`, `RegMgr`, `MFCStub`, `ButeMgrNoMFC`, `ltguimgr_LT2`, `LithFontMgr_LT2` | Monolith's prebuilt `.lib`s from the NOLF Source Code v1.003 release (`reference/`, or `NOLFSRC_SOURCE`) | `src/lithshared/out/*.lib` |
 | `CShell.dll`, `Object.lto` | the Game of the Year copies in disc 1's `NOLFGOTY.REZ` (the ones the GOTY install runs), extracted into `out/reference/` | `src/game/*/Final_Release/*.obj` (plus the lithshared libraries each links) |
 | `CRes.dll` | the same archive's `CRES.dll` | `src/game/ClientRes/Release/CRes.dll`, resource by resource |
 | `<image>:rsrc` (`lithtech.exe`, `server.dll`, `d3d.ren`, `NOLF.exe`, `NolfServ.exe`, `ltmsg.dll`, `sres.dll`) | the retail images' resources (`sres.dll`'s out of `NOLF2.REZ`, the only copy) | the resources of our images, resource by resource |
@@ -344,7 +344,7 @@ Know these limits:
   verified. It also fails on a change that the full check reports only as
   unverified.
 
-## The libraries: `NOLF_SOURCE`
+## The libraries: `NOLFSRC_SOURCE`
 
 The seven lithshared libraries are scored against the prebuilt `.lib`s that
 came with Monolith's *NOLF Source Code v1.003* release
@@ -352,12 +352,12 @@ came with Monolith's *NOLF Source Code v1.003* release
 Game of the Year `CShell.dll` links, against the release's
 `libs/Debug/RegMgr.lib`. They are in this repository, in
 `reference/LT2/lithshared/libs/` (`reference/README.md` says what they are
-and why the retail binaries are not enough), and `NOLF_SOURCE` points there
+and why the retail binaries are not enough), and `NOLFSRC_SOURCE` points there
 by default; set it to another copy of the release (the directory holding
 `LT2/`) to use that instead.
 They are checked against `shipped-libs.sha256`, and a mismatch is an error.
 
-With `NOLF_SOURCE` empty, the engine images are still scored and checked,
+With `NOLFSRC_SOURCE` empty, the engine images are still scored and checked,
 and the libraries are skipped with a note; `make progress-update` needs them.
 
 ## Files

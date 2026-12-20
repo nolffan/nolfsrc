@@ -10,7 +10,7 @@ parts of it by hand.
 * **Your own images of the two discs** of *The Operative: No One Lives
   Forever, Game of the Year Edition* (Europe). The build takes the game's
   data from them. This repository does not supply them. Put both images in
-  `isos/` at the root of the checkout, or set `NOLF_ISOS=<directory>` (make
+  `isos/` at the root of the checkout, or set `NOLFSRC_ISOS=<directory>` (make
   mounts that directory read-only in the container). The directory must
   hold the files, not symbolic links to files outside it: the container
   cannot follow those. A hard link is good and uses no more disk:
@@ -212,7 +212,7 @@ release build or the scoring by accident. The first run of each variant
 extracts the game data again (about 1.1 GB); later runs take as long as
 what changed takes to rebuild. Each is packaged like the release game, as
 `out/<directory>-private.tar.gz` and `-public.tar.gz`
-(`out/nolf-modern-release-private.tar.gz`, ...); `NOLF_ARCHIVES=public
+(`out/nolf-modern-release-private.tar.gz`, ...); `NOLFSRC_ARCHIVES=public
 make ...` writes only the public one. The modern build's changes to retail data files
 are committed in `assets/modern/`, made from the recipes of
 `src/modern/data/`: `make modern-data` writes them again from the retail
@@ -231,7 +231,7 @@ build" below.
 The GitHub Actions workflow `.github/workflows/ci.yml` runs on every push to
 `master`, every `v*` tag and every pull request. It has no disc images and
 no retail data. It builds the four variants, each in a job of its own named
-for the variant, with `NOLF_ARCHIVES=public`:
+for the variant, with `NOLFSRC_ARCHIVES=public`:
 
 ```sh
 make NODISCS=1               # nolf-legacy-release, then make progress-ci
@@ -245,7 +245,7 @@ workflow artifact. A push to `master` puts the two modern archives on the
 pre-release "nightly", and a `v*` tag on a release of that tag (the
 workflow's header has the details). The CI never makes a private archive.
 
-`make NODISCS=1 [variant]` (`build/all.sh` with `NOLF_NODISCS=1`) compiles
+`make NODISCS=1 [variant]` (`build/all.sh` with `NOLFSRC_NODISCS=1`) compiles
 every binary as `make` does. The binaries are the same as in a build with
 the retail game, because the retail art that they are compiled with is
 committed (`assets/art/`). These are the differences:
@@ -327,7 +327,7 @@ the retail game on purpose. When a fix lands, mark its entry in
 The release build plays its sound through RAD's Miles Sound System 6.0i and
 its movies through RAD's Bink 1.0h, both taken from the retail game
 (`build/all.sh` step 2). The modern build uses neither: `build/variant.sh`
-sets `NOLF_MIDDLEWARE=open`, and step 2 then runs `build/ext.sh`, which
+sets `NOLFSRC_MIDDLEWARE=open`, and step 2 then runs `build/ext.sh`, which
 builds
 
 | File | From | In place of |

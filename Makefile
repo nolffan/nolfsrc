@@ -16,7 +16,7 @@
 # --init`): ext/tools/, the build's helpers; the compilers, ext/toolchains/
 # (ext/toolchains/README.md); ext/lithtools/, whose lithrez packs the modern
 # build's nolfsrc.rez (build/lithrez.sh) -- and your own images of the two
-# Game of the Year discs, in isos/ (or NOLF_ISOS=<dir>), from which `make
+# Game of the Year discs, in isos/ (or NOLFSRC_ISOS=<dir>), from which `make
 # retail`, which every build runs first, installs the retail game once
 # (build/discs.py). Every step runs in a throwaway container of the
 # image docker/Dockerfile describes, with this checkout mounted at /repo, as
@@ -37,24 +37,24 @@ JOBS ?=
 # Monolith's prebuilt lithshared libraries, which make progress scores ours
 # against (progress/README.md): their copy in progress/reference/, or the
 # NOLF Source Code v1.003 release
-NOLF_SOURCE ?= progress/reference
-SRC_MOUNT := $(if $(NOLF_SOURCE),-v $(realpath $(NOLF_SOURCE)):/nolfsource:ro -e NOLF_SOURCE=/nolfsource)
+NOLFSRC_SOURCE ?= progress/reference
+SRC_MOUNT := $(if $(NOLFSRC_SOURCE),-v $(realpath $(NOLFSRC_SOURCE)):/nolfsource:ro -e NOLFSRC_SOURCE=/nolfsource)
 
-# Your disc images, if they are not in isos/: NOLF_ISOS=<directory>
+# Your disc images, if they are not in isos/: NOLFSRC_ISOS=<directory>
 # (mounted read-only). NODISCS=1: build without the retail game, any variant
 # (`make ci`; build/all.sh): into out/<name>-nodiscs/, which does not play,
 # and out/<name>-public.tar.gz, which installs from your disc images.
-# NOLF_MAC_DIR=<directory>: the Mac release, for development only (make shell).
-NOLF_ISOS ?=
-NOLF_MAC_DIR ?=
+# NOLFSRC_MAC_DIR=<directory>: the Mac release, for development only (make shell).
+NOLFSRC_ISOS ?=
+NOLFSRC_MAC_DIR ?=
 NODISCS ?=
-ISO_MOUNT := $(if $(NOLF_ISOS),-v $(abspath $(NOLF_ISOS)):/isos:ro -e NOLF_ISOS=/isos)
-MAC_MOUNT := $(if $(NOLF_MAC_DIR),-v $(abspath $(NOLF_MAC_DIR)):/mac:ro -e NOLF_MAC_DIR=/mac)
+ISO_MOUNT := $(if $(NOLFSRC_ISOS),-v $(abspath $(NOLFSRC_ISOS)):/isos:ro -e NOLFSRC_ISOS=/isos)
+MAC_MOUNT := $(if $(NOLFSRC_MAC_DIR),-v $(abspath $(NOLFSRC_MAC_DIR)):/mac:ro -e NOLFSRC_MAC_DIR=/mac)
 
 DOCKER_RUN = docker run --rm --init --name $(CONTAINER) \
 	-u $(shell id -u):$(shell id -g) -e HOME=/tmp/home $(if $(JOBS),-e NOLFSRC_JOBS=$(JOBS)) \
-	$(if $(NOLF_ARCHIVES),-e NOLF_ARCHIVES="$(NOLF_ARCHIVES)") \
-	$(if $(filter 1,$(NODISCS)),-e NOLF_NODISCS=1) \
+	$(if $(NOLFSRC_ARCHIVES),-e NOLFSRC_ARCHIVES="$(NOLFSRC_ARCHIVES)") \
+	$(if $(filter 1,$(NODISCS)),-e NOLFSRC_NODISCS=1) \
 	-v $(CURDIR):/repo -w /repo $(SRC_MOUNT) $(ISO_MOUNT) $(IMAGE)
 
 TOOLCHAIN_FILES = ext/toolchains/msvc-6.00-9782/VC98/Bin/CL.EXE \
@@ -104,10 +104,10 @@ help:
 	@echo "make distclean  clean, and remove the docker image too"
 	@echo
 	@echo "Variables: TEST_LEVELS=\"$(TEST_LEVELS)\", TEST_RES=<WxH>, JOBS=<n> (parallel compiles; default one per CPU)"
-	@echo "           NOLF_ARCHIVES=\"private public\" (the archives build/package.sh writes)"
-	@echo "           NOLF_ISOS=<dir> (your disc images, if not in isos/), NODISCS=1 (without"
+	@echo "           NOLFSRC_ARCHIVES=\"private public\" (the archives build/package.sh writes)"
+	@echo "           NOLFSRC_ISOS=<dir> (your disc images, if not in isos/), NODISCS=1 (without"
 	@echo "           them: out/<name>-nodiscs/, which does not play, and out/<name>-public.tar.gz)"
-	@echo "           NOLF_SOURCE=<dir> (Monolith's prebuilt libraries for make progress;"
+	@echo "           NOLFSRC_SOURCE=<dir> (Monolith's prebuilt libraries for make progress;"
 	@echo "           default progress/reference), COMPLETE=1, COVERED=1, ACCEPT_LOSSES=1 (progress/README.md)"
 
 game: check-toolchain retail
@@ -144,7 +144,7 @@ endif
 	@echo "== docker image $(IMAGE) ready"
 
 # The retail game the build takes its data from (build/retail.sh): installed
-# from your disc images (isos/, or NOLF_ISOS) by build/discs.py the first
+# from your disc images (isos/, or NOLFSRC_ISOS) by build/discs.py the first
 # time, checked against build/retail-files.txt every time. Nothing with
 # NODISCS=1.
 retail: check-tools image

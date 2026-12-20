@@ -23,7 +23,7 @@ assets/modern/ (assets/README.md):
 The recipes in src/modern/data/ (src/modern/data/README.md) are the source of
 each change, in a form that you can read. This script applies them, with
 ext/tools/moddata.py, to the installed retail game (out/retail/nolf-eu-goty/,
-or $NOLF_RETAIL), never to a game directory.
+or $NOLFSRC_RETAIL), never to a game directory.
 
 `write` writes the results into assets/modern/ and removes a file that the
 list names but that no recipe makes now. `check` makes the results in a
@@ -43,7 +43,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "ext", "tools"))
 import moddata  # noqa: E402
 
-RETAIL = os.environ.get("NOLF_RETAIL") or os.path.join(REPO, "out", "retail", "nolf-eu-goty")
+RETAIL = os.environ.get("NOLFSRC_RETAIL") or os.path.join(REPO, "out", "retail", "nolf-eu-goty")
 RECIPES = os.path.join(REPO, "src", "modern", "data")
 ASSETS = os.path.join(REPO, "assets", "modern")
 LIST = os.path.join(ASSETS, "MODERN-DATA.txt")

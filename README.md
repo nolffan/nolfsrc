@@ -65,7 +65,7 @@ discs of the Game of the Year Edition (Europe):
    whose `lithrez` packs the game's `nolfsrc.rez`.
 2. Put your two disc images in `isos/` (a `.iso`, a `.bin` with its `.cue`,
    or a `.zip` of one; a hard link is good: `ln <image> isos/`), or set
-   `NOLF_ISOS=<directory>`. The first build installs the game from them
+   `NOLFSRC_ISOS=<directory>`. The first build installs the game from them
    into `out/retail/` and checks every file. See
    [`docs/BUILDING.md`](docs/BUILDING.md), "What you need".
 3. Run

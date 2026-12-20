@@ -15,7 +15,7 @@
 # build/retail.sh). It only reads that directory: no retail game binary is
 # run, linked or copied into the game, apart from the middleware of step 2.
 #
-# NOLF_NODISCS=1 builds without the retail game (the CI build, `make
+# NOLFSRC_NODISCS=1 builds without the retail game (the CI build, `make
 # NODISCS=1`, for any variant). Every binary is the same as with the retail
 # game: the art they are compiled with is committed (assets/art/). But
 # step 1 copies no game data and step 2 no Miles or Bink: both write only
@@ -39,7 +39,7 @@
 #                         NOLF.exe import -- the game cannot load without
 #                         Miles. Isolated in this one step so they are easy
 #                         to find and to replace -- which the modern build
-#                         does (NOLF_MIDDLEWARE=open, set by build/variant.sh):
+#                         does (NOLFSRC_MIDDLEWARE=open, set by build/variant.sh):
 #                         OpenMiles' mss32.dll and our FFmpeg-based
 #                         binkw32.dll, built from the ext/ submodules by
 #                         build/ext.sh, and no Miles provider files (plus
@@ -111,14 +111,14 @@ export WINEDEBUG=-all
 
 cd "$REPO"
 source build/retail.sh
-OUT="${NOLF_GAME_OUT:-out/nolf-legacy-release}"
+OUT="${NOLFSRC_GAME_OUT:-out/nolf-legacy-release}"
 NODISCS=
-if [ "${NOLF_NODISCS:-0}" = 1 ]; then
+if [ "${NOLFSRC_NODISCS:-0}" = 1 ]; then
     NODISCS=1
     RETAIL=-
     # not the game directory of a real build: this one does not play
     # (build/variant.sh gives its own, out/<name>-nodiscs)
-    OUT="${NOLF_GAME_OUT:-out/nolf-legacy-release-nodiscs}"
+    OUT="${NOLFSRC_GAME_OUT:-out/nolf-legacy-release-nodiscs}"
 else
     RETAIL="$(retail_dir)"
     retail_verify
@@ -171,7 +171,7 @@ mkdir -p "$OUT/Save"
 # nolfcmds.txt: the command file the engine starts with, as a fresh build
 # writes it (the launcher rewrites it; build/playtest.sh uses it),
 # build/nolfcmds.sh.
-bash build/nolfcmds.sh "${NOLF_MIDDLEWARE:-retail}" $MODERN > "$OUT/nolfcmds.txt"
+bash build/nolfcmds.sh "${NOLFSRC_MIDDLEWARE:-retail}" $MODERN > "$OUT/nolfcmds.txt"
 # startup.txt: the rez stack NolfServ.exe, the dedicated server, loads
 # (ServerDlg.cpp, AddResources: Rez0, Rez1, ... to the first one missing).
 # Ours, written whole: the retail file's nine names, Rez0-Rez8 (with the
@@ -198,13 +198,13 @@ rm -f "$OUT/linux-run-launcher.sh"           # linux-run.sh's name before it rep
 cp build/game-scripts/linux-run.sh build/game-scripts/linux-server.sh "$OUT/"
 chmod +x "$OUT/linux-run.sh" "$OUT/linux-server.sh"
 
-if [ "${NOLF_MIDDLEWARE:-retail}" = open ]; then
+if [ "${NOLFSRC_MIDDLEWARE:-retail}" = open ]; then
     step "2. open runtime: OpenMiles, our Bink player on FFmpeg and our renderers (build/ext.sh)"
     bash build/ext.sh
     # modern-debug: the renderers with their debug checks (out/ext/debug/)
     case "${NOLFSRC_CFLAGS:-}" in
-        *NOLFSRC_DEBUG*) python3 build/retailextract.py openruntime "${NOLF_EXT_OUT:-out/ext}" "$OUT" debug ;;
-        *)               python3 build/retailextract.py openruntime "${NOLF_EXT_OUT:-out/ext}" "$OUT" ;;
+        *NOLFSRC_DEBUG*) python3 build/retailextract.py openruntime "${NOLFSRC_EXT_OUT:-out/ext}" "$OUT" debug ;;
+        *)               python3 build/retailextract.py openruntime "${NOLFSRC_EXT_OUT:-out/ext}" "$OUT" ;;
     esac
 else
     if [ -n "$NODISCS" ]; then
@@ -334,12 +334,12 @@ fi
 step "5. audit: every PE file in $OUT"
 python3 build/retailextract.py audit "$OUT"
 
-# (NOLF_PACKAGE=0 skips it: build/variant.sh packages its game directory
+# (NOLFSRC_PACKAGE=0 skips it: build/variant.sh packages its game directory
 # itself, once the variant's data and symbols are in)
-if [ "${NOLF_PACKAGE:-1}" = 1 ] && [ -n "$NODISCS" ]; then
+if [ "${NOLFSRC_PACKAGE:-1}" = 1 ] && [ -n "$NODISCS" ]; then
     step "6. package: $OUT -> $(dirname "$OUT")/$(basename "$OUT" -nodiscs)-public.tar.gz (no private archive without the retail game)"
     bash "$REPO/build/package.sh" "$OUT" "$(basename "$OUT" -nodiscs)"
-elif [ "${NOLF_PACKAGE:-1}" = 1 ]; then
+elif [ "${NOLFSRC_PACKAGE:-1}" = 1 ]; then
     step "6. package: $OUT -> $OUT-private.tar.gz, -public.tar.gz"
     bash "$REPO/build/package.sh" "$OUT"
 fi

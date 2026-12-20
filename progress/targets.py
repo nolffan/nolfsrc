@@ -31,7 +31,7 @@ README = "progress/README.md"   # the file holding the progress table (ratchet.p
 CITED_SRC = ["src/engine", "src/lithshared"]
 
 # The lithshared libraries, scored on their own, symbol by symbol, against
-# the prebuilt .libs of the NOLF Source Code v1.003 release ($NOLF_SOURCE):
+# the prebuilt .libs of the NOLF Source Code v1.003 release ($NOLFSRC_SOURCE):
 # (label, ours.lib); theirs is SHIPPED_LIB there, or SHIPPED_AS's path
 # (relative to SHIPPED_LIB's directory).
 LIBS = [
@@ -48,7 +48,7 @@ SHIPPED_LIB = "LT2/lithshared/libs/Release/{}.lib"
 # The GOTY CShell.dll linked the Debug build of RegMgr (build/libs.sh), so
 # that one is scored against the release's Debug library.
 SHIPPED_AS = {"RegMgr_Debug": "../Debug/RegMgr.lib"}
-SHIPPED_ENV = "NOLF_SOURCE"
+SHIPPED_ENV = "NOLFSRC_SOURCE"
 
 # Translation units of ours that exist only to make the compiler emit
 # functions for the oracle to compare (sdkforce.cpp takes the address of

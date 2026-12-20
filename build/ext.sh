@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The modern build's open-source middleware, built from the submodules in
-# ext/ into out/ext/ (build/all.sh step 2 runs it when NOLF_MIDDLEWARE=open,
+# ext/ into out/ext/ (build/all.sh step 2 runs it when NOLFSRC_MIDDLEWARE=open,
 # which build/variant.sh sets for modern and modern-debug):
 #
 #   out/ext/mss32.dll     OpenMiles (ext/openmiles), with the Miles 6.0 export
@@ -27,7 +27,7 @@
 set -e
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO"
-OUT="${NOLF_EXT_OUT:-$REPO/out/ext}"
+OUT="${NOLFSRC_EXT_OUT:-$REPO/out/ext}"
 TARGET=x86-windows-gnu
 export ZIG_GLOBAL_CACHE_DIR="$OUT/zig-cache" ZIG_LOCAL_CACHE_DIR="$OUT/zig-cache"
 

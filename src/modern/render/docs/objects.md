@@ -1,6 +1,6 @@
 # NOLF (LithTech, NOLF 1 engine) — drawing the OBJECTS of a scene: spec for opengl.ren
 
-How to read this spec. Evidence is cited as `file:line` (repo src/), as a **PC address** (d3d.ren 0x1xxxxxxx, lithtech.exe 0x004xxxxx, server.dll 0x100xxxxx), or as **Mac** function@offset. The Mac addresses come from the Mac engine `$NOLF_MAC_DIR/NOLF/LithTech`. Its OpenGL renderer is linked into the engine, and its function names are preserved. For Mac disassembly, use `ext/tools/pef.py dis - <name>`. Anything inferred is marked *inferred* / INFERRED. PC and Mac use identical object layouts.
+How to read this spec. Evidence is cited as `file:line` (repo src/), as a **PC address** (d3d.ren 0x1xxxxxxx, lithtech.exe 0x004xxxxx, server.dll 0x100xxxxx), or as **Mac** function@offset. The Mac addresses come from the Mac engine `$NOLFSRC_MAC_DIR/NOLF/LithTech`. Its OpenGL renderer is linked into the engine, and its function names are preserved. For Mac disassembly, use `ext/tools/pef.py dis - <name>`. Anything inferred is marked *inferred* / INFERRED. PC and Mac use identical object layouts.
 
 Contents
 - Part I (core): 1. engine/renderer boundary (RenderStruct callbacks, SceneDesc); 2. per-frame object enumeration, visibility, frame codes, queues and draw order; 3. LTObject common layout, flags, object matrix.
@@ -1032,7 +1032,7 @@ fields and the RenderStruct services are covered in other sections. All offsets 
 byte offsets into the object, and they hold on both Mac and PC (same engine version).
 
 Evidence conventions:
-* `Mac fn+addr`: the Mac PEF `$NOLF_MAC_DIR/NOLF/LithTech`, read with
+* `Mac fn+addr`: the Mac PEF `$NOLFSRC_MAC_DIR/NOLF/LithTech`, read with
   `ext/tools/pef.py` (`dis - <name>`, or `dis - 0x<addr>` for an address).
 * `PC 0x1xxxxxxx`: d3d.ren, reconstructed in `src/engine/d3d/`.
 * **INFERRED** marks anything that was not read directly off code.

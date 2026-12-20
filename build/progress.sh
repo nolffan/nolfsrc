@@ -3,7 +3,7 @@
 # held to what has already been recorded. See progress/README.md.
 #
 #   make progress           (on the host: runs `build/progress.sh check` in a
-#                            container, with $NOLF_SOURCE)
+#                            container, with $NOLFSRC_SOURCE)
 #   make progress-update    (`build/progress.sh update`: record the run)
 #   make progress-ci        (`build/progress.sh ci`: the check without the
 #                            retail game)
@@ -13,7 +13,7 @@
 # src/lithshared/out/; it compiles nothing. Needs the installed retail game
 # (build/retail.sh; its images are extracted into out/reference/ the first
 # time) and, to score the
-# lithshared libraries, NOLF_SOURCE: the NOLF Source Code v1.003 release.
+# lithshared libraries, NOLFSRC_SOURCE: the NOLF Source Code v1.003 release.
 #
 #   check   ext/tools/progress.py, then ext/tools/ratchet.py check: fails if a
 #           function recorded in progress/identical.txt no longer matches
@@ -30,7 +30,7 @@
 #           fails if a function, a resource, a constant, a string, a vtable
 #           or a call recorded there is no longer what it was. It compiles
 #           nothing and finds no new match (only `update` records one). A
-#           build without the retail game (build/all.sh, NOLF_NODISCS=1) is
+#           build without the retail game (build/all.sh, NOLFSRC_NODISCS=1) is
 #           checked whole: its art is the committed retail art (assets/art/)
 #   both    then ext/tools/datacheck.py: the text in our images' data against the
 #           retail images'; fails on a difference progress/data-known.txt

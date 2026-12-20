@@ -9,7 +9,7 @@ passes and expects back.
 **How claims are cited:**
 * `file:line` means a file in the reconstruction (`src/engine/lithtech/` = **E/**, `src/engine/d3d/` = **D/**).
 * `0x004xxxxx` is a lithtech.exe address. `0x100xxxxx` is a retail d3d.ren address.
-* `Mac [0x1xxxxx]` is a code offset in the Mac engine (`$NOLF_MAC_DIR/NOLF/LithTech`).
+* `Mac [0x1xxxxx]` is a code offset in the Mac engine (`$NOLFSRC_MAC_DIR/NOLF/LithTech`).
   Read it with `ext/tools/pef.py dis - <name>`.
 * "(inferred)" marks anything not read directly off code.
 

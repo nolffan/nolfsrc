@@ -20,12 +20,12 @@
 #                               scripts write; they refuse a directory that is
 #                               not the archive unpacked.
 #
-# NOLF_ARCHIVES (default "private public") says which to write; with
+# NOLFSRC_ARCHIVES (default "private public") says which to write; with
 # "public" alone the private one is not made.
 #
 # A game directory built without the retail game (NODISCS=1: it has
 # NOT-PLAYABLE.txt, and it is out/<name>-nodiscs/) has no private archive:
-# it is skipped, or an error if NOLF_ARCHIVES asks for it. Its public archive
+# it is skipped, or an error if NOLFSRC_ARCHIVES asks for it. Its public archive
 # is the same as one built with the retail game (NOT-PLAYABLE.txt is left
 # out of it).
 #
@@ -50,7 +50,7 @@ NAME="${2:-$DIR}"
 PARENT="$(dirname "$OUT")"
 PKG="$PARENT/$NAME-private.tar.gz"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ARCHIVES=" ${NOLF_ARCHIVES:-private public} "
+ARCHIVES=" ${NOLFSRC_ARCHIVES:-private public} "
 NODISCS=
 [ -f "$OUT/NOT-PLAYABLE.txt" ] && NODISCS=1
 
@@ -65,8 +65,8 @@ NAMES=(--transform="s|^$STAGE/|$NAME/|")
 
 rm -f "$PARENT/$NAME.tar" "$PARENT/$NAME.tar.gz"
 if [[ $ARCHIVES == *" private "* ]] && [ -n "$NODISCS" ]; then
-    if [ -n "${NOLF_ARCHIVES:-}" ]; then
-        echo "   $PKG: $OUT was built without the retail game, but NOLF_ARCHIVES asks for it" >&2
+    if [ -n "${NOLFSRC_ARCHIVES:-}" ]; then
+        echo "   $PKG: $OUT was built without the retail game, but NOLFSRC_ARCHIVES asks for it" >&2
         exit 1
     fi
     echo "   $PKG: skipped (built without the retail game)"

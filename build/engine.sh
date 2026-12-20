@@ -34,7 +34,7 @@ nolfsrc_release_tree "$@"    # compile src/ without its variant blocks (build/en
 cd "$REPO"
 
 # The retail images the checks compare against (build/reference.sh).
-REF="${NOLF_REFERENCE:-out/reference}"
+REF="${NOLFSRC_REFERENCE:-out/reference}"
 ref() {  # ref <file> -> its path under $REF, or a loud error
     if [ ! -f "$REF/$1" ]; then
         echo "error: $REF/$1 missing -- run build/reference.sh" >&2

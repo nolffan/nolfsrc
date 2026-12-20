@@ -12,7 +12,7 @@ its SHA-256, and where its bytes are on which disc. This script uses that
 list and nothing else to install the game, as the discs' own setup does.
 
 The disc images are the files you give on the command line. If you give no
-files, the script looks in $NOLF_ISOS, or else in isos/ at the root of the
+files, the script looks in $NOLFSRC_ISOS, or else in isos/ at the root of the
 repository. Each image can be:
 
   .iso   a plain image, 2048-byte sectors (your own rip, for example)
@@ -194,7 +194,7 @@ class Image:
 
 def candidates(args):
     """The image files to look at: the arguments, or the files in
-    $NOLF_ISOS or isos/ (and the directories given)."""
+    $NOLFSRC_ISOS or isos/ (and the directories given)."""
     if args:
         out = []
         for a in args:
@@ -203,7 +203,7 @@ def candidates(args):
             else:
                 out.append(a)
         return out
-    d = os.environ.get("NOLF_ISOS") or os.path.join(REPO, "isos")
+    d = os.environ.get("NOLFSRC_ISOS") or os.path.join(REPO, "isos")
     return candidates_in(d)
 
 
@@ -258,7 +258,7 @@ def missing_message(discs, found):
     lines += [
         "Put both images of The Operative: No One Lives Forever, Game of the Year",
         "Edition (Europe) in isos/ at the root of the repository (a hard link is",
-        "good: ln <image> isos/), or set NOLF_ISOS=<directory>. An image can be a",
+        "good: ln <image> isos/), or set NOLFSRC_ISOS=<directory>. An image can be a",
         ".iso, a .bin with its .cue, or a .zip that holds one of them.",
         "See docs/BUILDING.md, \"What you need\".",
     ]
