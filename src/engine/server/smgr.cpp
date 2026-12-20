@@ -11665,11 +11665,24 @@ int sub_100291c7(CServerMgr* pMgr, Client* pClient, LTObject* pObject,
 	if (((CSObjDataQ291*)pObject->m_pSData)->m_NetFlags & NETFLAG_ROTUNGUARANTEED)
 		nFlags &= 0xfffb;                    // ~CF_ROTATION
 
+#ifdef NOLFSRC_MODERN
+	// M-P6-17: a reset of the animation keeps CF_MODELINFO in the guaranteed
+	// update, which the client applies even when the animation index is the
+	// same (servermodel.h). The bit itself never goes on the wire.
+	if (pObject->m_ObjectType == OT_MODEL &&
+		(((CSObjDataQ291*)pObject->m_pSData)->m_NetFlags & NETFLAG_ANIMUNGUARANTEED) &&
+		!(nFlags & CF_MODERN_ANIMRESET))
+	{
+		nFlags &= 0xffdf;                    // ~CF_MODELINFO
+	}
+	nFlags &= ~CF_MODERN_ANIMRESET;
+#else
 	if (pObject->m_ObjectType == OT_MODEL &&
 		(((CSObjDataQ291*)pObject->m_pSData)->m_NetFlags & NETFLAG_ANIMUNGUARANTEED))
 	{
 		nFlags &= 0xffdf;                    // ~CF_MODELINFO
 	}
+#endif
 
 	if (nFlags & CF_NEWOBJECT)
 		nFlags = (uint16)((nFlags & 0xfdff) | CF_POSITION);

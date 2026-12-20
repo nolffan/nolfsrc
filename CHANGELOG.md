@@ -30,6 +30,14 @@ Since the first public release:
   the next level or a loaded game gave a player who flew but did not go
   through walls, and the next `mpclip` did nothing. Now no-clip goes off
   when a level or a saved game loads. (M-P2-17)
+- **A character's restarted animation restarts.** When a level script
+  started again the animation that a character was playing, the game
+  world restarted it, but your computer did not. The character then
+  stopped at the end of the animation and stood still until the next
+  one: for example Cate at the table in the first restaurant scene, for
+  about 5 seconds. Now the animation starts again on your computer too.
+  This also works for players with the retail game on a server of this
+  build. (M-P6-17)
 - **Characters stay in step after a pause.** When the game paused (the
   console, the menus or the Pause key), the characters continued their
   animation on your computer, but the game world stopped. After the

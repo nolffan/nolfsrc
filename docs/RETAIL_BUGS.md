@@ -122,6 +122,36 @@ sees only the result after the return. Measured in the T01S02 restaurant
 cinematic: after 9.5 s in the Escape menu, a looping 3 s animation was 0.4
 s ahead of the server.
 
+### A restarted animation does not restart on the client
+`sub_478a50` (lithtech.exe 0x00478a50) · `src/engine/lithtech/cchandler.cpp`;
+`sub_100291c7` (server.dll) · `src/engine/server/smgr.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, MODERN.md M-P6-17):
+> a reset of the animation also goes in the guaranteed update.
+
+The AI characters and the players have `NETFLAG_ANIMUNGUARANTEED`: the
+server sends their animation only in the unguaranteed part of each update,
+and removes `CF_MODELINFO` from the guaranteed part. For each tracker, the
+update has the animation index, the looping and playing bits and the time.
+The client applies an unguaranteed update only when the index is not the
+index that it plays, or when the animation does not play. Otherwise it
+ignores the update, so that the time does not jump at each packet.
+
+`ResetModelAnimation` and `ILTModel::ResetAnim` set the time to 0 and keep
+the index. Thus the client does not see the restart, and plays the
+animation on from where it was. An animation that does not loop then goes
+to its end on the client and stays on its last frame, until the server
+starts a different animation. Monolith knew of the problem for one case:
+`CCharacter`'s recoil tracker sends a special-effect message to restart the
+animation on the client ("TODO: it'd be nice if we didn't have to
+EXPLICITLY TELL THE CLIENT TO RESET THE ANIMATION", `Character.cpp`).
+
+Seen in the T01S02 restaurant cinematic: the level script gives Cate
+(`hero1`) `archmove4` (8 s, looping), and 4.8 s later `archmove4` again,
+not looping. The server starts it again at 0; the client goes on to the end
+at 8 s and Cate stands still for 4.8 s, until the server starts
+`archmove5`.
+
 ### On a scaled display the cursor is held to part of the screen
 `WinMain` (lithtech.exe) · `src/engine/lithtech/clientwin.cpp`
 

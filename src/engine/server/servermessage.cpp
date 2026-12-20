@@ -420,7 +420,13 @@ LTRESULT CLTServer::ResetModelAnimation(HOBJECT hObj)
 	if (hObj && hObj->m_ObjectType == OT_MODEL)
 	{
 		at_ResetAnim(&((ModelInstance*)hObj)->m_AnimTracker);
+#ifdef NOLFSRC_MODERN
+		// M-P6-17: send the restart guaranteed (servermodel.h).
+		sm_SetObjectChangeFlag(g_pServerMgr, hObj,
+			CF_MODELINFO | CF_MODERN_ANIMRESET);
+#else
 		sm_SetObjectChangeFlag(g_pServerMgr, hObj, CF_MODELINFO);
+#endif
 		return LT_OK;
 	}
 

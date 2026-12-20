@@ -79,7 +79,13 @@ LTRESULT ServerModelLT::ResetAnim(LTAnimTracker* pTracker)
 
 	LTRESULT dResult = CommonModelLT::ResetAnim(pTracker);
 	if (dResult == LT_OK)
+#ifdef NOLFSRC_MODERN
+		// M-P6-17: send the restart guaranteed (servermodel.h).
+		sm_SetObjectChangeFlag(m_pServerMgr, pObj,
+			CF_MODELINFO | CF_MODERN_ANIMRESET);
+#else
 		sm_SetObjectChangeFlag(m_pServerMgr, pObj, CF_MODELINFO);
+#endif
 
 	return dResult;
 }

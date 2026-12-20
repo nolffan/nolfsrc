@@ -40,6 +40,18 @@ class CServerMgr;
 #define CF_COLORINFO    0x40
 #define CF_ATTACHMENTS  0x100
 
+#ifdef NOLFSRC_MODERN
+// M-P6-17: a modern-only bit in the same word, set by a reset of a model's
+// animation. It never goes on the wire: the update writer (smgr.cpp,
+// sub_100291c7) removes it, and while it is set the writer keeps
+// CF_MODELINFO in the guaranteed update of an object whose animation is
+// otherwise sent unguaranteed (NETFLAG_ANIMUNGUARANTEED). The client
+// applies the guaranteed CF_MODELINFO even when the animation index has not
+// changed, but it ignores the unguaranteed one then, so a restart of the
+// same animation did not reach it (RETAIL_BUGS.md).
+#define CF_MODERN_ANIMRESET 0x4000
+#endif
+
 // DEFINED IN THE HEADER, `inline`, AND ABOVE EVERY CALLER.  This is not a
 // servermodel.cpp private: the shipped /O2 build expands it into callers in
 // three other translation units, so it has to be a candidate in all of them --
