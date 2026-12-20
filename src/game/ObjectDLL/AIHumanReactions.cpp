@@ -224,7 +224,13 @@ void CAIHuman::HitSwitch(CAISense* pAISense, LTBOOL bIndividual)
 			CAINode* pAINode = g_pAINodeMgr->FindNearestUseObject(m_vPos, "Switch");
 			if ( !pAINode )
 			{
+#ifdef NOLFSRC_MODERN
+				// M-P5-27: retail has no argument for the second %s; the
+				// other reactions' ATTACK fallbacks give FIRSTSOUND here.
+				sprintf(s_szTrigger, "TARGET (%s);ATTACK FIRSTSOUND=%s", ::GetEnemyTargetName(pAISense), bIndividual ? "TRUE" : "FALSE");
+#else
 				sprintf(s_szTrigger, "TARGET (%s);ATTACK %s", ::GetEnemyTargetName(pAISense));
+#endif
 			}
 			else
 			{

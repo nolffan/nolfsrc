@@ -82,7 +82,13 @@ LTBOOL CExplosionFX::CreateObject(ILTClient *pClientDE)
 
 		// Determine what container we're in...
 
+#ifdef NOLFSRC_MODERN
+		// M-P5-27: outside a container retail leaves eCode unset, and the
+		// impact FX can take the explosion to be in a liquid (bubbles).
+		ContainerCode eCode = CC_NO_CONTAINER;
+#else
 		ContainerCode eCode;
+#endif
 		HLOCALOBJ objList[1];
         LTVector vTestPos = m_cs.vPos;
         uint32 dwNum = g_pLTClient->GetPointContainers(&vTestPos, objList, 1);

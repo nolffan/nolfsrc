@@ -12,6 +12,15 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **Fixes for some crashes and incorrect values in the game code.**
+  StenApp gave a list of these bugs (issue #77). Now: a plasma surface
+  (PolyGrid) that is wider than it is high does not write past its memory;
+  the team summary of a multiplayer game does not use an incorrect value
+  when no player is on a team; an AI that has no switch to operate attacks
+  without an incorrect command; an explosion in the air does not make
+  bubbles; a turning object with light animations shows the correct light
+  at angle 0; and some other code paths do not use a null pointer or an
+  unset value. (M-P5-27)
 - **Field of view in the options.** The field of view could only be
   changed in the console (`FovX`, `FovY`). Now Display options has a
   "Field of view" slider, from 60 to 120 degrees (90 by default, as in

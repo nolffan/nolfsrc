@@ -58,6 +58,14 @@ in.
 * [`Model::LoadChildModels` reports success when it cannot size one table](#modelloadchildmodels-reports-success-when-it-cannot-size-one-table)
 * [`ServerMessage::ReadData` and `WriteData` bound-check a truncated size](#servermessagereaddata-and-writedata-bound-check-a-truncated-size)
 * [The fragment-record allocator passes a null to the list splice](#the-fragment-record-allocator-passes-a-null-to-the-list-splice)
+* [Explosions outside a container use an unset container code](#explosions-outside-a-container-use-an-unset-container-code) (M-P5-27)
+* [A rotating world model at angle 0 gives an unset light-animation percent](#a-rotating-world-model-at-angle-0-gives-an-unset-light-animation-percent) (M-P5-27)
+* [`CPolyGridFX::PrecalculatePlasma` uses the height as the row stride](#cpolygridfxprecalculateplasma-uses-the-height-as-the-row-stride) (M-P5-27)
+* [`CBareList::InsertAfter` and `InsertBefore` use a null neighbour](#cbarelistinsertafter-and-insertbefore-use-a-null-neighbour) (M-P5-27)
+* [`CDestructible::AddGear` does not check the gear entry](#cdestructibleaddgear-does-not-check-the-gear-entry) (M-P5-27)
+* [The team summary reads one before its control table](#the-team-summary-reads-one-before-its-control-table) (M-P5-27)
+* [`CAIHuman::HitSwitch` formats a string with a missing argument](#caihumanhitswitch-formats-a-string-with-a-missing-argument) (M-P5-27)
+* [Time of day: when no ramp holds the hour, the ramp index is unset](#time-of-day-when-no-ramp-holds-the-hour-the-ramp-index-is-unset) (M-P5-27)
 * [Checks reported at the wrong debug level](#checks-reported-at-the-wrong-debug-level)
 * [A screenshot BMP is not correct at some widths](#a-screenshot-bmp-is-not-correct-at-some-widths) (M-P0-08)
 * [The value-returning readers quote the shutdown message](#the-value-returning-readers-quote-the-shutdown-message)
@@ -1015,6 +1023,35 @@ these. The overlays' own scales are for the default field of view, 90 by
 wrong size: at `FovX` 120 they have the size for 90, which is too small
 for the view. This was found in the code; it was not seen in play.
 
+### Explosions outside a container use an unset container code
+`CExplosionFX::CreateObject` (CShell.dll) · `src/game/ClientShellDLL/ExplosionFX.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, MODERN.md M-P5-27):
+> the container code starts as `CC_NO_CONTAINER`.
+
+The explosion finds the container at its position, to give the code to
+the impact effect. It sets `eCode` only when it is in a visible container.
+In the open air, `eCode` keeps the value that was on the stack. The
+impact effect gives the code to `CFXButeMgr::CreatePExplFX`, which makes
+bubbles, with the colours of the liquid, when the code is a liquid. Thus
+an explosion in the air can make bubbles, if the stack value is a liquid
+code. Found by StenApp (issue #77; StenApp's fork of the Modernizer,
+commit 3d8b83d).
+
+### A rotating world model at angle 0 gives an unset light-animation percent
+`RotatingWorldModel::UpdateNormalRotation` (Object.lto) · `src/game/ObjectDLL/RotatingWorldModel.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, MODERN.md M-P5-27):
+> the angle 0 gives 0 percent.
+
+A rotating world model with light animations sets the frame of the
+animations from its angle on the shadow axis. For shadow axis 1, 2 or 3,
+the code sets `fPercent` only when the angle is not 0. At angle 0 (for
+example, before the model moves), it gives the unset `fPercent` to
+`SetLightAnimPercent`, which calculates the frames from it. Thus the
+light animation can show an incorrect frame. Found by StenApp (issue
+#77; commit 3d8b83d).
+
 ## Crashes and corruption: checks that are missing
 
 ### `GetMovementData` reads one past its table, and the word there is a NaN
@@ -1350,6 +1387,95 @@ time, and `d3d.ren` sets its DirectDraw cooperative level without
 `DDSCL_MULTITHREADED`. Thus the two threads can change the renderer's
 state and call DirectDraw and Direct3D at the same time. The playtests of
 the modern build's debug renderer show this at each level load.
+
+### `CPolyGridFX::PrecalculatePlasma` uses the height as the row stride
+`CPolyGridFX::PrecalculatePlasma` (CShell.dll) · `src/game/ClientShellDLL/PolyGridFX.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, MODERN.md M-P5-27):
+> the row stride is the width.
+
+The distance grid is `width*height` bytes, and the other code reads it in
+rows of `width`. The loop that fills it writes `m_DistanceGrid[y*height+x]`.
+When the grid is wider than it is high, the loop writes past the end of
+the heap buffer. When it is higher than it is wide, some bytes stay unset
+and the plasma pattern is not correct. A square grid is correct. Found by
+StenApp (issue #77; StenApp's fork of the Modernizer, commit 3d8b83d).
+
+### `CBareList::InsertAfter` and `InsertBefore` use a null neighbour
+`CBareList::InsertAfter`, `CBareList::InsertBefore` (CShell.dll, Object.lto) · `src/game/Shared/BareList.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, MODERN.md M-P5-27):
+> the functions return after `InsertFirst` or `InsertLast`.
+
+With a null neighbour, each function adds the item at the start or at
+the end of the list, as its comment says. Then it does not return: it
+reads through the null neighbour, and the game crashes. No caller in
+the game gives a null neighbour (`CTeamMgr`'s sorts give a list item),
+thus this does not occur in play. Found by StenApp (issue #77; commit
+3d8b83d).
+
+### `CDestructible::AddGear` does not check the gear entry
+`CDestructible::AddGear` (Object.lto) · `src/game/ObjectDLL/Destructible.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, MODERN.md M-P5-27):
+> an ID with no gear entry adds no gear, and the range message prints
+> the ID as a number.
+
+`AddGear` accepts a gear ID from 0 to 9 (`MAX_GEAR_ITEMS`), but the
+retail `WEAPONS.txt` has 8 gear entries. For an ID with no entry,
+`CWeaponMgr::GetGear` returns null. `AddGear` checks the pointer for
+`bExclusive`, but not for `fArmor`, which it reads next. The other
+functions that read gear entries check the pointer. Also, the message for
+an ID out of range prints the ID with `%s`: `CPrint` reads the number as
+the address of a string. Found by StenApp (issue #77; commit 3d8b83d);
+the `%s` was found during the check of that change.
+
+### The team summary reads one before its control table
+`CFolderMultiSummary::OnFocus` (CShell.dll) · `src/game/ClientShellDLL/FolderMultiSummary.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, MODERN.md M-P5-27):
+> with no rows, there is no last row.
+
+In a team game, the summary makes a row of controls for each pair of
+players, and keeps the last row in `pLastCtrl`. `Render` draws the team
+box from the first row to the last row. When no player is on team 1 or
+team 2, there are no rows, and `pLastCtrl` gets `pCtrls[-1]`: a value
+from the stack before the array. `Render` then calls `GetPos` on it.
+Found by StenApp (issue #77; commit 3d8b83d).
+
+### `CAIHuman::HitSwitch` formats a string with a missing argument
+`CAIHuman::HitSwitch` (Object.lto) · `src/game/ObjectDLL/AIHumanReactions.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, MODERN.md M-P5-27):
+> the command is `ATTACK FIRSTSOUND=TRUE` or `FALSE`, from
+> `bIndividual`.
+
+When an AI has the "hit switch" reaction and no switch is near, it
+attacks. The format is `"TARGET (%s);ATTACK %s"`, with one argument.
+`sprintf` reads the second string from the next stack value. If that
+value is not the address of a string, the server can crash. Else it adds
+that text to the AI command. Each other reaction in this file that falls
+back to `ATTACK` gives `FIRSTSOUND=%s` with `bIndividual ? "TRUE" :
+"FALSE"`. Thus that is the argument the code was to have. With the fix,
+an AI that reacts alone can play its first attack sound, as with the
+other reactions. Found by StenApp (issue #77; StenApp's fork of the
+Modernizer, commit 40664ad). StenApp's fix removes the second `%s`.
+
+### Time of day: when no ramp holds the hour, the ramp index is unset
+`CGameServerShell::UpdateTimeOfDay` (Object.lto) · `src/game/ObjectDLL/GameServerShell.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, MODERN.md M-P5-27):
+> when no ramp holds the hour, the last ramp and the current colour stay.
+
+This code runs only when the server variable `WorldTimeSpeed` is not -1
+(the default is -1). It finds the time ramp that holds the hour, and sets
+`iCurRamp` and the colour from it. No ramp holds the hour when there are
+no ramps, or when the hour is after the last ramp (the code does not go
+from the last ramp to the first). Then `iCurRamp` and the colour are
+unset. The next loop sends the trigger messages of the ramps from
+`m_iPrevRamp` to `iCurRamp`. With an unset `iCurRamp` it can read past
+the ramp table, or not stop. With no ramps it divides by 0. Found by
+StenApp (issue #77; commit 3d8b83d).
 
 ## Leaks
 

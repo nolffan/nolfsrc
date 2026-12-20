@@ -411,7 +411,13 @@ void CPolyGridFX::PrecalculatePlasma()
 		{
 			testDist = (float)((x-halfWidth)*(x-halfWidth) + (y-halfHeight)*(y-halfHeight));
 			t = testDist / maxDistSqr;
+#ifdef NOLFSRC_MODERN
+            // M-P5-27: the row stride is the width (retail used the height:
+            // a write past the buffer when the grid is wider than tall).
+            m_DistanceGrid[y*width+x] = (uint8)(t * 255.0f);
+#else
             m_DistanceGrid[y*height+x] = (uint8)(t * 255.0f);
+#endif
 		}
 	}
 }

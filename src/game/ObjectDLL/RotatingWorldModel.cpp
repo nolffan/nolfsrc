@@ -749,6 +749,11 @@ void RotatingWorldModel::UpdateNormalRotation()
 
 		if (!fTemp)
 		{
+#ifdef NOLFSRC_MODERN
+			// M-P5-27: at an angle of 0 on axis 1 to 3, retail passes an
+			// unset fPercent; the angle 0 is 0 percent.
+			fPercent = 0.0f;
+#endif
 			SetLightAnimPercent(fPercent);
 		}
 		else

@@ -2613,6 +2613,17 @@ void CGameServerShell::UpdateTimeOfDay(LTFLOAT timeElapsed)
 
 			// Figure out the shade from our ramp table.
 			testHours = (float)fmod(todHours, 24.0f);
+#ifdef NOLFSRC_MODERN
+			// M-P5-27: when no ramp holds the hour (no ramps, or the
+			// hours after the last ramp), retail leaves iCurRamp and
+			// theColor unset; the trigger loop below can then run past
+			// the table or divide by m_nTimeRamps == 0. Keep the last
+			// ramp and the current colour.
+			iCurRamp = m_iPrevRamp;
+			theColor.Init((float)m_WorldTimeColor[0] / (float)MAX_WORLDTIME_COLOR,
+				(float)m_WorldTimeColor[1] / (float)MAX_WORLDTIME_COLOR,
+				(float)m_WorldTimeColor[2] / (float)MAX_WORLDTIME_COLOR);
+#endif
 			for(i=0; i < m_nTimeRamps; i++)
 			{
 				pRamp = &m_TimeRamps[i];
