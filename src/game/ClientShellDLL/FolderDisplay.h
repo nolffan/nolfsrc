@@ -108,6 +108,9 @@ private:
 	LTBOOL							m_bP1IntelFix;
 	CToggleCtrl*					m_pP1IntelFixCtrl;
 	void							P1UpdateIntelFix();		// enabled for the renderer selected
+	// M-P1-37: the field of view (FovX, degrees)
+	int								m_nP1Fov;
+	int								m_nP1FovShown;			// FovX when the folder opened
 #endif
 
 };

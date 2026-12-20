@@ -33,6 +33,12 @@
 // none: High (FolderPerformance.cpp's presets are 0 Low, 1 Average, 2 High).
 #define P1_DEFAULT_PERFORMANCE	2
 
+// M-P1-37: the range of Display options' "Field of view" (FovX, degrees)
+#define P1_FOV_MIN				60
+#define P1_FOV_MAX				120
+#define P1_FOV_STEP				5
+#define P1_FOV_DEFAULT			90
+
 // p1_config.cpp -- the console variables and the start-up steps.
 
 void	P1Config_InitVars();			// M-P1-01/03/10/12 variables, M-P1-08 optimizesurfaces
@@ -44,6 +50,8 @@ bool	P1Config_ScreenTinting();		// EnableScreenTinting, with d3d7.ren (else alwa
 bool	P1Config_LightScale();			// EnableLightScale, with d3d7.ren (else always)
 bool	P1Config_IntelFixOn();			// either of the two off, whatever the renderer
 bool	P1Config_IntelFixRenderer(const char* pRenderDll);	// M-P1-10 applies to it
+int		P1Config_GetFov();				// M-P1-37: FovX, rounded to degrees
+void	P1Config_SetFov(int nFovX);		// M-P1-37: FovX and FovY, saved
 
 // p1_timing.cpp -- M-P1-01 frame limiter, M-P1-05 clock.
 

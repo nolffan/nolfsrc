@@ -480,8 +480,17 @@ LTBOOL CInterfaceMgr::Init()
 	m_CursorPos.x = 0;
 	m_CursorPos.y = 0;
 
+#ifdef NOLFSRC_MODERN
+	// M-P1-37: the overlays' scales are for the default field of view, 90
+	// by 78. Retail takes the field of view at this time, so with another
+	// FovX at the start (autoexec.cfg) the overlays have the wrong size
+	// (RETAIL_BUGS.md).
+	g_fFovXTan = (float)tan(DEG2RAD(90.0f)/2);
+	g_fFovYTan = (float)tan(DEG2RAD(78.0f)/2);
+#else
 	g_fFovXTan = (float)tan(DEG2RAD(g_vtFOVXNormal.GetFloat())/2);
 	g_fFovYTan = (float)tan(DEG2RAD(g_vtFOVYNormal.GetFloat())/2);
+#endif
 
 	m_MessageBox.Init();
 	m_InterfaceMeter.Init();

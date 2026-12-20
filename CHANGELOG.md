@@ -12,6 +12,14 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **Field of view in the options.** The field of view could only be
+  changed in the console (`FovX`, `FovY`). Now Display options has a
+  "Field of view" slider, from 60 to 120 degrees (90 by default, as in
+  the original game). The value is the angle across a 4:3 screen; a wider
+  screen sees more at the sides. It is saved and applies when you leave
+  the menu. Also, with a field of view other than 90 at the start, the
+  sunglasses, scuba mask and space suit views had the wrong size; now
+  they fit. (M-P1-37)
 - **Screenshots as PNG.** F8 saved the screenshot as a large BMP file. Now
   it saves a PNG file, `Screenshot0.png`, `Screenshot1.png` and so on, in
   the game directory as before, with each renderer. The numbers go on

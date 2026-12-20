@@ -39,4 +39,6 @@ BEGIN
     IDS_P1_FPS_144              "144 fps"
     IDS_P1_FPS_240              "240 fps"
     IDS_P1_TEX_ULTRA            "Ultra"
+    IDS_P1_FOV                  "Field of view"
+    IDS_P1_HELP_FOV             "How wide the view is in play, in degrees on a 4:3 screen. The original game uses 90."
 END

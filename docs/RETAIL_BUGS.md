@@ -87,6 +87,7 @@ in.
 * [Text-only dialogue lines try to play a voice file](#text-only-dialogue-lines-try-to-play-a-voice-file) (M-P5-25)
 * [After a joystick button is bound, the next mouse click is lost](#after-a-joystick-button-is-bound-the-next-mouse-click-is-lost) (M-P7-11)
 * [A teleported AI is at the teleport point's height for one tick, then at the floor](#a-teleported-ai-is-at-the-teleport-points-height-for-one-tick-then-at-the-floor) (M-P5-26)
+* [With another field of view at the start, the overlays have the wrong size](#with-another-field-of-view-at-the-start-the-overlays-have-the-wrong-size) (M-P1-37)
 
 Every entry names the retail address it was read from, the binary, and the
 file that reproduces it. An entry is listed only once its function is
@@ -997,6 +998,22 @@ not update an inactive object, thus its animation time stays at 0. The
 client does not know that the object is inactive and plays `St-Si` to the
 end. This is the design of the engine, and the player does not see it in
 this scene.
+
+### With another field of view at the start, the overlays have the wrong size
+`CInterfaceMgr::Init` and `CInterfaceMgr::UpdateOverlays` (CShell.dll) · `src/game/ClientShellDLL/InterfaceMgr.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, MODERN.md M-P1-37):
+> the overlays are scaled against the default field of view, 90 by 78
+> degrees.
+
+`CInterfaceMgr::Init` keeps the tangents of half of `FovX` and `FovY`
+(`g_fFovXTan`, `g_fFovYTan`). Each frame, `UpdateOverlays` scales the
+overlays (the sunglasses, the scope, the scuba mask, the space suit and
+the camera) by the tangents of the camera's field of view, divided by
+these. The overlays' own scales are for the default field of view, 90 by
+78. Thus when `autoexec.cfg` sets another `FovX`, the overlays have the
+wrong size: at `FovX` 120 they have the size for 90, which is too small
+for the view. This was found in the code; it was not seen in play.
 
 ## Crashes and corruption: checks that are missing
 

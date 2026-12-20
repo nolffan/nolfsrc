@@ -92,6 +92,9 @@ CFolderDisplay::CFolderDisplay()
 	m_bP1ForceModeSet	= LTFALSE;
 	m_bP1IntelFix		= LTFALSE;
 	m_pP1IntelFixCtrl	= LTNULL;
+	// M-P1-37: the field of view
+	m_nP1Fov			= P1_FOV_DEFAULT;
+	m_nP1FovShown		= P1_FOV_DEFAULT;
 #endif
 }
 
@@ -162,6 +165,12 @@ LTBOOL CFolderDisplay::Build()
 	m_pP1IntelFixCtrl = AddToggle(IDS_P1_INTELFIX,IDS_P1_HELP_INTELFIX,175,&m_bP1IntelFix);
 	m_pP1IntelFixCtrl->SetOnString(IDS_ON);
 	m_pP1IntelFixCtrl->SetOffString(IDS_OFF);
+
+	// M-P1-37: the field of view, 60 to 120 degrees
+	CSliderCtrl *pP1Fov = AddSlider(IDS_P1_FOV,IDS_P1_HELP_FOV,175,150,&m_nP1Fov);
+	pP1Fov->SetSliderRange(P1_FOV_MIN,P1_FOV_MAX);
+	pP1Fov->SetSliderIncrement(P1_FOV_STEP);
+	pP1Fov->SetNumericDisplay(LTTRUE);
 #endif
 
 
@@ -552,6 +561,12 @@ void CFolderDisplay::OnFocus(LTBOOL bFocus)
 		m_nP1WindowMode = P1Window_GetMode();
 		m_pResolutionCtrl->Enable(m_nP1WindowMode != P1_WINDOW_BORDERLESS);
 		m_bP1IntelFix = P1Config_IntelFixOn();
+		// M-P1-37: the field of view; a value typed in the console that
+		// is not on the slider's steps stays until the slider moves
+		m_nP1Fov = P1Config_GetFov();
+		if (m_nP1Fov < P1_FOV_MIN) m_nP1Fov = P1_FOV_MIN;
+		if (m_nP1Fov > P1_FOV_MAX) m_nP1Fov = P1_FOV_MAX;
+		m_nP1FovShown = m_nP1Fov;
 #endif
 
 		// The current render mode
@@ -651,6 +666,10 @@ void CFolderDisplay::OnFocus(LTBOOL bFocus)
 				P1Window_SetMode(m_nP1WindowMode);
 				m_bP1ForceModeSet = LTTRUE;
 			}
+			// M-P1-37: the field of view; the game sets the camera from
+			// FovX and FovY each frame in play
+			if (m_nP1Fov != m_nP1FovShown)
+				P1Config_SetFov(m_nP1Fov);
 #endif
 
 			pSettings->SetBoolVar("32BitTextures",m_bTexture32);

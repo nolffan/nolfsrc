@@ -14,6 +14,11 @@
 //             EnableLightScale     1  M-P1-10  0: no light scaling
 //             ModPatchNum          0  M-P1-12  config version last seen
 //
+//           And it sets two variables of the retail game:
+//
+//             FovX, FovY       90, 78  M-P1-37  Display options' "Field of
+//                                           view"
+//
 //           Modern build only (NOLFSRC_MODERN).
 //
 // ----------------------------------------------------------------------- //
@@ -26,6 +31,7 @@
 #include "cshell/p7_pad.h"
 #include "InterfaceMgr.h"
 #include "FolderPerformance.h"
+#include <math.h>
 
 namespace
 {
@@ -340,3 +346,26 @@ namespace
 
 bool P1Config_ScreenTinting()	{ return ReadFlag(s_vtScreenTinting, true) || !IntelFixApplies(); }
 bool P1Config_LightScale()		{ return ReadFlag(s_vtLightScale, true) || !IntelFixApplies(); }
+
+// M-P1-37: the field of view.  FovX is the horizontal angle at 4:3, as in
+// retail; the renderer widens it for a wider screen (M-P0-01).  FovY keeps
+// the retail shape of view: the ratio of the two tangents of 90 by 78.
+int P1Config_GetFov()
+{
+	float fFovX = GetConsoleFloat("FovX", (float)P1_FOV_DEFAULT);
+	return (int)floor(fFovX + 0.5f);
+}
+
+void P1Config_SetFov(int nFovX)
+{
+	if (nFovX < P1_FOV_MIN) nFovX = P1_FOV_MIN;
+	if (nFovX > P1_FOV_MAX) nFovX = P1_FOV_MAX;
+
+	float fFovX = (float)nFovX;
+	float fFovY = RAD2DEG(2.0f * (float)atan(tan(DEG2RAD(fFovX) * 0.5f) *
+		tan(DEG2RAD(78.0f) * 0.5f) / tan(DEG2RAD(90.0f) * 0.5f)));
+
+	// "+" marks them to be saved in autoexec.cfg
+	WriteConsoleFloat("FovX", fFovX);
+	WriteConsoleFloat("FovY", fFovY);
+}

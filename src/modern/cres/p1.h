@@ -34,5 +34,7 @@
 #define IDS_P1_FPS_144				31027
 #define IDS_P1_FPS_240				31028
 #define IDS_P1_TEX_ULTRA			31029
+#define IDS_P1_FOV					31030
+#define IDS_P1_HELP_FOV				31031
 
 #endif // __P1_CRES_H__

@@ -81,7 +81,7 @@ the modern build.
 | `RenderDll` | `d3d9.ren` (modern), `d3d.ren` (retail) | The renderer. The modern build has `d3d9.ren` (default), `opengl.ren` and `d3d7.ren`; a config naming `d3d.ren` gets `d3d9.ren`. |
 | `ScreenWidth`, `ScreenHeight` | 640, 480 | The screen mode. |
 | `BitDepth` | 16 | The screen's colour depth. The modern launcher gives a new install a 32-bit mode (M-P1-17). |
-| `FovX`, `FovY` | 90, 78 | The game camera's field of view, in degrees. The modern build widens the horizontal one for wide screens. |
+| `FovX`, `FovY` | 90, 78 | The game camera's field of view, in degrees, at 4:3. The modern build widens the horizontal one for wide screens (M-P0-01). Display options: "Field of view" (60 to 120) sets `FovX`, and `FovY` with the same shape of view (M-P1-37). |
 | `HardwareCursor` | 0 | 1 uses the hardware cursor in menus (`DisableHardwareCursor 1` forbids it). |
 | `TripleBuffer` | 0 | `d3d7.ren`: 1 uses two back buffers. The High performance level sets it to 1 in retail, and to 0 in the modern build (M-P1-35). |
 | `ForceClear` | 0 | 1 clears the whole screen every frame. |
