@@ -270,7 +270,7 @@ Where it does not, the slot **must** be filled.
   loaded and the renderer is up (also r_InitRender step 14).
 * The engine stores the result at CClientMgr+0x1c8 and hands it back in `SceneDesc+0x34` and to +0x80.
 * `p` points at a one-dword struct. On the PC its field is filled from `CClientShell::m_pClientMgr`
-  (E/clientmgr2.cpp:1685). The Mac agent read the field as "the world" (Mac [0x14a1f0], inferred name).
+  (E/clientmgr2.cpp:1685). The Mac code reads the field as "the world" (Mac [0x14a1f0], inferred name).
   **The 3D half must settle what the first dword is** before using it.
 * **NULL fails the whole renderer init** with LT_ERRORBINDINGWORLD.
 * **d3d (0x10033160, D/d3ddraw.cpp:247-279):** allocates 0x10 bytes; +8 = *p; +0xc (uint16) = 0xffff;
