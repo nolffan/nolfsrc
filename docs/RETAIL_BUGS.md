@@ -16,17 +16,17 @@ in.
 
 **Fixed so far** (in the modern build):
 
-* [After a pause, characters are stuck or out of step](#after-a-pause-characters-are-stuck-or-out-of-step)
+* [After a pause, characters are stuck or out of step](#after-a-pause-characters-are-stuck-or-out-of-step) (M-P1-36)
 * [`CSoundMgr::GetFilterIndex`: the name comparison is inverted](#csoundmgrgetfilterindex-the-name-comparison-is-inverted)
-* [The hit-sphere debug view loads a model that does not exist](#the-hit-sphere-debug-view-loads-a-model-that-does-not-exist)
-* [The ammo HUD surface is sized for a 10000-shot clip](#the-ammo-hud-surface-is-sized-for-a-10000-shot-clip)
-* [`GetMovementData` reads one past its table, and the word there is a NaN](#getmovementdata-reads-one-past-its-table-and-the-word-there-is-a-nan)
-* [Doors and switches with no move direction normalise a zero vector](#doors-and-switches-with-no-move-direction-normalise-a-zero-vector)
-* [`FACEOBJECT` normalises a zero vector](#faceobject-normalises-a-zero-vector)
-* [`CCharacterFX::InitLocalPlayer` indexes the style table unchecked](#ccharacterfxinitlocalplayer-indexes-the-style-table-unchecked)
-* [Player setup copies the skin and head settings into a 32-byte buffer](#player-setup-copies-the-skin-and-head-settings-into-a-32-byte-buffer)
-* [Player names and chat are used as printf format strings](#player-names-and-chat-are-used-as-printf-format-strings)
-* [The server browser indexes an option table with a value from the network](#the-server-browser-indexes-an-option-table-with-a-value-from-the-network)
+* [The hit-sphere debug view loads a model that does not exist](#the-hit-sphere-debug-view-loads-a-model-that-does-not-exist) (M-P2-11)
+* [The ammo HUD surface is sized for a 10000-shot clip](#the-ammo-hud-surface-is-sized-for-a-10000-shot-clip) (M-P5-10)
+* [`GetMovementData` reads one past its table, and the word there is a NaN](#getmovementdata-reads-one-past-its-table-and-the-word-there-is-a-nan) (M-P5-01)
+* [Doors and switches with no move direction normalise a zero vector](#doors-and-switches-with-no-move-direction-normalise-a-zero-vector) (M-P5-03)
+* [`FACEOBJECT` normalises a zero vector](#faceobject-normalises-a-zero-vector) (M-P5-04)
+* [`CCharacterFX::InitLocalPlayer` indexes the style table unchecked](#ccharacterfxinitlocalplayer-indexes-the-style-table-unchecked) (M-P5-06)
+* [Player setup copies the skin and head settings into a 32-byte buffer](#player-setup-copies-the-skin-and-head-settings-into-a-32-byte-buffer) (M-P5-09)
+* [Player names and chat are used as printf format strings](#player-names-and-chat-are-used-as-printf-format-strings) (M-P6-01)
+* [The server browser indexes an option table with a value from the network](#the-server-browser-indexes-an-option-table-with-a-value-from-the-network) (M-P6-02)
 * [`ar_FindFile` closes a find handle it never opened](#ar_findfile-closes-a-find-handle-it-never-opened)
 * [`ci_GetRenderModes` never closes its find handle](#ci_getrendermodes-never-closes-its-find-handle)
 * [`streamsim_Open` leaks the file when the stream cannot be allocated](#streamsim_open-leaks-the-file-when-the-stream-cannot-be-allocated)
@@ -40,12 +40,12 @@ in.
 * [`CSoundMgr::GetReverbProperties`: damping is guarded by the wrong flag](#csoundmgrgetreverbproperties-damping-is-guarded-by-the-wrong-flag)
 * [`CObjBase::InitFields` leaves `m_StandingLink` uninitialised](#cobjbaseinitfields-leaves-m_standinglink-uninitialised)
 * [Level particle systems stop emitting at high frame rates](#level-particle-systems-stop-emitting-at-high-frame-rates)
-* [Above 100 frames a second the game world runs fast](#above-100-frames-a-second-the-game-world-runs-fast)
+* [Above 100 frames a second the game world runs fast](#above-100-frames-a-second-the-game-world-runs-fast) (M-P1-23)
 * [`at_Advance` divides by the last keyframe's time](#at_advance-divides-by-the-last-keyframes-time)
-* [Model shadows are switched off for good by the first cinematic](#model-shadows-are-switched-off-for-good-by-the-first-cinematic)
+* [Model shadows are switched off for good by the first cinematic](#model-shadows-are-switched-off-for-good-by-the-first-cinematic) (M-P5-14)
 * [`StopSecondary` and `StopMotif` test the wrong object when given a name](#stopsecondary-and-stopmotif-test-the-wrong-object-when-given-a-name)
-* [After a stop, the music does not start again at the same intensity](#after-a-stop-the-music-does-not-start-again-at-the-same-intensity)
-* [A load chooses the music of the save again, at random](#a-load-chooses-the-music-of-the-save-again-at-random)
+* [After a stop, the music does not start again at the same intensity](#after-a-stop-the-music-does-not-start-again-at-the-same-intensity) (M-P4-15)
+* [A load chooses the music of the save again, at random](#a-load-chooses-the-music-of-the-save-again-at-random) (M-P4-16)
 * [`ci_GetModelNodeName` refuses node 0 and does not terminate](#ci_getmodelnodename-refuses-node-0-and-does-not-terminate)
 * [`se_ModelHashCleanup` uses a global instead of its argument, and leaks](#se_modelhashcleanup-uses-a-global-instead-of-its-argument-and-leaks)
 * [`ws_AddClippedContact` divides by a dot product that can be zero](#ws_addclippedcontact-divides-by-a-dot-product-that-can-be-zero)
@@ -59,7 +59,7 @@ in.
 * [`ServerMessage::ReadData` and `WriteData` bound-check a truncated size](#servermessagereaddata-and-writedata-bound-check-a-truncated-size)
 * [The fragment-record allocator passes a null to the list splice](#the-fragment-record-allocator-passes-a-null-to-the-list-splice)
 * [Checks reported at the wrong debug level](#checks-reported-at-the-wrong-debug-level)
-* [A screenshot BMP is not correct at some widths](#a-screenshot-bmp-is-not-correct-at-some-widths)
+* [A screenshot BMP is not correct at some widths](#a-screenshot-bmp-is-not-correct-at-some-widths) (M-P0-08)
 * [The value-returning readers quote the shutdown message](#the-value-returning-readers-quote-the-shutdown-message)
 * [The compressed-vector codec does not round-trip](#the-compressed-vector-codec-does-not-round-trip)
 * [The box-intersect test reports the wrong plane on three of six faces](#the-box-intersect-test-reports-the-wrong-plane-on-three-of-six-faces)
@@ -67,21 +67,26 @@ in.
 * [`w_IsPolyBlocking` has no bounds checks](#w_ispolyblocking-has-no-bounds-checks)
 * [`wm_ResetGeometry`: wrong block centres, unguarded divisions, and a missing null check](#wm_resetgeometry-wrong-block-centres-unguarded-divisions-and-a-missing-null-check)
 * [`ServerMessage::WriteData` clips the count, then grows the buffer anyway](#servermessagewritedata-clips-the-count-then-grows-the-buffer-anyway)
-* [A server's join password is sent to anyone who asks](#a-servers-join-password-is-sent-to-anyone-who-asks)
-* [The dedicated server's console prints text as a format](#the-dedicated-servers-console-prints-text-as-a-format)
-* [The dedicated server's console line can lose its terminator](#the-dedicated-servers-console-line-can-lose-its-terminator)
-* [The dedicated server fills the game's option table unbounded](#the-dedicated-server-fills-the-games-option-table-unbounded)
-* [`-nowiz` is not seen as the last argument](#-nowiz-is-not-seen-as-the-last-argument)
-* [`-NetLevel` and `-NetCALevel` set settings nothing reads](#-netlevel-and--netcalevel-set-settings-nothing-reads)
-* [The server's setup wizard never closes its find handle](#the-servers-setup-wizard-never-closes-its-find-handle)
-* [Stepping up onto a slope where it is not](#stepping-up-onto-a-slope-where-it-is-not)
-* [On a scaled display the cursor is held to part of the screen](#on-a-scaled-display-the-cursor-is-held-to-part-of-the-screen)
-* [Empty and placeholder sound names fill the console with errors](#empty-and-placeholder-sound-names-fill-the-console-with-errors)
-* [M05S04's tunnel fans name their sound with a bar in place of a backslash](#m05s04s-tunnel-fans-name-their-sound-with-a-bar-in-place-of-a-backslash)
-* [Each start leaves an empty file in the temp folder](#each-start-leaves-an-empty-file-in-the-temp-folder)
-* [Twelve worlds use a music theme that is not in the game](#twelve-worlds-use-a-music-theme-that-is-not-in-the-game)
-* [The default mouse buttons are bound by names that Windows can change](#the-default-mouse-buttons-are-bound-by-names-that-windows-can-change)
-* [The console ends a command at some characters above 127](#the-console-ends-a-command-at-some-characters-above-127)
+* [A server's join password is sent to anyone who asks](#a-servers-join-password-is-sent-to-anyone-who-asks) (M-P6-10)
+* [The dedicated server's console prints text as a format](#the-dedicated-servers-console-prints-text-as-a-format) (M-P6-14)
+* [The dedicated server's console line can lose its terminator](#the-dedicated-servers-console-line-can-lose-its-terminator) (M-P6-14)
+* [The dedicated server fills the game's option table unbounded](#the-dedicated-server-fills-the-games-option-table-unbounded) (M-P6-14)
+* [`-nowiz` is not seen as the last argument](#-nowiz-is-not-seen-as-the-last-argument) (M-P6-12)
+* [`-NetLevel` and `-NetCALevel` set settings nothing reads](#-netlevel-and--netcalevel-set-settings-nothing-reads) (M-P6-12)
+* [The server's setup wizard never closes its find handle](#the-servers-setup-wizard-never-closes-its-find-handle) (M-P6-14)
+* [Stepping up onto a slope where it is not](#stepping-up-onto-a-slope-where-it-is-not) (M-P5-20)
+* [On a scaled display the cursor is held to part of the screen](#on-a-scaled-display-the-cursor-is-held-to-part-of-the-screen) (M-P1-30)
+* [Empty and placeholder sound names fill the console with errors](#empty-and-placeholder-sound-names-fill-the-console-with-errors) (M-P5-22)
+* [M05S04's tunnel fans name their sound with a bar in place of a backslash](#m05s04s-tunnel-fans-name-their-sound-with-a-bar-in-place-of-a-backslash) (M-P5-23)
+* [Each start leaves an empty file in the temp folder](#each-start-leaves-an-empty-file-in-the-temp-folder) (M-P1-32)
+* [Twelve worlds use a music theme that is not in the game](#twelve-worlds-use-a-music-theme-that-is-not-in-the-game) (M-P5-24)
+* [The default mouse buttons are bound by names that Windows can change](#the-default-mouse-buttons-are-bound-by-names-that-windows-can-change) (M-P1-33)
+* [The console ends a command at some characters above 127](#the-console-ends-a-command-at-some-characters-above-127) (M-P1-33)
+* [A restarted animation does not restart on the client](#a-restarted-animation-does-not-restart-on-the-client) (M-P6-17)
+* [A popup only closes with Escape](#a-popup-only-closes-with-escape) (M-P5-17)
+* [Text-only dialogue lines try to play a voice file](#text-only-dialogue-lines-try-to-play-a-voice-file) (M-P5-25)
+* [After a joystick button is bound, the next mouse click is lost](#after-a-joystick-button-is-bound-the-next-mouse-click-is-lost) (M-P7-11)
+* [A teleported AI is at the teleport point's height for one tick, then at the floor](#a-teleported-ai-is-at-the-teleport-points-height-for-one-tick-then-at-the-floor) (M-P5-26)
 
 Every entry names the retail address it was read from, the binary, and the
 file that reproduces it. An entry is listed only once its function is
@@ -155,8 +160,8 @@ at 8 s and Cate stands still for 4.8 s, until the server starts
 ### On a scaled display the cursor is held to part of the screen
 `WinMain` (lithtech.exe) · `src/engine/lithtech/clientwin.cpp`
 
-> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`): `WinMain` declares
-> the process DPI-aware (per-monitor where Windows has it) before any
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, MODERN.md M-P1-30):
+> `WinMain` declares the process DPI-aware (per-monitor where Windows has it) before any
 > window is made, so every size and position the game sees is in pixels.
 
 The game declares nothing about DPI, so with Windows display scaling above
@@ -922,8 +927,8 @@ redder than the rest of the screen.
 ### After a joystick button is bound, the next mouse click is lost
 `CFolderCustomControls::Render` (CShell.dll) · `src/game/ClientShellDLL/FolderCustomControls.cpp`
 
-> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`): the folder waits for
-> a release only when the control is a mouse button.
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, MODERN.md M-P7-11):
+> the folder waits for a release only when the control is a mouse button.
 
 In Customize controls, when a control is captured, the folder ignores the
 next release of a mouse button (`bEatMouseButtonUp`), so that the release of
