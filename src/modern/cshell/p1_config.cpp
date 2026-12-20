@@ -13,6 +13,8 @@
 //             EnableScreenTinting  1  M-P1-10  0: tint with a 2D overlay
 //             EnableLightScale     1  M-P1-10  0: no light scaling
 //             ModPatchNum          0  M-P1-12  config version last seen
+//             ScreenshotFormat   bmp  M-P0-08  F8's file: "bmp" or "png"
+//                                           (read by the engine)
 //
 //           And it sets two variables of the retail game:
 //
@@ -42,7 +44,7 @@ namespace
 	VarTrack	s_vtLightScale;
 	VarTrack	s_vtModPatchNum;
 	VarTrack	s_vtPauseWhenUnfocused;	// M-P1-34: read by the engine (clientwin.cpp)
-	VarTrack	s_vtScreenshotBMP;	// M-P0-08: read by the engine (clientwin.cpp)
+	VarTrack	s_vtScreenshotFormat;	// M-P0-08: read by the engine (clientwin.cpp)
 
 	// A variable read before OnEngineInitialized created it reads as its
 	// default.
@@ -189,7 +191,7 @@ void P1Config_InitVars()
 	s_vtLightScale.Init(g_pLTClient, "EnableLightScale", LTNULL, 1.0f);
 	s_vtModPatchNum.Init(g_pLTClient, "ModPatchNum", LTNULL, 0.0f);
 	s_vtPauseWhenUnfocused.Init(g_pLTClient, "PauseWhenUnfocused", LTNULL, 0.0f);
-	s_vtScreenshotBMP.Init(g_pLTClient, "ScreenshotBMP", LTNULL, 0.0f);
+	s_vtScreenshotFormat.Init(g_pLTClient, "ScreenshotFormat", "bmp", 0.0f);
 	P7Pad_InitVars();
 
 	// M-P1-08: with surface optimisation off, text is drawn in black boxes,

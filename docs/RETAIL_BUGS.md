@@ -942,8 +942,8 @@ after a joystick button is bound, the next click on an action does nothing.
 ### A screenshot BMP is not correct at some widths
 `sub_10036e40` (d3d.ren, MakeScreenShot) · `src/engine/d3d/d3dblit.cpp`
 
-> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`): the screenshot is a
-> PNG, and the BMP (`ScreenshotBMP` 1) has the row padding
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`): the BMP has the row
+> padding, and `ScreenshotFormat png` gives a PNG
 > (`src/modern/render/shotfile.h`; MODERN.md, M-P0-08).
 
 F8 makes `d3d.ren` write the screen as a 24-bit BMP. It writes each pixel

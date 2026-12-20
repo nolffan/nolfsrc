@@ -1115,8 +1115,8 @@ struct BmpInfoHeader26
 void    sub_10021d10(const char* pszFmt, ...);          // console print
 
 #ifdef NOLFSRC_MODERN
-// M-P0-08: the screenshot is a PNG, or a BMP when the engine's name ends in
-// ".bmp" (ScreenshotBMP 1). The modern renderers' shotfile.h makes the
+// M-P0-08: the screenshot is a BMP, or a PNG when the engine's name ends in
+// ".png" (ScreenshotFormat "png"). The modern renderers' shotfile.h makes the
 // file; its BMP rows have the padding that the retail code below leaves
 // out (RETAIL_BUGS.md).
 #include "../../modern/render/shotfile.h"

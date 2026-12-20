@@ -532,8 +532,8 @@ static void r_GetScreenFormat(PFormat* pFormat)
     }
 }
 
-// F8 (M-P0-08): the screen as a PNG, or as a 24-bit BMP when the engine's
-// name ends in ".bmp" (ScreenshotBMP 1). shotfile.h makes the file.
+// F8 (M-P0-08): the screen as a 24-bit BMP, or as a PNG when the engine's
+// name ends in ".png" (ScreenshotFormat "png"). shotfile.h makes the file.
 //
 // The engine calls MakeScreenShot between two frames. The front buffer is
 // not a dependable source: OpenGL under Wine and Xvfb (Mesa) gave a black
