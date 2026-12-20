@@ -980,6 +980,19 @@ position: `cama08` is also the first shot of the scene (the trigger
 `clean1`), and in that shot the waiter is not there. That is how the level
 was made, and it is not a bug. The legacy build shows the same.
 
+The animation of the waiter on the server is correct. A temporary log on
+the server showed this: the waiter plays `3StGd` (index 206), and its time
+increases in each update before and after the teleport. The AI that stays
+at animation time 0 for all of the scene is not the waiter. It is
+`researcher1` at (148, 56, -64), on a different floor, out of view. At
+0.6 s it starts `St-Si` (index 268, stand to sit). Then `CAI::EngineMessageFn`
+deactivates it (`OBJSTATE_AUTODEACTIVATE_NOW`, because the autosave is
+done and the AI has no initial command and no cinematic). The server does
+not update an inactive object, thus its animation time stays at 0. The
+client does not know that the object is inactive and plays `St-Si` to the
+end. This is the design of the engine, and the player does not see it in
+this scene.
+
 ## Crashes and corruption: checks that are missing
 
 ### `GetMovementData` reads one past its table, and the word there is a NaN
