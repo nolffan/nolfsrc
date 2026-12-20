@@ -232,7 +232,13 @@ void CFolderMultiSummary::OnFocus(LTBOOL bFocus)
 
 					ptr = ptr->pNext;
 				}
+#ifdef NOLFSRC_MODERN
+				// M-P5-27: with no player on a team, retail reads pCtrls[-1]
+				// and Render draws the team box from that stack value.
+				pLastCtrl = (nNumCtrls > 0) ? pCtrls[nNumCtrls-1] : LTNULL;
+#else
 				pLastCtrl = pCtrls[nNumCtrls-1] ;
+#endif
 				g_pLTClient->FreeString(hEmpty);
 	
 			}

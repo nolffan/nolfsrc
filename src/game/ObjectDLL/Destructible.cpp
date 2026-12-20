@@ -1462,6 +1462,11 @@ LTBOOL CDestructible::AddGear(uint8 nGearId)
 				if (!m_bGearOwned[nGearId])
 				{
 					GEAR* pGear = g_pWeaponMgr->GetGear(nGearId);
+#ifdef NOLFSRC_MODERN
+					// M-P5-27: an ID that has no gear entry adds nothing
+					// (retail goes on and reads pGear->fArmor through null).
+					if (!pGear) return LTFALSE;
+#endif
 
 					if (pGear && pGear->bExclusive)
 					{
@@ -1487,7 +1492,12 @@ LTBOOL CDestructible::AddGear(uint8 nGearId)
 			}
 			else
 			{
+#ifdef NOLFSRC_MODERN
+				// M-P5-27: the ID is a number, not a string
+				g_pLTServer->CPrint("Gear id out of range! : %d", nGearId);
+#else
                 g_pLTServer->CPrint("Gear id out of range! : %s", nGearId);
+#endif
 			}
 		}
 	}
