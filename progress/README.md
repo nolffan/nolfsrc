@@ -34,9 +34,9 @@ of each binary's code, by size, those functions make up.
 | `server.dll` | the server | 2,124 / 2,271 | 212,480 / 249,554 bytes | `█████████████████░░░` 85.1% | 8 | 3 |
 | `d3d.ren` | the Direct3D renderer | 763 / 944 | 153,505 / 514,919 bytes | `█████░░░░░░░░░░░░░░░` 29.8% | 0 | 2 |
 | `NOLF.exe` | the launcher | 201 / 221 | 34,353 / 35,033 bytes | `███████████████████░` 98.0% | 0 | 0 |
-| `NolfServ.exe` | the dedicated server | 334 / 356 | 58,314 / 59,112 bytes | `███████████████████░` 98.6% | 2 | 0 |
-| `CShell.dll` | the game: client | 4,457 / 4,924 | 920,483 / 933,023 bytes | `███████████████████░` 98.6% | 20 | 0 |
-| `Object.lto` | the game: server objects | 6,059 / 6,906 | 1,246,781 / 1,260,900 bytes | `███████████████████░` 98.8% | 3 | 0 |
+| `NolfServ.exe` | the dedicated server | 335 / 356 | 58,344 / 59,112 bytes | `███████████████████░` 98.7% | 2 | 0 |
+| `CShell.dll` | the game: client | 4,461 / 4,924 | 920,499 / 933,023 bytes | `███████████████████░` 98.6% | 20 | 0 |
+| `Object.lto` | the game: server objects | 6,061 / 6,906 | 1,246,797 / 1,260,900 bytes | `███████████████████░` 98.8% | 3 | 0 |
 | libraries | the shared libraries | 807 / 812 | 96,039 / 98,226 bytes | `███████████████████░` 97.7% | 0 | 0 |
 | `CRes.dll` | the game's resources, not in the total | 411 / 411 resources | 704,745 / 704,745 bytes | `████████████████████` 100.0% | 0 | -- |
 | `lithtech.exe:rsrc` | the engine's resources, not in the total | 25 / 25 resources | 22,896 / 22,896 bytes | `████████████████████` 100.0% | 0 | -- |
@@ -46,7 +46,7 @@ of each binary's code, by size, those functions make up.
 | `NolfServ.exe:rsrc` | the dedicated server's resources, not in the total | 39 / 39 resources | 48,906 / 48,906 bytes | `████████████████████` 100.0% | 0 | -- |
 | `ltmsg.dll:rsrc` | the engine's messages, not in the total | 8 / 8 resources | 3,322 / 3,322 bytes | `████████████████████` 100.0% | 0 | -- |
 | `sres.dll:rsrc` | the server's resource DLL, not in the total | no resources | -- | -- | -- | -- |
-| **All** | | **17,891 / 19,856** | **3,159,328 / 3,721,613 bytes** | `████████████████░░░░` **84.8%** | **38** | **13** |
+| **All** | | **17,898 / 19,856** | **3,159,390 / 3,721,613 bytes** | `████████████████░░░░` **84.8%** | **38** | **13** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `progress/identical.txt`, and

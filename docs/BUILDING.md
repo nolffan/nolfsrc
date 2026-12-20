@@ -108,6 +108,43 @@ The compiles run under Wine in two prefixes the Makefile keeps in the tree
 it builds (`.wine/`), one for the game DLLs (the drives `S:` and `T:`,
 below) and one for everything else.
 
+### The linker runs with Microsoft's msvcrt.dll
+
+With `/OPT:ICF`, `link.exe` folds functions that have the same code into
+one function. Only one copy of each group stays in the image. To find the
+groups, `link.exe` sorts the COMDATs with `qsort` from `msvcrt.dll`. This
+sort does not keep equal items in their input order. The copy that stays
+is the first item of its group after the sort. Wine's builtin `qsort`
+sorts equal items in a different order. Under that `qsort`, the linker
+can keep a copy from a different object. Then all the code after that copy
+moves to a different address.
+
+Thus the build runs `link.exe` with Microsoft's `msvcrt.dll`:
+
+* `build/build.mk` copies `link.exe`, `cvtres.exe` and `mspdb60.dll` of each
+  linker (VC6 9782 and 8168) into `out/native-link/<version>/`. It also
+  copies `ext/toolchains/icl-5.0.1/BIN/Msvcrt.dll` into the same directory
+  as `msvcrt.dll`.
+* Each link runs with `WINEDLLOVERRIDES=msvcrt=n`. Wine then loads the DLL
+  that is in the directory of `link.exe`, not its builtin DLL.
+* Only one link runs at a time (`flock` on `out/native-link/.lock`).
+  Two links under Microsoft's `msvcrt.dll` use the same temporary file,
+  and one of them then fails (`LNK1104`).
+
+The compiles do not use this `msvcrt.dll`. Only the links use it.
+
+With Microsoft's `qsort`, the order of equal items can depend on all the
+other items in the sort. Thus a change in one function can change the
+kept copy of an unrelated group. (In a test link of three objects, each
+with one equal function, both `qsort`s keep the copy of the first object.)
+The copy that our link keeps can then be different from the copy that
+the retail link kept. Example: `Object.lto` 0x1007f360, the constructor
+of `CAIVolumeNeighbor`. The retail link keeps the copy of `AIVolume.obj`.
+Our link keeps the copy of `cryptmgr.obj` (the `CCryptMgr` constructor,
+the same 3 bytes). The code is the same, thus `make progress` finds the
+function at the address of the copy that our link keeps
+(`ext/tools/progress.py`, `_ours_at`).
+
 ## Other targets
 
 ```sh

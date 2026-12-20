@@ -766,6 +766,7 @@ CShell.dll	sub_100083d0
 CShell.dll	sub_10008400
 CShell.dll	sub_10008420
 CShell.dll	sub_10008450
+CShell.dll	sub_10008460
 CShell.dll	sub_10008470
 CShell.dll	sub_10008490
 CShell.dll	sub_100084a0
@@ -3111,6 +3112,7 @@ CShell.dll	sub_1007fa00
 CShell.dll	sub_1007fd50
 CShell.dll	sub_1007fe00
 CShell.dll	sub_10080100
+CShell.dll	sub_10080120
 CShell.dll	sub_10080130
 CShell.dll	sub_10080190
 CShell.dll	sub_100802c0
@@ -4786,6 +4788,7 @@ CShell.dll	sub_100e2c20
 CShell.dll	sub_100e2c60
 CShell.dll	sub_100e2ca0
 CShell.dll	sub_100e2cb0
+CShell.dll	sub_100e2d30
 CShell.dll	sub_100e2d40
 CShell.dll	sub_100e2d60
 CShell.dll	sub_100e2dc0
@@ -4858,6 +4861,7 @@ CShell.dll	sub_100e4980
 CShell.dll	sub_100e49a0
 CShell.dll	sub_100e4a10
 CShell.dll	sub_100e4a60
+CShell.dll	sub_100e4ad0
 CShell.dll	sub_100e4ae0
 CShell.dll	sub_100e4b00
 CShell.dll	sub_100e4b20
@@ -5653,6 +5657,7 @@ NolfServ.exe	sub_40e740
 NolfServ.exe	sub_40e750
 NolfServ.exe	sub_40e7f0
 NolfServ.exe	sub_40e800
+NolfServ.exe	sub_40e850
 NolfServ.exe	sub_40e900
 NolfServ.exe	sub_40e910
 NolfServ.exe	sub_40e920
@@ -7999,6 +8004,7 @@ Object.lto	sub_10072900
 Object.lto	sub_10072960
 Object.lto	sub_10072970
 Object.lto	sub_10072980
+Object.lto	sub_10072990
 Object.lto	sub_100729a0
 Object.lto	sub_100729c0
 Object.lto	sub_100729d0
@@ -8138,6 +8144,7 @@ Object.lto	sub_10079c00
 Object.lto	sub_10079c10
 Object.lto	sub_10079c20
 Object.lto	sub_10079c30
+Object.lto	sub_10079c40
 Object.lto	sub_10079c50
 Object.lto	sub_10079c60
 Object.lto	sub_10079c70
