@@ -5,9 +5,10 @@ out/
 /.worktrees/
 # your own images of the two discs (build/discs.py; docs/BUILDING.md)
 /isos/
-# where the ext/rez/ submodule was: the old disc images and installs, left
-# on disk for you to keep or delete
-/ext/rez/
+# the Wine prefixes and the header dependencies of build/build.mk, when
+# build/compile.sh and the other build/*.sh run in this tree (make shell)
+/.wine/
+/.build/
 src/engine/*/Release/
 src/lithshared/*/Release/
 src/lithshared/*/Debug/

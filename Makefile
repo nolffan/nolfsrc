@@ -62,7 +62,7 @@ TOOLCHAIN_FILES = ext/toolchains/msvc-6.00-9782/VC98/Bin/CL.EXE \
 	ext/toolchains/msvc-6.00-8447/BIN/cl.exe \
 	ext/toolchains/icl-4.0/BIN/icl.exe
 
-.PHONY: all game debug modern modern-debug image retail retail-ranges art art-check ci progress-ci check-tools check-lithtools check-ext check-toolchain modern-data modern-data-check test test-modern test-compare test-renderers progress progress-update shell clean distclean help
+.PHONY: all game debug modern modern-debug image retail reference retail-ranges art art-check ci progress-ci check-tools check-lithtools check-ext check-toolchain modern-data modern-data-check test test-modern test-compare test-renderers progress progress-update shell clean distclean help
 
 all: game
 
@@ -92,6 +92,8 @@ help:
 	@echo "                the retail game: no game data), then make progress-ci"
 	@echo "make retail     install the retail game from your two disc images in isos/"
 	@echo "                (once; every build runs it), and check it"
+	@echo "make reference  extract the retail binaries and their function tables into out/reference/"
+	@echo "                (make progress also does this when they are missing or stale)"
 	@echo "make retail-ranges  write build/retail-ranges.txt from the retail game: its PE"
 	@echo "                files and zeroed DLLs (for NODISCS=1 and the install scripts)"
 	@echo "make art        write the retail art our binaries are compiled with into"
@@ -109,6 +111,7 @@ help:
 	@echo "           them: out/<name>-nodiscs/, which does not play, and out/<name>-public.tar.gz)"
 	@echo "           NOLFSRC_SOURCE=<dir> (Monolith's prebuilt libraries for make progress;"
 	@echo "           default progress/reference), COMPLETE=1, COVERED=1, ACCEPT_LOSSES=1 (progress/README.md)"
+	@echo "           IMAGE_BUILD=0 (use the docker image as it is, as CI does)"
 
 game: check-toolchain retail
 	$(DOCKER_RUN) bash build/all.sh
@@ -153,6 +156,12 @@ ifeq ($(NODISCS),1)
 else
 	@$(DOCKER_RUN) bash -c 'source build/retail.sh && retail_install && retail_verify'
 endif
+
+# The retail images and their function and vtable tables, in out/reference/,
+# for the checks (build/reference.sh; make progress also runs it when they
+# are missing or stale)
+reference: check-tools retail
+	$(DOCKER_RUN) bash build/reference.sh
 
 # build/retail-ranges.txt, written again from the retail game
 # (build/retailextract.py ranges): only needed when what the build takes

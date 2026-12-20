@@ -130,6 +130,9 @@ make ci           # make NODISCS=1, then make progress-ci: what the CI runs
                   #   for the legacy release build
 make retail       # install the retail game from your disc images (every build
                   #   runs it)
+make reference    # extract the retail binaries and their function and vtable
+                  #   tables into out/reference/ (build/reference.sh; make
+                  #   progress also does this when they are missing or stale)
 make shell        # a shell in the build container, at /repo
 make clean        # remove out/ and every build output in the source tree
 make distclean    # clean, and remove the docker image
