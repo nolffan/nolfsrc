@@ -306,22 +306,22 @@ public:
 	uint8 m_pad[0x18];
 };
 
-// The record bank at CClientFiles+0x18. objbank.cpp's sweep lists its vtable
-// (0x1004d648) as the 0x1c-byte instantiation, and 0x1c is sizeof(CXferFile)
-// rounded up — which is the independent check on this constructor.
-//
-// The constructor is defined in the class body so VC6 expands it into
-// CClientFiles' own: a vptr store plus one call is inside /Ob1's gate
-// (a constructor inlines at vptr + one store + call).
-class CXferFileBankView : public CGlobalBankBase
+// The record bank at CClientFiles+0x18 is servermessage.cpp's CXferFileBank,
+// objbank.h's bank over CXferFile (vtable 0x1004d648, base 0x1004d260). The
+// record class is repeated here exactly as servermessage.cpp has it, so
+// both files make the same instantiation and share one vtable. A view class
+// of our own gave a second vtable, and the destructor stored that one.
+class CXferFile
 {
 public:
-	CXferFileBankView() { sb_Init(&m_Bank, 0x1c, 0x20); }
-	~CXferFileBankView() { sb_FreeChunks(&m_Bank, 1); }
-
-	StructBank m_Bank;                       // +0x04
-	uint32     m_Unknown20;                  // +0x20
+	LTLink m_Link;                           // 0x00
+	uint32 m_nFileID;                        // 0x0c
+	uint32 m_nUnknown10;                     // 0x10
+	char*  m_pName;                          // 0x14
+	uint16 m_Flags;                          // 0x18
 };
+
+typedef CObjectBank<CXferFile> CXferFileBank;
 
 class CXferFileView
 {
@@ -338,7 +338,7 @@ public:
 	CClientFilesView();                      // 0x1000e5a2
 	~CClientFilesView();                      // 0x1000e5ec
 
-	CXferFileBankView m_FileBank;            // 0x18
+	CXferFileBank     m_FileBank;            // 0x18
 	LTLink            m_ListHead;            // 0x3c
 };
 
