@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Take what the build needs from the installed retail game.
 
-NOLF1's own (build/retailextract.py, shared with nolf2src and cjacksrc, is
-NOLF2's and reads a project's build/retail.py; NOLF1's retail game, with
-its renamed archives, the play disc's loose files, Miles and the resources
-the build takes out of the retail binaries, is this file's).
+NOLF1's own (ext/tools/retailextract.py, which other games use, reads a
+project's build/retail.py; NOLF1's retail game, with its renamed archives,
+the play disc's loose files, Miles and the resources the build takes out of
+the retail binaries, is this file's).
 
   build/retailextract.py resources   <retaildir> <gamedir>  game DATA only (no binary)
   build/retailextract.py thirdparty  <retaildir> <gamedir>  Miles + Bink, nothing else

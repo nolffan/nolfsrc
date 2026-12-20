@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The install scripts of a game directory's public archive.
 
-NOLF1's own (build/mkinstall.py is NOLF2's, for its InstallShield
-cabinets and update).
+NOLF1's own. The other games each keep their own build/mkinstall.py (NOLF2's
+is for its InstallShield cabinets and update).
 
   build/mkinstall.py <gamedir> <outdir>
 
