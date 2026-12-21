@@ -12190,6 +12190,7 @@ d3d.ren	sub_10009d40
 d3d.ren	sub_10009d60
 d3d.ren	sub_10009ef0
 d3d.ren	sub_10009f10
+d3d.ren	sub_1000a0e0
 d3d.ren	sub_1000a1f0
 d3d.ren	sub_1000a220
 d3d.ren	sub_1000a3c0
@@ -12300,7 +12301,9 @@ d3d.ren	sub_1001c720
 d3d.ren	sub_1001c760
 d3d.ren	sub_1001c790
 d3d.ren	sub_1001c7b0
+d3d.ren	sub_1001c7e0
 d3d.ren	sub_1001c880
+d3d.ren	sub_1001c8b0
 d3d.ren	sub_1001ca80
 d3d.ren	sub_1001ccb0
 d3d.ren	sub_1001cce0
@@ -12548,6 +12551,7 @@ d3d.ren	sub_100374a0
 d3d.ren	sub_100374d0
 d3d.ren	sub_10037520
 d3d.ren	sub_10037550
+d3d.ren	sub_10037590
 d3d.ren	sub_100375b0
 d3d.ren	sub_100375f0
 d3d.ren	sub_10037b10
@@ -12882,12 +12886,15 @@ d3d.ren	sub_1007f360
 d3d.ren	sub_1007f390
 d3d.ren	sub_1007f3c0
 d3d.ren	sub_1007f3f0
+d3d.ren	sub_1007f420
 d3d.ren	sub_1007f560
 d3d.ren	sub_1007f5a0
 d3d.ren	sub_1007f670
 d3d.ren	sub_1007f730
 d3d.ren	sub_1007f750
 d3d.ren	sub_1007f770
+d3d.ren	sub_1007f790
+d3d.ren	sub_1007f7b0
 d3d.ren	sub_1007f7e0
 d3d.ren	sub_1007f810
 d3d.ren	sub_1007f8b0
