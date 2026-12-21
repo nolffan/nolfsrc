@@ -29,6 +29,14 @@ Since the first public release:
   are not in the game. Now the data does not name them, and the game does
   not look for a file called `Hands`. The bare hands sound and look the
   same as before. (M-P5-28)
+- **No `GetAttachmentObjects` error in each frame.** With `DebugLevel 1`
+  or more, `error.log` got `ClientCommonLT::GetAttachmentObjects returned
+  73` one or more times in each frame while the player had the bare hands
+  (issue #79). The bare hands have no model in the player's hand, thus the
+  server does not send this model to the client, and the client did not
+  find it. The client skipped it correctly, but it reported an error each
+  time. Now it does not report this usual condition. The game does not
+  change. (M-P0-09)
 - **Field of view in the options.** The field of view could only be
   changed in the console (`FovX`, `FovY`). Now Display options has a
   "Field of view" slider, from 60 to 120 degrees (90 by default, as in

@@ -767,6 +767,17 @@ LTObject* rs_ProcessAttachment(LTObject* pObject, CRenderAttachment* pAttachment
 	LTransform tAttachment;
 	LTObject* pAttachedObj;
 
+#ifdef NOLFSRC_MODERN
+	// M-P0-09: the server sends all the attachments of an object, but not
+	// a child that is not visible (for example the hand-held model of the
+	// bare hands). Retail asks for the transform first; for such a child,
+	// GetAttachmentTransform reports LT_NOTINITIALIZED to error.log for each
+	// frame, then this returns null. Look for the child first, and return
+	// null without the report.
+	if (!rs_GetObject(pMgr, pAttachment->m_nChildID))
+		return LTNULL;
+#endif
+
 	if (pMgr->m_pClientDE->m_pCommonLT->GetAttachmentTransform(
 	        (HATTACHMENT)pAttachment, tAttachment, LTTRUE) != LT_OK)
 		return LTNULL;
