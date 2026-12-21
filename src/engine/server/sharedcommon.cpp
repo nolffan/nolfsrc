@@ -81,6 +81,18 @@ LTRESULT SharedCommonLT::GetModelAnimUserDims(HOBJECT hObject, LTVector* pDims, 
 	return LT_OK;
 }
 
+#ifdef NOLFSRC_MODERN
+#ifndef LT_SERVER_BUILD
+// M-P0-09: nonzero while GetAttachments looks up its attachments.
+// ClientCommonLT::GetAttachmentObjects (cltapi.cpp) then does not report a
+// child or parent that the client does not have. The server sends no
+// object that is not visible to the client, but it sends all the
+// attachments of an object, thus this is a usual condition. GetAttachments
+// skips such an attachment, as retail does.
+int g_nQuietAttachmentLookup = 0;
+#endif
+#endif
+
 LTRESULT SharedCommonLT::GetAttachments(HLOCALOBJ hObj, HLOCALOBJ* inList, uint32 inListSize,
                                         uint32& outListSize, uint32& outNumAttachments)
 {
@@ -96,6 +108,11 @@ LTRESULT SharedCommonLT::GetAttachments(HLOCALOBJ hObj, HLOCALOBJ* inList, uint3
 	// hParent and hChild have their addresses taken, and VC6 gives them the
 	// home slots of outListSize and outNumAttachments — dead, because both
 	// live in registers for the whole loop.
+#ifdef NOLFSRC_MODERN
+#ifndef LT_SERVER_BUILD
+	g_nQuietAttachmentLookup++;
+#endif
+#endif
 	for (Attachment* pAttach = hObj->m_pAttachments; pAttach; pAttach = pAttach->m_pNext)
 	{
 		if (GetAttachmentObjects((HATTACHMENT)pAttach, hParent, hChild) == LT_OK)
@@ -109,6 +126,11 @@ LTRESULT SharedCommonLT::GetAttachments(HLOCALOBJ hObj, HLOCALOBJ* inList, uint3
 			outNumAttachments++;
 		}
 	}
+#ifdef NOLFSRC_MODERN
+#ifndef LT_SERVER_BUILD
+	g_nQuietAttachmentLookup--;
+#endif
+#endif
 
 	return LT_OK;
 }

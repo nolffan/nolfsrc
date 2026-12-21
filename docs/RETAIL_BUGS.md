@@ -97,6 +97,7 @@ in.
 * [A teleported AI is at the teleport point's height for one tick, then at the floor](#a-teleported-ai-is-at-the-teleport-points-height-for-one-tick-then-at-the-floor) (M-P5-26)
 * [With another field of view at the start, the overlays have the wrong size](#with-another-field-of-view-at-the-start-the-overlays-have-the-wrong-size) (M-P1-37)
 * [The bare hands name sound files that are not in the game, and cache "Hands" as a texture](#the-bare-hands-name-sound-files-that-are-not-in-the-game-and-cache-hands-as-a-texture) (M-P5-28)
+* [An attachment whose child is not visible gives an error in each frame](#an-attachment-whose-child-is-not-visible-gives-an-error-in-each-frame) (M-P0-09)
 
 Every entry names the retail address it was read from, the binary, and the
 file that reproduces it. An entry is listed only once its function is
@@ -1677,6 +1678,49 @@ void or a value passes the engine's pending shutdown-message buffer (the one
 `ci_Shutdown` hands to `ci_ShutdownWithMessage`). It is empty in practice; if
 a shutdown message were ever pending, all twenty-nine of those errors would
 quote it.
+
+### An attachment whose child is not visible gives an error in each frame
+`0x00462080` `rs_ProcessAttachment`, `0x00434cd0` `SharedCommonLT::GetAttachments`, `0x00405cf0` `ClientCommonLT::GetAttachmentObjects` (lithtech.exe) · `src/engine/lithtech/clientrender.cpp`, `src/engine/server/sharedcommon.cpp`, `src/engine/lithtech/cltapi.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, MODERN.md M-P0-09,
+> refs issue #79): `rs_ProcessAttachment` looks for the child first and
+> returns null without the report when the client does not have it.
+> `GetAttachments` sets `g_nQuietAttachmentLookup` while it looks up its
+> attachments, and `GetAttachmentObjects` then does not report a missing
+> object. The release build keeps the retail code.
+
+The server does not send an object that is not visible (no `FLAG_VISIBLE`,
+no `FLAG_FORCECLIENTUPDATE`) to the clients. But it sends all the
+attachments of an object, also an attachment whose child is not visible.
+On the client, `GetAttachmentObjects` looks up the parent and the child of
+an attachment in the object table. For such a child, it does not find the
+object and reports `LT_NOTINITIALIZED` at debug level 1.
+
+Two callers do this in each frame for each attachment of the player:
+
+* `rs_ProcessAttachment` (through `ILTClient::ProcessAttachments`, which
+  `CGameClientShell` and `CCharacterFX` call in each frame) asks for the
+  transform of the attachment (`GetAttachmentTransform`, which calls
+  `GetAttachmentObjects`) before it looks for the child.
+* `GetAttachments` (from `CGameClientShell::HideShowAttachments` and
+  `CBodyFX`) calls `GetAttachmentObjects` for each attachment.
+
+Both callers then skip the attachment, which is correct. Only the report is
+wrong. The player's hand-held weapon model (`CHHWeaponModel`, on the
+`RightHand` socket) has no model for the bare hands (`HHModel = ""` in
+`ATTRIBUTES/WEAPONS.txt`), thus `CHHWeaponModel::Setup` removes its
+`FLAG_VISIBLE`. The player has the bare hands at the start of a new game.
+With `DebugLevel 1` or more and `ErrorLog 1`, `error.log` then gets this
+line one or more times in each frame, until the player selects a weapon
+that has a hand-held model:
+
+```
+LT ERROR: ClientCommonLT::GetAttachmentObjects returned 73 ( )
+```
+
+In a scripted run of T01S01 and T01S02 (about two minutes), the legacy
+build wrote 4,612 of these lines. A player's log (issue #79) had 184,019
+of them in 189,175 lines.
 
 ### `CMemStream::Read`'s debug line reads a missing argument
 `0x10007854` (server.dll) · `src/engine/server/fsstream.cpp`

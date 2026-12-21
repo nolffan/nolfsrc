@@ -513,6 +513,10 @@ public:
 
 HOBJECT tbl_GetObjectQ405c(CClientMgr* pClientMgr, uint16 nID);    // 0x00420520
 
+#ifdef NOLFSRC_MODERN
+extern int g_nQuietAttachmentLookup;     // M-P0-09, sharedcommon.cpp
+#endif
+
 LTRESULT ClientCommonLT::GetAttachmentObjects(HATTACHMENT hAttachment, HOBJECT& hParent, HOBJECT& hChild)
 {
 	static char* pFnName = "ClientCommonLT::GetAttachmentObjects";
@@ -525,7 +529,16 @@ LTRESULT ClientCommonLT::GetAttachmentObjects(HATTACHMENT hAttachment, HOBJECT& 
 	hChild = tbl_GetObjectQ405c(m_pClientMgr, pAttach->m_nChildID);
 
 	if (!hParent || !hChild)
+	{
+#ifdef NOLFSRC_MODERN
+		// M-P0-09: GetAttachments skips this attachment. Its child is not on
+		// the client (an object that is not visible, such as the hand-held
+		// model of the bare hands), which is usual; do not report it.
+		if (g_nQuietAttachmentLookup)
+			return LT_NOTINITIALIZED;
+#endif
 		RETURN_ERROR(1, pFnName, LT_NOTINITIALIZED);
+	}
 
 	return LT_OK;
 }
