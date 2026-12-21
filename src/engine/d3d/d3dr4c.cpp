@@ -422,41 +422,14 @@ void C1005a2f0::sub_1005a2f0(uint32 nArg)
 //  The same shape.  0x1001e0a0 is `mov 0x4(%ecx),%ecx ; mov 0x8(%esp),%eax
 //  ; lea (%ecx,%eax,4),%eax` -- `&this->m_p04[i]` over a dword array -- so
 //  the argument is an index and the answer is a pointer.
-// ----------------------------------------------------------------------- //
-class C1001e0c0
-{
-public:
-	uint32*	sub_1001e0a0(uint32 nIndex);                // 0x1001e0a0
-	uint32*	sub_1001e0c0(uint32 nIndex);
-
-	uint32  m_nUnknown00;                               // +0x00
-	uint32* m_pArray04;                                 // +0x04
-};
-
-uint32* C1001e0c0::sub_1001e0c0(uint32 nIndex)
-{
-	return sub_1001e0a0(nIndex);
-}
-
-
-// ----------------------------------------------------------------------- //
-//  0x1001e0a0   17 bytes, then `8d 76 00` and 0x90 to 0x1001e0c0.  1 caller
-//  (0x1001e0c0 above, `call 0x1001e0a0` at 0x1001e0d1).
 //
-//      56 / 8b 49 04 / 8b 44 24 08 / 8d 04 81 / 83 c4 04 / c2 04 00
-//
-//  Byte for byte the body of 0x10009d40 (d3dbatcha.cpp), and the image
-//  carries BOTH copies -- two functions in the source, not one folded by
-//  the linker -- so this one is written out too.  It used to be linked
-//  as an /ALTERNATENAME onto 0x10009d40, which made the call resolve but
-//  left the shipped 0x1001e0a0 with no function of ours to score.
-//  Defined AFTER its caller so that /Os does not inline it (the shipped
-//  0x1001e0c0 calls it).
+//  0x1001e0c0 and 0x1001e0a0 are dynarray.h's CMoArray<void*>::operator[]
+//  and Get (d3dr4b.cpp's 0x100158d0 list reads void* elements through
+//  0x1001e0c0).  They are instantiated in wmoarray_os.cpp, not here: in
+//  this file a template instantiation turns on icl's inliner (see
+//  0x1007e7c0 below).  The Get bytes are also 0x10009d40's, which is
+//  CMoArray<uint32>::Get.  The image keeps both copies.
 // ----------------------------------------------------------------------- //
-uint32* C1001e0c0::sub_1001e0a0(uint32 nIndex)
-{
-	return m_pArray04 + nIndex;
-}
 
 
 // ----------------------------------------------------------------------- //
@@ -684,6 +657,10 @@ void C10035b10::sub_10035b10(uint32 nFlags)
 //  it, subscript with it, THEN step it, then return the element.  The
 //  increment is emitted after the call, which is why it is written as its
 //  own statement rather than as `m_nIndex++` inside the call.
+//
+//  It is dynarray.h's CMoArray<uint32>::GenGetNext (`T& ret = Get(i);
+//  ++pos.m_Index; return ret;`), the instance of d3dblit.cpp.  The class
+//  below stays declared and is not defined here.
 // ----------------------------------------------------------------------- //
 struct Cursor1007f7b0
 {
@@ -697,14 +674,6 @@ public:
 	uint32	sub_1007f7b0(Cursor1007f7b0* pCursor);
 };
 
-uint32 C1007f7b0::sub_1007f7b0(Cursor1007f7b0* pCursor)
-{
-	uint32* pSlot = sub_10009d40(pCursor->m_nIndex);
-
-	pCursor->m_nIndex++;
-
-	return *pSlot;
-}
 
 
 // 0x1007e7c0 moved to d3dr4b.cpp (also /Os): its inline accessors turn

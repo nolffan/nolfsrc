@@ -187,12 +187,11 @@ struct Arr1001c
 //  return is a reference.  Its own body is a bare forward of the one dword
 //  argument to Get (0x1001c790).  The four-byte outgoing area is reserved
 //  with `push %edi`, which is icl's dead-slot spelling of `sub $4,%esp`.
+//
+//  It is dynarray.h's CMoArray<LTMatrix>::operator[], instantiated in
+//  wmoarray_os.cpp; link/aliases.rsp maps sub_1001c8b0 onto it.  The
+//  member stays declared above and is not defined here.
 // ---------------------------------------------------------------------- //
-T1001c& Arr1001c::sub_1001c8b0(uint32 nIndex) const
-{
-	return sub_1001c790(nIndex);
-}
-
 
 // ---------------------------------------------------------------------- //
 //  0x1001c6a0 -- 28 bytes.  `virtual void GenRemoveAt(GenListPos pos)

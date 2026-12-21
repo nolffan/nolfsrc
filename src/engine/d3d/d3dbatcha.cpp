@@ -29,6 +29,12 @@
 // *********************************************************************** //
 
 #include "ltbasedefs.h"
+// For 0x1004e360's CMoArray.  Measured: the include changes no other
+// function in this file.  The out-of-line CMoArray members are not
+// instantiated here but in files of their own (d3dbatch_moarray.cpp and
+// wmoarray_*.cpp): in some icl /Os files, an out-of-line template member
+// turns on the inliner for the whole file (d3dr4c.cpp, 0x1007e7c0).
+#include "../../LT2/lithshared/stdlith/dynarray.h"
 
 
 // ----------------------------------------------------------------------- //
@@ -377,10 +383,69 @@ uint32* C1004e2f0::sub_1004e2f0(uint32 nIndex)
 
 
 // ======================================================================= //
-//  0x1004e360 / 0x1004e3d0 -- MOVED to w35_1004e360_os.cpp:
-//  written there over the real dynarray.h (a CMoArray at +0x34), which
-//  this file cannot include without changing three of its functions.
+//  0x1004e360   49 bytes + `8d 76 00`        3 callers
+//  0x1004e3d0    7 bytes                     4 callers
+//
+//  DECODED, and they are two members of one object: 0x1004e3d0 answers the
+//  dword at +0x3c and 0x1004e360 bounds-checks against that same +0x3c.
+//
+//      mov 0x4(%esp),%eax                <- the argument, read BEFORE the
+//      push %esi                            dead slot is opened
+//      test %eax,%eax / jne  ->  ... / mov %ecx,%eax / ret $0x4
+//      dec %eax
+//      mov 0x3c(%ecx),%edx / cmp %edx,%eax / jb ->  ... / xor %eax,%eax
+//      add %eax,%eax / add %eax,%eax / lea (%eax,%eax,8),%eax
+//      add 0x38(%ecx),%eax
+//
+//  WHAT PINS IT: index 0 answers `this` (`mov %ecx,%eax`), every other index
+//  is decremented and checked UNSIGNED (`jb`) against +0x3c, and the element
+//  address is base+0x38 plus index*36 -- 36 spelled as ((i*2)*2)*9 in three
+//  lea/add, which is how icl multiplies by 36.  Three separate returns, each
+//  with its own `add $0x4,%esp` epilogue: a run of guarded returns, not a
+//  shared exit.
+//
+//  IDENTICAL.  +0x34 is a CMoArray<36-byte element> -- vptr
+//  +0x34, m_pArray +0x38, m_nElements +0x3c -- and the function is the
+//  LOD-style accessor over it: index 0 is the object itself, index i the
+//  array's element i-1, bounds-checked through GetSize().  Written over
+//  the real dynarray.h (`&m_Array[i]`, CMoArray::operator[] -> Get()) the
+//  last block's `add $0x4,%esp` lands after the whole *36 computation as
+//  shipped, with a plain `if` for the index-0 test (the `switch` form
+//  compiles the same); the hand-modelled pointer and count left that
+//  epilogue instruction one slot early.  0x1004e3d0 is its GetSize().
 // ======================================================================= //
+
+struct S1004e360Element                                 // 36 bytes
+{
+	uint8 m_Bytes[36];
+};
+
+class C1004e360
+{
+public:
+	void*  sub_1004e360(uint32 nIndex);
+	uint32 sub_1004e3d0();
+
+	uint8                       m_Unknown00[0x34];      // +0x00
+	CMoArray<S1004e360Element>  m_Array34;              // +0x34 (+0x38 m_pArray, +0x3c m_nElements)
+};
+
+void* C1004e360::sub_1004e360(uint32 nIndex)
+{
+	if (nIndex == 0)
+		return this;
+
+	nIndex--;
+	if (nIndex >= m_Array34.GetSize())
+		return LTNULL;
+
+	return &m_Array34[nIndex];
+}
+
+uint32 C1004e360::sub_1004e3d0()
+{
+	return m_Array34.GetSize();
+}
 
 
 // ======================================================================= //
@@ -396,21 +461,12 @@ uint32* C1004e2f0::sub_1004e2f0(uint32 nIndex)
 //  and the object holds a pointer to it -- and the load is emitted BEFORE
 //  the argument, which is the schedule a `pointer + index` (rather than
 //  `index*n + pointer`) gives when no shift is needed.
+//
+//  This is dynarray.h's CMoArray<uint32>::Get, the copy that the /O2
+//  translation unit gave the image (its pad is /O2's).  d3dbatch_moarray.cpp
+//  instantiates it.  The identical Get at 0x1001e0a0 is CMoArray<void*>'s
+//  (wmoarray_os.cpp).
 // ======================================================================= //
-
-class C10009d40
-{
-public:
-	uint32* sub_10009d40(uint32 nIndex);
-
-	uint32  m_nUnknown00;                               // +0x00
-	uint32* m_pArray04;                                 // +0x04
-};
-
-uint32* C10009d40::sub_10009d40(uint32 nIndex)
-{
-	return m_pArray04 + nIndex;
-}
 
 
 // ======================================================================= //

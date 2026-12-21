@@ -226,8 +226,10 @@ public:
 // then a 7-byte lea-nop to a 16-byte boundary) is /O2 alignment.
 
 
-// 0x1001c450 -- element size 0x40.  Byte for byte 0x1000a0e0 with a wider
-// element.
+// 0x1001c450 is CMoArray<LTMatrix>::_AllocateTArray, instantiated from
+// dynarray.h in wmoarray_osoiqip.cpp.  The class stays declared: without the
+// declaration icl 4.0 swaps the fmul operands in 0x10014720 (a tie that the
+// count of declarations in the file breaks).
 class C1001c450
 {
 public:
@@ -235,19 +237,6 @@ public:
 
 	uint32 m_nUnknown00;                                // +0x00, never read
 };
-
-void* C1001c450::sub_1001c450(uint32 nCount, Sub1000a0e0Alloc* pAlloc)
-{
-	void* pMem = pAlloc->Alloc(nCount * 0x40);
-	void* pRet;
-
-	if (pMem)
-		pRet = pMem;
-	else
-		pRet = LTNULL;
-
-	return pRet;
-}
 
 
 // ---------------------------------------------------------------------- //

@@ -248,6 +248,10 @@ int32 Arr1007fa20::sub_1007f770(void* pToAppend)
 //  `mov 0x8(%ebp),%eax ; ... mov (%eax),%eax` plants pos.m_Index, calls
 //  Get (0x10009d40, `&m_pArray[i]` over dwords, d3dbatcha.cpp) and loads
 //  the element through the returned address.
+//
+//  It is dynarray.h's CMoArray<uint32>::GenGetAt, the instance of
+//  d3dblit.cpp; the struct below is only declared.  (The two vtables can
+//  share one GenGetAt because the retail link folded identical functions.)
 // ---------------------------------------------------------------------- //
 struct C10009d40
 {
@@ -255,7 +259,3 @@ struct C10009d40
 	void*   sub_1007f790(GenListPos& pos);              // GenGetAt
 };
 
-void* C10009d40::sub_1007f790(GenListPos& pos)
-{
-	return (void*)*sub_10009d40(pos.m_Index);
-}

@@ -664,7 +664,7 @@ D3D_OS           := /Os                                  big729c0.cpp d3d.cpp d3
     d3dhigh.cpp d3dbatchc.cpp d3dbatcha.cpp d3dr2b.cpp d3dr3b.cpp d3dr3d.cpp d3dr4a.cpp d3dr4c.cpp d3dr4b.cpp d3dr3c_os.cpp \
     $(call d3dw,os)
 D3D_QIP          := /O2 /Qip                             d3dqip.cpp d3dqip2.cpp $(call d3dw,qip)
-D3D_QIP_OS       := /Os /Qip                             d3dqip3.cpp big7cc90.cpp d3dr5b.cpp
+D3D_QIP_OS       := /Os /Qip                             d3dqip3.cpp big7cc90.cpp d3dr5b.cpp d3dr5b_moarray.cpp
 # Not icl at all: StdLith's l_allocator.cpp (LAlloc and g_DefAlloc), VC6
 # library code linked into d3d.ren, built as StdLith is (see w12_7fae0.cpp)
 D3D_CL_SRC := w12_7fae0.cpp

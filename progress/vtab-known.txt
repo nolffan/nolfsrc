@@ -16,6 +16,14 @@ lithtech.exe	callee:?dsi_Alloc@@YAPAXK@Z	callers skip retail's dalloc forwarder 
 # has a function of its own at 0x10021f40 still to be written
 d3d.ren	callee:?sub_10021f40@CVarR5C@@QAEPAU1@PBDMKK@Z	the stand-in for 0x10021f40 is aliased onto CConVar's constructor
 
+# d3d.ren's CMoArray<uint32>::InternalNiceSetSize (0x1007f420, d3dblit.cpp's
+# instance) calls d3dblit.cpp's _DeleteAndDestroyArray, which our link folds
+# into 0x1001cf00. Retail calls 0x10009cf0: an /O2 copy that calls
+# SetCacheSize out of line and puts that call first. dynarray.h does not
+# give these bytes under the flags that we tried (see
+# src/engine/d3d/d3dbatch_moarray.cpp). The same body is correct.
+d3d.ren	?InternalNiceSetSize@?$CMoArray@KVDefaultCache@@@@AAEHKHPAVLAlloc@@@Z	its _DeleteAndDestroyArray is d3dblit.cpp's copy, not retail's /O2 copy 0x10009cf0
+
 # UNREVIEWED, recorded when the check came in (2026-11-02): stand-in tables and aliases of the reconstruction (one symbol for a template family, Q-suffixed views), each to be resolved or given a reason of its own
 lithtech.exe	??_7?$CMoArray@PAVCWorldAnimFrameQ@@VDefaultCache@@@@6B@	UNREVIEWED, recorded when the check came in (2026-11-02): stand-in tables and aliases of the reconstruction (one symbol for a template family, Q-suffixed views), each to be resolved or given a reason of its own
 lithtech.exe	??_7?$CMoArray@PAXVDefaultCache@@@@6B@	UNREVIEWED, recorded when the check came in (2026-11-02): stand-in tables and aliases of the reconstruction (one symbol for a template family, Q-suffixed views), each to be resolved or given a reason of its own

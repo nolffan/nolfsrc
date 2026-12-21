@@ -738,6 +738,10 @@ void Obj1001cd10::sub_1001cd10(uint32 nValue)
 //  that pointer or discards it is NOT decidable from the bytes: %eax
 //  survives the epilogue either way and no extra instruction is emitted.
 //  Written `void` for that reason.
+//
+//  It is dynarray.h's CMoArray<uint32>::operator[] (it returns the
+//  reference).  The link uses d3dblit.cpp's instance (link/aliases.rsp).
+//  The struct stays declared; its member is not defined here.
 // ---------------------------------------------------------------------- //
 struct Obj1007c870
 {
@@ -746,10 +750,6 @@ struct Obj1007c870
 	void  sub_1007c870(uint32 nIndex);
 };
 
-void Obj1007c870::sub_1007c870(uint32 nIndex)
-{
-	sub_10009d40(nIndex);
-}
 
 
 // ======================================================================= //

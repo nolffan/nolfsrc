@@ -6,9 +6,9 @@
 # 0x1000a0e0
 /ALTERNATENAME:?_AllocateTArray@Arr10009f10@@QAEPAUElem10009f10@@KPAVIAllocator@@@Z=?sub_1000a0e0@C1000a0e0@@QAEPAXKPAVSub1000a0e0Alloc@@@Z
 # 0x1001c790
-/ALTERNATENAME:?sub_1001c790@Arr1001c6e0@@QBEAAUT1001c6e0@@K@Z=?sub_1001c790@C1001c790@@QAEPAUElem1001c790@@K@Z
+/ALTERNATENAME:?sub_1001c790@Arr1001c6e0@@QBEAAUT1001c6e0@@K@Z=?Get@?$CMoArray@VLTMatrix@@VDefaultCache@@@@QBEAAVLTMatrix@@K@Z
 # 0x1001c790
-/ALTERNATENAME:?sub_1001c790@Arr1001c720@@QBEAAUT1001c720@@K@Z=?sub_1001c790@C1001c790@@QAEPAUElem1001c790@@K@Z
+/ALTERNATENAME:?sub_1001c790@Arr1001c720@@QBEAAUT1001c720@@K@Z=?Get@?$CMoArray@VLTMatrix@@VDefaultCache@@@@QBEAAVLTMatrix@@K@Z
 # 0x10050790
 /ALTERNATENAME:?sub_10050790@Arr10050730@@QBEAAUT10050730@@K@Z=?sub_10050790@C10050790@@QAEPAUS10050790Element@@K@Z
 # 0x1007ee40
@@ -35,7 +35,7 @@
 /ALTERNATENAME:?sub_1001dc30@Arr1001d@@QBEAAGK@Z=?sub_1001dc30@Sub1001dc30Array@@QAEPAGK@Z
 # 0x1007c870  operator[] of CMoArray<void*>: `call 0x1007c870` at 0x1007f6f8 (d3dr4b.cpp's 0x1007f670) and
 # 0x1007f62f (0x1007f5a0).  Was aimed at 0x1003b740, an unrelated cdecl function.
-/ALTERNATENAME:?sub_1007c870@ArrP@@QBEAAPAXK@Z=?sub_1007c870@Obj1007c870@@QAEXK@Z
+/ALTERNATENAME:?sub_1007c870@ArrP@@QBEAAPAXK@Z=??A?$CMoArray@KVDefaultCache@@@@QBEAAKK@Z
 # 0x1002e6c0
 /ALTERNATENAME:?_DeleteAndDestroyArray@Arr10009f10@@QAEXPAVIAllocator@@K@Z=?sub_1002e6c0@Obj1002e6c0@@QAEXPAUIAllocator@@K@Z
 # 0x1003abe4
@@ -106,16 +106,18 @@
 /ALTERNATENAME:?sub_10008fd0@CShadowRenderer@@QAEXPAUShadowGeometry@@0PAXK1@Z=?sub_10008fd0@CD3DModelDraw@@QAEXPAUModelVertSet@@0PAURVert@@P81@AEXPAUModelVert@@1@ZPAULTMat@@@Z
 # 0x10009c90  defined in d3dbatchc.obj (written, 10 bytes differ); name-carried address
 /ALTERNATENAME:?sub_10009c90@Arr1007f810@@QBEKXZ=?sub_10009c90@C10009c90@@QAEKXZ
-# 0x10009cc0  defined in d3dbatchc.obj (identical); name-carried address
-/ALTERNATENAME:?sub_10009cc0@Arr1007f810@@QAEPAXKPAVLAllocR5C@@@Z=?sub_10009cc0@C10009cc0@@QAEPAXKPAVIAllocator@@@Z
+# 0x10009cc0  CMoArray<uint32>::_AllocateTArray (dynarray.h), instantiated in d3dbatch_moarray.obj
+/ALTERNATENAME:?sub_10009cc0@Arr1007f810@@QAEPAXKPAVLAllocR5C@@@Z=?_AllocateTArray@?$CMoArray@KVDefaultCache@@@@AAEPAKKPAVLAlloc@@@Z
 # 0x10009cf0  defined in d3dbatchb.obj (written, 69 bytes differ); name-carried address
 /ALTERNATENAME:?sub_10009cf0@Arr1007f810@@QAEXPAVLAllocR5C@@K@Z=?sub_10009cf0@Obj10009cf0@@QAEXPAUIAllocator@@K@Z
-# 0x10009d40  defined in d3dbatcha.obj (identical); read back from identical callers
-/ALTERNATENAME:?sub_10009d40@Arr1007c@@QBEAAKK@Z=?sub_10009d40@C10009d40@@QAEPAKK@Z
-# 0x10009d40  defined in d3dbatcha.obj (identical); read back from identical callers
-/ALTERNATENAME:?sub_10009d40@C1007f7b0@@QAEPAKK@Z=?sub_10009d40@C10009d40@@QAEPAKK@Z
-# 0x10009d40  defined in d3dbatcha.obj (identical); read back from identical callers
-/ALTERNATENAME:?sub_10009d40@Obj1007c870@@QAEPAXK@Z=?sub_10009d40@C10009d40@@QAEPAKK@Z
+# 0x10009d40  CMoArray<uint32>::Get (dynarray.h), instantiated in d3dbatch_moarray.obj
+/ALTERNATENAME:?sub_10009d40@Arr1007c@@QBEAAKK@Z=?Get@?$CMoArray@KVDefaultCache@@@@QBEAAKK@Z
+# 0x10009d40  CMoArray<uint32>::Get (dynarray.h), instantiated in d3dbatch_moarray.obj
+/ALTERNATENAME:?sub_10009d40@C1007f7b0@@QAEPAKK@Z=?Get@?$CMoArray@KVDefaultCache@@@@QBEAAKK@Z
+# 0x10009d40  CMoArray<uint32>::Get (dynarray.h), instantiated in d3dbatch_moarray.obj
+/ALTERNATENAME:?sub_10009d40@Obj1007c870@@QAEPAXK@Z=?Get@?$CMoArray@KVDefaultCache@@@@QBEAAKK@Z
+# 0x10009d40  CMoArray<uint32>::Get (dynarray.h), instantiated in d3dbatch_moarray.obj
+/ALTERNATENAME:?sub_10009d40@C10009d40@@QAEPAKK@Z=?Get@?$CMoArray@KVDefaultCache@@@@QBEAAKK@Z
 # 0x10009d60  defined in d3dr5d.obj (identical); read back from identical callers
 /ALTERNATENAME:?sub_10009d60@C10009d60@@QAEJPAX0PAUC10091df0@@@Z=?Insert2@Arr10009d60@@QAEJKABKPAVIAllocator@@@Z
 # 0x10009ef0  defined in d3dbatchc.obj (identical); read back from identical callers
@@ -242,8 +244,8 @@
 /ALTERNATENAME:?sub_10016324@CD3DModelDraw@@QAEXPAUD3DObject@@E@Z=?sub_10016324@CModelDraw@@QAEXPAUSModel@@E@Z
 # 0x10019a24  defined in d3dlow.obj (written, 18 bytes differ); name-carried address
 /ALTERNATENAME:?sub_10019a24@CD3DModelLight@@QAEXXZ=?sub_10019a24@C10019a24@@QAEXXZ
-# 0x1001c790  defined in d3dbatchc.obj (identical); name-carried address
-/ALTERNATENAME:?sub_1001c790@Arr1001c790@@QAEPAULTMat@@K@Z=?sub_1001c790@C1001c790@@QAEPAUElem1001c790@@K@Z
+# 0x1001c790  CMoArray<LTMatrix>::Get (dynarray.h), instantiated in wmoarray_os.obj
+/ALTERNATENAME:?sub_1001c790@Arr1001c790@@QAEPAULTMat@@K@Z=?Get@?$CMoArray@VLTMatrix@@VDefaultCache@@@@QBEAAVLTMatrix@@K@Z
 # 0x1001c7b0  defined in d3dr2c.obj (identical); read back from identical callers
 /ALTERNATENAME:?sub_1001c7b0@Arr1001c@@QAEKK@Z=?sub_1001c7b0@C1001c2c0@@QAEJPAX@Z
 # 0x1001c880  defined in d3dr2a.obj (identical); read back from identical callers
@@ -284,8 +286,8 @@
 /ALTERNATENAME:?sub_1001e040@C1001dbb0@@QAEXK@Z=?sub_1001e040@Arr1001e040@@QAEJPBX@Z
 # 0x1001e070  defined in d3dbatchd.obj (identical); read back from identical callers
 /ALTERNATENAME:?sub_1001e070@Arr1001db70@@QAEXPAUIAllocator@@@Z=?sub_1001e070@C1001e070@@QAEXK@Z
-# 0x1001e0c0  defined in d3dr4c.obj (identical); read back from identical callers
-/ALTERNATENAME:?sub_1001e0c0@Arr100158d0@@QBEPAPAXK@Z=?sub_1001e0c0@C1001e0c0@@QAEPAKK@Z
+# 0x1001e0c0  CMoArray<void*>::operator[] (dynarray.h), instantiated in wmoarray_os.obj
+/ALTERNATENAME:?sub_1001e0c0@Arr100158d0@@QBEPAPAXK@Z=??A?$CMoArray@PAXVDefaultCache@@@@QBEAAPAXK@Z
 # 0x1001e140  defined in d3dlow.obj (identical); name-carried address
 /ALTERNATENAME:?sub_1001e140@LTMat@@QAEXU1@@Z=?sub_1001e140@C1001e140@@QAEXKKKKKKKKKKKKKKKK@Z
 # 0x1001e140  defined in d3dlow.obj (identical); w29_10027f70.obj's LTMatrix::Init spelling (sixteen
@@ -501,8 +503,8 @@
 /ALTERNATENAME:?sub_1007c290@C1007c730@@QAEXKKPAUIAllocator@@@Z=?InternalNiceSetSize@Arr1007c290@@QAEJKJPAVIAllocator@@@Z
 # 0x1007c730  defined in d3dr2a.obj (identical); name-carried address
 /ALTERNATENAME:?sub_1007c730@Arr1007c480@@QAEKK@Z=?sub_1007c730@C1007c730@@QAEXK@Z
-# 0x1007c870  defined in d3dbatchb.obj (identical); name-carried address
-/ALTERNATENAME:?sub_1007c870@Arr1007c480@@QBEAAUT1007c480@@K@Z=?sub_1007c870@Obj1007c870@@QAEXK@Z
+# 0x1007c870  CMoArray<uint32>::operator[] (dynarray.h), the d3dblit.obj instance
+/ALTERNATENAME:?sub_1007c870@Arr1007c480@@QBEAAUT1007c480@@K@Z=??A?$CMoArray@KVDefaultCache@@@@QBEAAKK@Z
 # 0x1007c9d0  defined in d3dr2c.obj (identical); read back from identical callers
 /ALTERNATENAME:?sub_1007c9d0@Arr1007c@@QAEXK@Z=?sub_1007c9d0@C1007c890@@QAEJPAX@Z
 # 0x1007ca00  defined in d3dr4b.obj (identical); read back from identical callers
@@ -555,8 +557,8 @@
 /ALTERNATENAME:?sub_1007f3c0@C1007f3f0@@QAEIPAUC10091df0@@@Z=?sub_1007f3c0@C1007f3c0@@QAEIPAX@Z
 # 0x1007f420  defined in d3dr5d_os.obj (written, 284 bytes differ); read back from identical callers
 /ALTERNATENAME:?sub_1007f420@Arr1007f7e0@@QAEKKKPAUIAllocator@@@Z=?InternalNiceSetSize@Arr1007f420@@QAEJKJPAVIAllocator@@@Z
-# 0x1007f810  defined in d3dr5c.obj (written, 80 bytes differ); read back from identical callers
-/ALTERNATENAME:?sub_1007f810@C1007f8b0@@QAEXKPAUIAllocator@@@Z=?sub_1007f810@Arr1007f810@@QAEIKPAVLAllocR5C@@@Z
+# 0x1007f810  CMoArray<uint32>::SetSize2 (dynarray.h), the d3dblit.obj instance
+/ALTERNATENAME:?sub_1007f810@C1007f8b0@@QAEXKPAUIAllocator@@@Z=?SetSize2@?$CMoArray@KVDefaultCache@@@@QAEHKPAVLAlloc@@@Z
 # 0x1007f8b0  defined in d3dr2a.obj (identical); read back from identical callers
 /ALTERNATENAME:?sub_1007f8b0@ArrP@@QAEJK@Z=?sub_1007f8b0@C1007f8b0@@QAEXK@Z
 # References to functions defined under a NON-address name (the CMoArray
@@ -573,8 +575,8 @@
 /ALTERNATENAME:?sub_10021ad0@C10021bf0@@QAEXKKPAUIAllocator@@@Z=?Insert2@Arr10021ad0@@QAEJKABKPAVIAllocator@@@Z
 # 0x1007c290  InternalNiceSetSize, d3dr5d.obj (identical); read back from identical callers
 /ALTERNATENAME:?sub_1007c290@C1007c730@@QAEXKKPAUIAllocator@@@Z=?InternalNiceSetSize@Arr1007c290@@QAEJKJPAVIAllocator@@@Z
-# 0x10009cc0  d3dbatchc.obj (identical); read back from identical callers
-/ALTERNATENAME:?_AllocateTArray@Arr10009d60@@QAEPAKKPAVIAllocator@@@Z=?sub_10009cc0@C10009cc0@@QAEPAXKPAVIAllocator@@@Z
+# 0x10009cc0  CMoArray<uint32>::_AllocateTArray (dynarray.h), instantiated in d3dbatch_moarray.obj
+/ALTERNATENAME:?_AllocateTArray@Arr10009d60@@QAEPAKKPAVIAllocator@@@Z=?_AllocateTArray@?$CMoArray@KVDefaultCache@@@@AAEPAKKPAVLAlloc@@@Z
 # 0x10009c90  d3dbatchc.obj (written, 10 bytes differ); read back from identical callers
 /ALTERNATENAME:?GetNumAllocatedElements@Arr10009d60@@QAEKXZ=?sub_10009c90@C10009c90@@QAEKXZ
 # 0x10009c90  d3dbatchc.obj (written, 10 bytes differ); read back from identical callers
@@ -608,7 +610,7 @@
 # 0x10028010  d3dr2a.obj (identical, 28 bytes; its signature is now (Vec1004b6f0 by value) -- retargeted); source (big26728.cpp: "0x10028010 SetTranslation"); a
 # 12-byte vector by value and three floats are the same stack block
 /ALTERNATENAME:?SetTranslation@Mat26728@@QAEXVVec26728@@@Z=?sub_10028010@Mat1001e480@@QAEXVVec1004b6f0@@@Z
-# 0x1001e0a0  now defined in d3dr4c.cpp (C1001e0c0::sub_1001e0a0, byte-identical twin of 0x10009d40); no alias
+# 0x1001e0a0  CMoArray<void*>::Get, instantiated in wmoarray_os.cpp; no alias
 # 0x1000a630  d3dbatchb.obj (identical); read back from identical callers 0x1005a0f0 and 0x1005a2b0
 # (d3dr4a's third caller, 0x1007ed00, reads back at 0x1007f3c0 and now calls that by name)
 /ALTERNATENAME:?sub_1000a630@Arr1005a@@QAEXPAUIAllocator@@@Z=?sub_1000a630@Obj1000a630@@QAEXK@Z
@@ -618,11 +620,11 @@
 # identical callers 0x1001c5a0 and 0x1001c4c0 read back at 0x1001c8b0, the operator[] forwarder
 # `return Get(i);`, which icl inlines into them here (moving its definition below them does not
 # stop it), so their call reaches Get directly: the same result, but not the shipped call target.
-/ALTERNATENAME:?sub_1001c790@Arr1001c@@QBEAAUT1001c@@K@Z=?sub_1001c790@C1001c790@@QAEPAUElem1001c790@@K@Z
-# 0x1007c870 (after the moves; the definition is byte-identical there)
-/ALTERNATENAME:?sub_1007c870@Arr1007c480@@QBEAAPAXK@Z=?sub_1007c870@Obj1007c870@@QAEXK@Z
+/ALTERNATENAME:?sub_1001c790@Arr1001c@@QBEAAUT1001c@@K@Z=?Get@?$CMoArray@VLTMatrix@@VDefaultCache@@@@QBEAAVLTMatrix@@K@Z
+# 0x1007c870  CMoArray<uint32>::operator[] (dynarray.h), the d3dblit.obj instance
+/ALTERNATENAME:?sub_1007c870@Arr1007c480@@QBEAAPAXK@Z=??A?$CMoArray@KVDefaultCache@@@@QBEAAKK@Z
 # 0x1007c870 as CMoArray<>::operator[], the spelling 0x100038e0 (d3dr5c_o2.cpp) calls it by
-/ALTERNATENAME:??A?$CMoArray@PAUD3DVertexBuffer7R5C@@UDefaultCache@@@@QBEAAPAUD3DVertexBuffer7R5C@@K@Z=?sub_1007c870@Obj1007c870@@QAEXK@Z
+/ALTERNATENAME:??A?$CMoArray@PAUD3DVertexBuffer7R5C@@UDefaultCache@@@@QBEAAPAUD3DVertexBuffer7R5C@@K@Z=??A?$CMoArray@KVDefaultCache@@@@QBEAAKK@Z
 # 0x10042da0  d3dr3c.cpp's own definition (byte-identical twin of 0x100688e0), under d3dr3a's spelling
 /ALTERNATENAME:?sub_10042da0@@YAXXZ=?sub_10042da0@@YAXKPAX@Z
 
@@ -635,9 +637,9 @@
 # 0x1007eea0
 /ALTERNATENAME:?sub_1007eea0@C1007f3c0@@QAEIKPAX@Z=?sub_1007eea0@Arr1007e9f0@@QAEJKPAVIAllocator@@@Z
 # 0x1007ef70  Remove2, called from 0x1007f13b (0x1007f120 wrapper)
-/ALTERNATENAME:?sub_1007ef70@Obj1007f120@@QAEXKPAUIAllocator@@@Z=?sub_1007ef70@Arr1007e9f0@@QAEXKPAVIAllocator@@@Z
+/ALTERNATENAME:?sub_1007ef70@Obj1007f120@@QAEXKPAUIAllocator@@@Z=?Remove2@?$CMoArray@USlotDefault1007e430@@VDefaultCache@@@@QAEXKPAVLAlloc@@@Z
 # 0x1007f150  Insert2, called from 0x1007f382 (0x1007f360 wrapper)
-/ALTERNATENAME:?sub_1007f150@C1007f360@@QAEXKKPAUIAllocator@@@Z=?sub_1007f150@Arr1007e9f0@@QAEJKABUElem1007e9f0@@PAVIAllocator@@@Z
+/ALTERNATENAME:?sub_1007f150@C1007f360@@QAEXKKPAUIAllocator@@@Z=?Insert2@?$CMoArray@USlotDefault1007e430@@VDefaultCache@@@@QAEHKABUSlotDefault1007e430@@PAVLAlloc@@@Z
 # 0x1007f8e0  Remove2 (T = pointer), called from 0x1007fa0b (0x1007f9f0 wrapper)
 /ALTERNATENAME:?sub_1007f8e0@Arr1007f9f0@@QAEXKPAUIAllocator@@@Z=?sub_1007f8e0@Arr1007f8e0@@QAEXKPAVIAllocator@@@Z
 # 0x1007fa50  Term (T = pointer)
@@ -645,19 +647,19 @@
 # Helpers the six call, as w11_1007e9f0_osoi.cpp spells them -> existing definitions; each
 # address is the call target in the shipped (byte-identical) bodies.
 # 0x1007eb80  call at 0x1007ea41, 0x1007eeed, 0x1007f034, 0x1007f245
-/ALTERNATENAME:?_AllocateTArray@Arr1007e9f0@@QAEPAUElem1007e9f0@@KPAVIAllocator@@@Z=?sub_1007eb80@Arr1007eb80@@QAEPAUElem1007eb80@@KPAVIAllocator@@@Z
+/ALTERNATENAME:?_AllocateTArray@Arr1007e9f0@@QAEPAUElem1007e9f0@@KPAVIAllocator@@@Z=?_AllocateTArray@?$CMoArray@USlotDefault1007e430@@VDefaultCache@@@@AAEPAUSlotDefault1007e430@@KPAVIAllocator@@@Z
 # 0x1007ebe0  call at 0x1007eadc, 0x1007ef36, 0x1007f0f0, 0x1007f345
 /ALTERNATENAME:?_DeleteAndDestroyArray@Arr1007e9f0@@QAEXPAVIAllocator@@K@Z=?sub_1007ebe0@C1007ebe0@@QAEXPAVCD3DAlloc@@K@Z
 # 0x10021a80  call at 0x1007eac7, 0x1007ef25, 0x1007f0dc, 0x1007f330
 /ALTERNATENAME:?GetNumAllocatedElements@Arr1007e9f0@@QAEKXZ=?sub_10021a80@C10021a80@@QAEKXZ
-# 0x10009cc0  call at 0x1007f970
-/ALTERNATENAME:?_AllocateTArray@Arr1007f8e0@@QAEPAPAXKPAVIAllocator@@@Z=?sub_10009cc0@C10009cc0@@QAEPAXKPAVIAllocator@@@Z
+# 0x10009cc0  call at 0x1007f970 (CMoArray<uint32>::_AllocateTArray, d3dbatch_moarray.obj)
+/ALTERNATENAME:?_AllocateTArray@Arr1007f8e0@@QAEPAPAXKPAVIAllocator@@@Z=?_AllocateTArray@?$CMoArray@KVDefaultCache@@@@AAEPAKKPAVLAlloc@@@Z
 # 0x10009cf0  call at 0x1007f9c2
 /ALTERNATENAME:?_DeleteAndDestroyArray@Arr1007f8e0@@QAEXPAVIAllocator@@K@Z=?sub_10009cf0@Obj10009cf0@@QAEXPAUIAllocator@@K@Z
 # 0x10009c90  call at 0x1007f9ae
 /ALTERNATENAME:?GetNumAllocatedElements@Arr1007f8e0@@QAEKXZ=?sub_10009c90@C10009c90@@QAEKXZ
 # 0x1007f810  call at 0x1007fa6b
-/ALTERNATENAME:?SetSize2@Arr1007f8e0@@QAEJKPAVIAllocator@@@Z=?sub_1007f810@Arr1007f810@@QAEIKPAVLAllocR5C@@@Z
+/ALTERNATENAME:?SetSize2@Arr1007f8e0@@QAEJKPAVIAllocator@@@Z=?SetSize2@?$CMoArray@KVDefaultCache@@@@QAEHKPAVLAlloc@@@Z
 # ---- END w11_1007e9f0_osoi.cpp ----
 # 0x1006d550 -- big3dd50.cpp's CLightDesc3dd50 spelling of the member
 # w9_1006d210_osoi.cpp defines under big0ae20.cpp's spelling: both callers
@@ -822,13 +824,13 @@
 # 0x1002cf48 (called at 0x1002d91a) -- likewise, stack entry 0x1002cf40 in d3dqip2.cpp
 /ALTERNATENAME:?sub_1002cf48@@YAXPAXJ@Z=?sub_1002cf40@@YAXPAUObj1002cf40@@K@Z
 # 0x1001c450 (_AllocateTArray: `call 0x1001c450` at 0x1001c992 in 0x1001c8d0)
-/ALTERNATENAME:?_AllocateTArray@Arr1001ca80@@QAEPAUT1001c8d0@@KPAUIAllocator@@@Z=?sub_1001c450@C1001c450@@QAEPAXKPAVSub1000a0e0Alloc@@@Z
+/ALTERNATENAME:?_AllocateTArray@Arr1001ca80@@QAEPAUT1001c8d0@@KPAUIAllocator@@@Z=?_AllocateTArray@?$CMoArray@VLTMatrix@@VDefaultCache@@@@AAEPAVLTMatrix@@KPAVLAlloc@@@Z
 # 0x1001cf00 (_DeleteAndDestroyArray: `call 0x1001cf00` at 0x1001ca4c in 0x1001c8d0)
 /ALTERNATENAME:?_DeleteAndDestroyArray@Arr1001ca80@@QAEXPAUIAllocator@@K@Z=?sub_1001cf00@C1001cf00@@QAEXPAVCD3DAlloc@@K@Z
 # 0x10021a80 (GetNumAllocatedElements: `call 0x10021a80` at 0x1001ca38 in 0x1001c8d0)
 /ALTERNATENAME:?GetNumAllocatedElements@Arr1001ca80@@QAEKXZ=?sub_10021a80@C10021a80@@QAEKXZ
 # 0x1001c450 (_AllocateTArray: `call 0x1001c450` at 0x1001cba3 in 0x1001cab0)
-/ALTERNATENAME:?_AllocateTArray@Arr1001cab0@@QAEPAUT1001c8d0@@KPAUIAllocator@@@Z=?sub_1001c450@C1001c450@@QAEPAXKPAVSub1000a0e0Alloc@@@Z
+/ALTERNATENAME:?_AllocateTArray@Arr1001cab0@@QAEPAUT1001c8d0@@KPAUIAllocator@@@Z=?_AllocateTArray@?$CMoArray@VLTMatrix@@VDefaultCache@@@@AAEPAVLTMatrix@@KPAVLAlloc@@@Z
 # 0x1001cf00 (_DeleteAndDestroyArray: `call 0x1001cf00` at 0x1001cca3 in 0x1001cab0)
 /ALTERNATENAME:?_DeleteAndDestroyArray@Arr1001cab0@@QAEXPAUIAllocator@@K@Z=?sub_1001cf00@C1001cf00@@QAEXPAVCD3DAlloc@@K@Z
 # 0x10021a80 (GetNumAllocatedElements: `call 0x10021a80` at 0x1001cc8e in 0x1001cab0)
@@ -906,7 +908,7 @@
 # 0x1001e140 -- LTMatrix::Init, called by 0x100156e0 (call at 0x10015733)
 /ALTERNATENAME:?sub_1001e140@LTMat@@QAEXMMMMMMMMMMMMMMMM@Z=?sub_1001e140@C1001e140@@QAEXKKKKKKKKKKKKKKKK@Z
 # 0x1001c450 -- _AllocateTArray, called by 0x1001c2c0 (call at 0x1001c311)
-/ALTERNATENAME:?_AllocateTArray@Arr1001c2c0@@QAEPAULTMat@@KPAUIAllocator@@@Z=?sub_1001c450@C1001c450@@QAEPAXKPAVSub1000a0e0Alloc@@@Z
+/ALTERNATENAME:?_AllocateTArray@Arr1001c2c0@@QAEPAULTMat@@KPAUIAllocator@@@Z=?_AllocateTArray@?$CMoArray@VLTMatrix@@VDefaultCache@@@@AAEPAVLTMatrix@@KPAVLAlloc@@@Z
 # 0x1001cf00 -- _DeleteAndDestroyArray, called by 0x1001c2c0 (call at 0x1001c3ac)
 /ALTERNATENAME:?_DeleteAndDestroyArray@Arr1001c2c0@@QAEXPAUIAllocator@@K@Z=?sub_1001cf00@C1001cf00@@QAEXPAVCD3DAlloc@@K@Z
 # 0x10021a80 -- GetNumAllocatedElements, called by 0x1001c2c0 (call at 0x1001c397)
@@ -1052,20 +1054,17 @@
 /ALTERNATENAME:?_AllocateTArray@Arr1001d810@@QAEPAGKPAVIAllocator@@@Z=?sub_1001d950@C1001d950@@QAEPAXKPAVCD3DAlloc@@@Z
 /ALTERNATENAME:?GetNumAllocatedElements@Arr1001d810@@QAEKXZ=?sub_10021a80@C10021a80@@QAEKXZ
 /ALTERNATENAME:?_DeleteAndDestroyArray@Arr1001d810@@QAEXPAVIAllocator@@K@Z=?sub_1001cf00@C1001cf00@@QAEXPAVCD3DAlloc@@K@Z
-/ALTERNATENAME:?_AllocateTArray@Arr1007f420@@QAEPAKKPAVIAllocator@@@Z=?sub_10009cc0@C10009cc0@@QAEPAXKPAVIAllocator@@@Z
+/ALTERNATENAME:?_AllocateTArray@Arr1007f420@@QAEPAKKPAVIAllocator@@@Z=?_AllocateTArray@?$CMoArray@KVDefaultCache@@@@AAEPAKKPAVLAlloc@@@Z
 /ALTERNATENAME:?GetNumAllocatedElements@Arr1007f420@@QAEKXZ=?sub_10009c90@C10009c90@@QAEKXZ
 /ALTERNATENAME:?_DeleteAndDestroyArray@Arr1007f420@@QAEXPAVIAllocator@@K@Z=?sub_10009cf0@Obj10009cf0@@QAEXPAUIAllocator@@K@Z
-# ---- w12_1c7e0_os.cpp (0x1001c7e0, CMoArray::SetSize2, identical) and w12_1d370.cpp (0x1001d370, identical).
-# The two references to 0x1001c7e0 (thiscall, two dwords, ret $8) onto the one definition:
-/ALTERNATENAME:?sub_1001c7e0@Obj1001cd10@@QAEXKK@Z=?sub_1001c7e0@?$Arr1001c7e0@XUDefaultCache@@@@QAEHKPAUIAllocator@@@Z
-/ALTERNATENAME:?sub_1001c7e0@C1001c880@@QAEXKPAUIAllocator@@@Z=?sub_1001c7e0@?$Arr1001c7e0@XUDefaultCache@@@@QAEHKPAUIAllocator@@@Z
+# ---- 0x1001c7e0 (CMoArray<LTMatrix>::SetSize2, wmoarray_osoiqip.cpp) and w12_1d370.cpp (0x1001d370, identical).
+# The two references to 0x1001c7e0 (thiscall, two dwords, ret $8) onto the instance:
+/ALTERNATENAME:?sub_1001c7e0@Obj1001cd10@@QAEXKK@Z=?SetSize2@?$CMoArray@VLTMatrix@@VDefaultCache@@@@QAEHKPAVLAlloc@@@Z
+/ALTERNATENAME:?sub_1001c7e0@C1001c880@@QAEXKPAUIAllocator@@@Z=?SetSize2@?$CMoArray@VLTMatrix@@VDefaultCache@@@@QAEHKPAVLAlloc@@@Z
 # its callees, read out of the shipped body (0x1000a670 at 0x1001c81a/0x1001c83c, 0x1000a680 at
 # 0x1001c847/0x1001c85a, 0x1001c450 at 0x1001c82d, 0x10021a80 at 0x1001c865, 0x1001cf00 at 0x1001c876):
 /ALTERNATENAME:?sub_1000a670@DefaultCache@@QBEKXZ=?sub_1000a670@Node1000a670@@QBEKXZ
 /ALTERNATENAME:?sub_1000a680@DefaultCache@@QAEXK@Z=?SetCacheSize@DefaultCache@@QAEXK@Z
-/ALTERNATENAME:?sub_1001c450@?$Arr1001c7e0@XUDefaultCache@@@@QAEPAXKPAUIAllocator@@@Z=?sub_1001c450@C1001c450@@QAEPAXKPAVSub1000a0e0Alloc@@@Z
-/ALTERNATENAME:?sub_10021a80@?$Arr1001c7e0@XUDefaultCache@@@@QAEKXZ=?sub_10021a80@C10021a80@@QAEKXZ
-/ALTERNATENAME:?sub_1001cf00@?$Arr1001c7e0@XUDefaultCache@@@@QAEXPAUIAllocator@@K@Z=?sub_1001cf00@C1001cf00@@QAEXPAVCD3DAlloc@@K@Z
 # 0x1001d370's Get: `call 0x10009ef0` at 0x1001d381 (w12_1d370.obj is byte-identical at 0x1001d370)
 /ALTERNATENAME:?sub_10009ef0@Arr32@@QBEAAUT32@@K@Z=?sub_10009ef0@C10009ef0@@QAEPAUElem10009ef0@@K@Z
 # 0x10021c50  d3d_Alloc -> w12_21c50_osoi.obj sub_10021c50 (identical, 89 bytes); cdecl, one dword, returns the
@@ -1803,3 +1802,9 @@
 # 0x1002e350  DrawTerrainSections, defined in w28_100256d0_qipni.cpp over World2e350 (the world's
 # layout) so the TU's /Qip does not pair it; RenderScene's call names the Ctx1008beac signature
 /ALTERNATENAME:?sub_1002e350@@YAXPAUCtx1008beac@@@Z=?sub_1002e350@@YAXPAUWorld2e350@@@Z
+# 0x1001c8b0  CMoArray<LTMatrix>::operator[] (dynarray.h, wmoarray_os.cpp): the
+# operator[] of d3dr4a.cpp's GenCopyList / GenAppendList (0x1001c5a0, 0x1001c4c0)
+/ALTERNATENAME:?sub_1001c8b0@Arr1001c@@QBEAAUT1001c@@K@Z=??A?$CMoArray@VLTMatrix@@VDefaultCache@@@@QBEAAVLTMatrix@@K@Z
+# 0x1007eb80 / 0x1007ebe0: the allocator helpers of d3dr5b_moarray.cpp's CMoArray<SlotDefault1007e430>
+/ALTERNATENAME:?_AllocateTArray@?$CMoArray@USlotDefault1007e430@@VDefaultCache@@@@AAEPAUSlotDefault1007e430@@KPAVLAlloc@@@Z=?_AllocateTArray@?$CMoArray@USlotDefault1007e430@@VDefaultCache@@@@AAEPAUSlotDefault1007e430@@KPAVIAllocator@@@Z
+/ALTERNATENAME:?_DeleteAndDestroyArray@?$CMoArray@USlotDefault1007e430@@VDefaultCache@@@@AAEXPAVLAlloc@@K@Z=?sub_1007ebe0@C1007ebe0@@QAEXPAVCD3DAlloc@@K@Z

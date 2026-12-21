@@ -578,20 +578,14 @@ struct Cache1007f810
 	void	sub_1000a680(uint32 nSize);                 // SetCacheSize
 };
 
-//  IDENTICAL (was 80 bytes off, size-exact but for the layout).  The
-//  shipped code hosts `if (m_pArray) _DeleteAndDestroyArray` past the
-//  epilogue, falls through `ja` into the allocation, and sinks the
-//  allocation-failure arm; as ifs (and under /Os, /O1, /Os /Oi-, /Os /Qip,
-//  /G4-/G6, /Ob0) icl keeps all three inline.  icl sinks a `switch`'s
-//  non-zero arm out of line, and each of the three conditions written as a
-//  switch places its block as shipped:
-//    * `switch ((uint32)m_pArray)` for the delete (`m_pArray != LTNULL`
-//      materialises a bool here, 171 bytes);
-//    * `switch (nNewSize > 0)` for the allocation -- still the `ja`;
-//    * `switch (m_pArray == LTNULL)` for the failure arm (`!m_pArray` is
-//      the same; `switch ((uint32)m_pArray) { case 0: ... }` is not).
-//  0x1007e2c0 below needed the first two over its inlined SetSize2 (the
-//  delete there as `switch (m_pArray != LTNULL)`: each site its own form).
+//  IDENTICAL as dynarray.h's own CMoArray<uint32>::SetSize2, the instance
+//  of d3dblit.cpp (/Os /Oi- /Qip); link/aliases.rsp maps this struct's
+//  name onto it, and the struct is only declared here.  The stand-in
+//  needed `switch` statements for the shipped block layout; dynarray.h's
+//  own body does not (see wmoarray_osoiqip.cpp).
+//  0x1007e2c0 below needs `switch` statements over its inlined SetSize2
+//  (the delete there as `switch (m_pArray != LTNULL)`: each site its own
+//  form).
 struct Arr1007f810
 {
 	uint8			m_pad_00[0x04];                     // +0x00 vptr
@@ -607,40 +601,6 @@ struct Arr1007f810
 	LTBOOL	sub_1007f810(uint32 nNewSize, LAllocR5C* pAlloc);
 };
 
-LTBOOL Arr1007f810::sub_1007f810(uint32 nNewSize, LAllocR5C* pAlloc)
-{
-	if ((nNewSize == m_nElements) && (nNewSize != 0))
-	{
-		return LTTRUE;
-	}
-
-	switch ((uint32)m_pArray)
-	{
-		case 0: break;
-		default:
-			sub_10009cf0(pAlloc, sub_10009c90());
-	}
-
-	m_nElements = nNewSize;
-	switch (nNewSize > 0)
-	{
-	case 0: break;
-	default:
-		m_pArray = sub_10009cc0(nNewSize + m_Cache.sub_1000a670(), pAlloc);
-		switch (m_pArray == LTNULL)
-		{
-		case 0: break;
-		default:
-			m_nElements = 0;
-			m_Cache.sub_1000a680(0);
-			return LTFALSE;
-		}
-
-		m_Cache.sub_1000a680(m_Cache.sub_1000a670());
-	}
-
-	return LTTRUE;
-}
 
 
 // ---------------------------------------------------------------------- //

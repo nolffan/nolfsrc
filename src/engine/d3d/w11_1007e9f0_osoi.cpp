@@ -27,8 +27,8 @@
 //        GetNumAllocatedElements 0x10021a80.
 //            0x1007e9f0  InternalNiceSetSize  (400)
 //            0x1007eea0  SetSize2             (160)
-//            0x1007ef70  Remove2              (432)
-//            0x1007f150  Insert2              (513)
+//            0x1007ef70  Remove2              (432)  } now in
+//            0x1007f150  Insert2              (513)  } d3dr5b_moarray.cpp
 //
 //    T = 4 bytes (a pointer -- the callers name the class ArrP): copies
 //        are `mov (%edx,%eax,4)`.  Its helpers: _AllocateTArray 0x10009cc0,
@@ -205,113 +205,11 @@ int32 Arr1007e9f0::sub_1007eea0(uint32 newSize, IAllocator* pAlloc)
 
 
 // ======================================================================= //
-//  0x1007ef70  432 bytes -- CMoArray<T16>::Remove2
-//
-//  `add %eax,%eax ; cmp %eax,%esi ; jae` is GetCacheSize() >=
-//  GetWantedCache()*2 with the shrink-and-copy arm sunk; a failed
-//  allocation with a non-zero newAllocSize (`test %edi,%edi`) falls back
-//  to the slide, which is bSlideDown folded into control flow.
+//  0x1007ef70 (Remove2) and 0x1007f150 (Insert2) are not written here: they
+//  are dynarray.h's members of CMoArray<SlotDefault1007e430>, instantiated
+//  in d3dr5b_moarray.cpp.  (Written here, they were byte-identical too, but
+//  their callee names did not lead to the shipped 0x1007eb80.)
 // ======================================================================= //
-
-void Arr1007e9f0::sub_1007ef70(uint32 index, IAllocator* pAlloc)
-{
-	uint32        i, newSize, newAllocSize;
-	Elem1007e9f0* pNewArray;
-	int32         bSlideDown;
-
-	bSlideDown = 1;
-	if (m_Cache.GetCacheSize() >= (m_Cache.GetWantedCache() * 2))
-	{
-		newSize = m_nElements - 1;
-		newAllocSize = newSize + m_Cache.GetWantedCache();
-		pNewArray = _AllocateTArray(newAllocSize, pAlloc);
-
-		if (pNewArray || newAllocSize == 0)
-		{
-			for (i = 0; i < index; i++)
-				pNewArray[i] = m_pArray[i];
-
-			for (i = index; i < m_nElements - 1; i++)
-				pNewArray[i] = m_pArray[i + 1];
-
-			_DeleteAndDestroyArray(pAlloc, GetNumAllocatedElements());
-			m_pArray = pNewArray;
-
-			m_Cache.SetCacheSize(m_Cache.GetWantedCache());
-			bSlideDown = 0;
-		}
-	}
-
-	if (bSlideDown)
-	{
-		m_Cache.SetCacheSize(m_Cache.GetCacheSize() + 1);
-
-		for (i = index; i < m_nElements - 1; i++)
-			m_pArray[i] = m_pArray[i + 1];
-	}
-
-	--m_nElements;
-}
-
-
-// ======================================================================= //
-//  0x1007f150  513 bytes -- CMoArray<T16>::Insert2
-//
-//  `index > m_nElements` returns FALSE; `GetCacheSize() == 0` sends the
-//  grow arm out of line (`je`) and the slide arm falls through; the
-//  grow arm's `lea 0x1(%eax,%edx,1)` is newSize + GetWantedCache() with
-//  newSize = m_nElements + 1 folded into the displacement; both arms meet
-//  at the single `incl 0x8(%ebx)` / `return TRUE`.
-// ======================================================================= //
-
-int32 Arr1007e9f0::sub_1007f150(uint32 index, const Elem1007e9f0& toInsert,
-                                IAllocator* pAlloc)
-{
-	Elem1007e9f0* pNewArray;
-	uint32        newSize, i;
-
-	if (index > m_nElements)
-		return 0;
-
-	newSize = m_nElements + 1;
-
-	if (m_Cache.GetCacheSize() == 0)
-	{
-		pNewArray = _AllocateTArray(newSize + m_Cache.GetWantedCache(), pAlloc);
-		if (!pNewArray)
-			return 0;
-
-		for (i = 0; i < index; i++)
-			pNewArray[i] = m_pArray[i];
-
-		for (i = index; i < m_nElements; i++)
-			pNewArray[i + 1] = m_pArray[i];
-
-		pNewArray[index] = toInsert;
-
-		if (m_pArray)
-		{
-			_DeleteAndDestroyArray(pAlloc, GetNumAllocatedElements());
-		}
-
-		m_Cache.SetCacheSize(m_Cache.GetWantedCache());
-		m_pArray = pNewArray;
-	}
-	else
-	{
-		for (i = m_nElements; i > index; i--)
-			m_pArray[i] = m_pArray[i - 1];
-
-		m_Cache.SetCacheSize(m_Cache.GetCacheSize() - 1);
-
-		m_pArray[index] = toInsert;
-	}
-
-	++m_nElements;
-
-	return 1;
-}
-
 
 // ======================================================================= //
 //  T = 4 bytes (pointer)

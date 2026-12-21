@@ -163,6 +163,12 @@ Elem10009ef0* C10009ef0::sub_10009ef0(uint32 nIndex)
 //     front of a per-element initialiser, which is where the shape comes
 //     from: these are two instantiations of one array-allocating template
 //     whose element here has nothing to initialise.
+//
+//  It is dynarray.h's CMoArray<uint32>::_AllocateTArray (BaseNew of a type
+//  with no constructor).  d3dbatch_moarray.cpp instantiates it.  The class
+//  below stays declared and is not defined: a different count of
+//  declarations can change how icl breaks ties in the other functions of
+//  this file (see d3dbatchd.cpp, 0x1001c450).
 // ======================================================================= //
 
 class C10009cc0
@@ -173,18 +179,6 @@ public:
 	uint32 m_nUnknown00;                                // +0x00, never read
 };
 
-void* C10009cc0::sub_10009cc0(uint32 nCount, IAllocator* pAllocator)
-{
-	void** pArray = (void**)pAllocator->Alloc(nCount * 4);
-	void** pRet;
-
-	if (pArray)
-		pRet = pArray;
-	else
-		pRet = LTNULL;
-
-	return pRet;
-}
 
 
 // ======================================================================= //

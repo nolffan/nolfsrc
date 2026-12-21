@@ -282,26 +282,10 @@ uint32* C100158b0::sub_100158b0()
 //  byte pointer, because a byte-pointer spelling would have to say `* 0x40`
 //  and that is a constant this file would then be inventing; the element
 //  width is a fact about the type.
+//
+//  0x1001c790 is dynarray.h's CMoArray<LTMatrix>::Get (sizeof(LTMatrix) is
+//  0x40).  wmoarray_os.cpp instantiates it; this file does not define it.
 // ======================================================================= //
-
-struct Elem1001c790                                     // 0x40 bytes
-{
-	uint8 m_Reserved00[0x40];
-};
-
-class C1001c790
-{
-public:
-	Elem1001c790* sub_1001c790(uint32 nIndex);          // 0x1001c790
-
-	uint32         m_n00;                               // +0x00
-	Elem1001c790*  m_pElements;                         // +0x04
-};
-
-Elem1001c790* C1001c790::sub_1001c790(uint32 nIndex)
-{
-	return &m_pElements[nIndex];
-}
 
 
 // ======================================================================= //
