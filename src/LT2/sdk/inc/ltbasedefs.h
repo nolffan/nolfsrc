@@ -84,7 +84,8 @@
 // (native/include/nolfcrt.h), and VC sees exactly the original code:
 // NOLF_DEFARG(x), a default argument on a function pointer, = x;
 // NOLF_CSTR(x), a CString passed through '...' (to sprintf), x;
-// NOLF_LVALUE(x), a temporary bound to a non-const reference, x.
+// NOLF_LVALUE(x), a temporary bound to a non-const reference, x;
+// NOLF_INLINE, inline.
 #ifndef NOLF_DEFARG
 #define NOLF_DEFARG(x) = x
 #endif
@@ -93,6 +94,11 @@
 #endif
 #ifndef NOLF_LVALUE
 #define NOLF_LVALUE(x) x
+#endif
+// NOLF_INLINE: inline to VC; out of line natively, where clang would not
+// emit the function for VC's explicit constructor call
+#ifndef NOLF_INLINE
+#define NOLF_INLINE inline
 #endif
 
 	#define DEFINE_HANDLE_TYPE(name) \

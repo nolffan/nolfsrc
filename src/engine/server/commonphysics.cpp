@@ -216,7 +216,7 @@ inline SPhysicsLT::SPhysicsLT(CServerMgr* pServerMgr)
 // /O1 still CALLS it from 0x1002d355 below and keeps the standalone copy,
 // while lithtech.exe's /O2 EXPANDS it into that caller (0x0046bbf0; there is
 // no standalone copy in lithtech.exe).
-inline CLTServer::CLTServer(CServerMgr* pServerMgr)
+NOLF_INLINE CLTServer::CLTServer(CServerMgr* pServerMgr)
 	: m_ModelLT(pServerMgr), m_PhysicsLT(pServerMgr), m_LightAnimLT(pServerMgr)
 {
 	m_pServerMgr   = pServerMgr;

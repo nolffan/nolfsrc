@@ -15,6 +15,11 @@
 
 cmake_minimum_required(VERSION 3.16)
 project(nolf_native C CXX)
+if(NOT CMAKE_BUILD_TYPE)
+    # optimised, as every Windows build is, with symbols for debugging
+    set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "" FORCE)
+endif()
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(NOLF_ARCH "x86" CACHE STRING "x86 (32-bit, retail layouts) or native (the host's own)")
 set(SRC ${CMAKE_CURRENT_SOURCE_DIR}/../src)
@@ -40,11 +45,20 @@ endif()
 # Visual C++ 6.0's C++: Microsoft extensions, templates checked only when
 # used, C++98. No _WIN32/WIN32/_WINDOWS: code that tests them takes its
 # non-Windows branch where it has one; the rest gets native/include/.
+# (the platform layer, new code, is compiled as today's C++: NOLF_PLAT)
+set(VC6_CXX "$<AND:$<COMPILE_LANGUAGE:CXX>,$<NOT:$<BOOL:$<TARGET_PROPERTY:NOLF_PLAT>>>>")
 set(NOLF_COMMON
-    -fms-extensions -fms-compatibility -fdelayed-template-parsing
+    # (C++ only: the C sources, zlib, are standard C)
+    $<$<BOOL:${VC6_CXX}>:-fms-extensions>
+    $<$<BOOL:${VC6_CXX}>:-fms-compatibility>
+    $<$<BOOL:${VC6_CXX}>:-fdelayed-template-parsing>
+    # Microsoft mode stops defining __GNUC__, which the C library's headers
+    # need (its optimised inline functions)
+    $<$<BOOL:${VC6_CXX}>:-fgnuc-version=4.2.1>
     # names VC6 allowed that are C++ keywords: 'or' (zNFA's token), 'export'
     # (a zNFA method)
-    -fno-operator-names -Dexport=nolf_export
+    $<$<BOOL:${VC6_CXX}>:-fno-operator-names>
+    -Dexport=nolf_export
     # VC's token pasting: '##' that forms no single token pastes nothing
     -Wno-invalid-token-paste
     # VC's address of a temporary (&LTVector(0, 0, 0) as an argument): it
@@ -225,8 +239,59 @@ set(LITHTECH_SRC
     ../server/worldbsp.cpp ../server/worldmodels.cpp ../server/worldsim.cpp worldtree.cpp clientmusic.cpp
     ../server/localdriver.cpp controlfile.cpp ../../modern/engine/p7_gamepad.cpp)
 list(TRANSFORM LITHTECH_SRC PREPEND ${LT}/)
-add_library(nolf_engine STATIC ${LITHTECH_SRC})
-target_include_directories(nolf_engine PRIVATE ${SRC}/LT2/sdk/inc ${SV} ${LT} ${SRC}/modern ${SRC}/nolfsrc)
+# Three sources compiled through native/emit/'s file of the same name,
+# which adds what the link aliases need from them (emit/README.md)
+foreach(f tcpqarray modchunk commonmodel)
+    list(FILTER LITHTECH_SRC EXCLUDE REGEX "/${f}\\.cpp$")
+    list(APPEND LITHTECH_SRC ${NATIVE}/emit/${f}.cpp)
+endforeach()
+list(APPEND LITHTECH_SRC ${NATIVE}/emit/engine_emit.cpp)
+# The engine's settings, shared by its two object libraries below.
+add_library(nolf_engine_opts INTERFACE)
+target_include_directories(nolf_engine_opts INTERFACE ${SRC}/LT2/sdk/inc ${SV} ${LT} ${SRC}/modern ${SRC}/nolfsrc)
 # The engine's wide strings are Windows' 16-bit ones: its own declarations
 # of the C runtime's wcs* functions are renamed to 16-bit versions
-target_compile_options(nolf_engine PRIVATE "SHELL:-include ${NATIVE}/include/nolfwchar16.h")
+target_compile_options(nolf_engine_opts INTERFACE "SHELL:-include ${NATIVE}/include/nolfwchar16.h")
+# No RTTI: the engine has no dynamic_cast, typeid or catch, and its vtables
+# are partly the link's (tools/mklink.py), which have no type info
+target_compile_options(nolf_engine_opts INTERFACE -fno-rtti)
+# No inlining: the link's aliases point at functions Visual C++ kept out of
+# line, which inlining would leave clang no copy of
+target_compile_options(nolf_engine_opts INTERFACE -fno-inline)
+
+# dmextra.cpp redeclares CLTDirectMusicMgr (clientmusic.h's class, only the
+# members it touches) and so emits a second vtable for it, which Visual
+# C++'s link folded away. Its copy is made weak, so clientmusic.cpp's, the
+# real one, is the one linked.
+list(FILTER LITHTECH_SRC EXCLUDE REGEX "/dmextra\\.cpp$")
+add_library(nolf_engine_obj OBJECT ${LITHTECH_SRC})
+target_link_libraries(nolf_engine_obj PRIVATE nolf_engine_opts)
+add_library(nolf_dmextra_obj OBJECT ${LT}/dmextra.cpp)
+target_link_libraries(nolf_dmextra_obj PRIVATE nolf_engine_opts)
+set(DMEXTRA_WEAK ${CMAKE_BINARY_DIR}/dmextra_weak.o)
+add_custom_command(
+    OUTPUT ${DMEXTRA_WEAK}
+    COMMAND ${CMAKE_OBJCOPY} --weaken-symbol=_ZTV17CLTDirectMusicMgr
+            $<TARGET_OBJECTS:nolf_dmextra_obj> ${DMEXTRA_WEAK}
+    DEPENDS nolf_dmextra_obj $<TARGET_OBJECTS:nolf_dmextra_obj>
+    COMMAND_EXPAND_LISTS)
+add_library(nolf_engine STATIC $<TARGET_OBJECTS:nolf_engine_obj> ${DMEXTRA_WEAK})
+set_target_properties(nolf_engine PROPERTIES LINKER_LANGUAGE CXX)
+
+# ---- 4. the platform layer (native/plat/) ---------------------------------------------------
+# What native/include/ declares, on SDL2: the C runtime's Microsoft names,
+# files, threads, modules and resources, the window and message loop,
+# DirectInput, COM. A shared library, so the engine and the two game
+# modules share one (one window, one set of handles).
+find_package(PkgConfig REQUIRED)
+if(NOLF_ARCH STREQUAL "x86" AND NOT DEFINED ENV{PKG_CONFIG_LIBDIR} AND EXISTS /usr/lib/i386-linux-gnu/pkgconfig)
+    # the 32-bit SDL2 (Debian/Ubuntu: libsdl2-dev:i386)
+    set(ENV{PKG_CONFIG_LIBDIR} /usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig)
+endif()
+pkg_check_modules(SDL2 REQUIRED IMPORTED_TARGET sdl2)
+file(GLOB PLAT_SRC ${NATIVE}/plat/*.cpp ${NATIVE}/plat/*.c)
+add_library(nolfplat SHARED ${PLAT_SRC})
+target_include_directories(nolfplat PRIVATE ${NATIVE}/plat)
+target_link_libraries(nolfplat PRIVATE PkgConfig::SDL2 pthread dl)
+# the platform layer is new code: today's C++
+set_target_properties(nolfplat PROPERTIES NOLF_PLAT ON CXX_STANDARD 17 POSITION_INDEPENDENT_CODE ON)

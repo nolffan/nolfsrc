@@ -158,6 +158,7 @@ NOLFCRT_EXTERN _PNH _set_new_handler(_PNH pHandler);
    Windows each expands to the original code (ltbasedefs.h's fallbacks). */
 #define NOLF_DEFARG(x)                  /* no default arguments on function pointers */
 #define NOLF_CSTR(x)    ((const char*)(x))  /* a CString through '...' */
+#define NOLF_INLINE                         /* out of line: see ltbasedefs.h */
 #ifdef __cplusplus
 template<class T> inline T& nolf_lvalue(const T& t) { return const_cast<T&>(t); }
 #define NOLF_LVALUE(x)  nolf_lvalue(x)      /* a temporary to a non-const reference */

@@ -45,6 +45,17 @@ their lines where `__LINE__` could reach a release binary.
 | lithshared libraries (StdLith, Lith, RezMgr, RegMgr, CryptMgr, MFCStub, ButeMgr, LithFontMgr, ltguimgr, GameSpy, zlib) | compile |
 | CShell (194 sources + `src/modern/cshell`) and Object (175 + the flex/bison parser + `src/modern/object`) | compile |
 | the engine: `lithtech.exe`'s 125 sources, `src/engine/server`'s it compiles in, the modern gamepad device | compile |
-| linking: the reconstruction's link-time aliases (`link/aliases.rsp`) and stand-in vtables (`link/vtables.txt`), reproduced for the ELF linker | next |
-| the platform layer (`plat/`: what `include/` declares, on SDL2 and POSIX) | after that |
-| running | after that |
+| linking: the reconstruction's link-time aliases (`link/aliases.rsp`) and stand-in vtables (`link/vtables.txt`), reproduced for the ELF linker | **done**: `tools/mklink.py` writes `out/native/link/`: 1,345 aliases (`nolf_aliases.ld`), the 56 vtables clang never emitted in its own layout with their deleting destructors (`nolf_vtables.S`, `nolf_thunks.c`), and a trap for each of the 18 functions nothing defines. `emit/` compiles the out-of-line copies the aliases point at. Every engine-internal name resolves |
+| the platform layer (`plat/`: what `include/` declares, on SDL2 and POSIX) | **compiles** (`libnolfplat.so`): the C runtime's Microsoft names, files with case-insensitive lookup, the registry as `nolf.reg`, threads and events, modules and PE resources, the window, message loop, keyboard, mouse and GDI. Still to write: DirectInput, COM, the Miles stubs (sound off at first), `main` |
+| running | next |
+
+Trying the engine's link so far (after `cmake --build out/native`):
+
+    B=out/native
+    python3 native/tools/mklink.py $B src/engine/lithtech/link/aliases.rsp \
+        src/engine/lithtech/link/vtables.txt $B/link $B/libnolf_engine.a \
+        $B/libnolf_rezmgr.a $B/libnolf_stdlith.a $B/libnolf_lith.a $B/libnolf_zlib.a
+
+It needs `python3`, `clang`, `flex`, `bison`, the 32-bit C++ libraries
+(`g++-multilib`) and the 32-bit SDL2 (`libsdl2-dev:i386`), and the `tools/`
+submodule (`git submodule update --init tools`).
