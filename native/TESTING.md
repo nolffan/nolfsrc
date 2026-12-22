@@ -25,6 +25,9 @@ any Ubuntu 24.04).
 
     git clone -b android-port https://github.com/GenWorldOfficial/nolfsrc-android
     cd nolfsrc-android
+    # the submodules are listed by SSH address; this fetches them over HTTPS
+    # instead, with no GitHub key needed
+    git config --global url."https://github.com/".insteadOf "git@github.com:"
     git submodule update --init tools
     cmake -S native -B out/native -G Ninja -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
     cmake --build out/native
