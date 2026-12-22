@@ -24,11 +24,19 @@ typedef const GUID& REFCLSID;
 #define COINIT_MULTITHREADED    0x0
 #define COINIT_APARTMENTTHREADED 0x2
 
-#define STDMETHODCALLTYPE
-#define STDMETHOD(method)       virtual HRESULT method
-#define STDMETHOD_(type, method) virtual type method
-#define STDMETHODIMP            HRESULT
-#define STDMETHODIMP_(type)     type
+/* cdecl with the object as first argument: what a method is in the system's
+   C++ on 32-bit x86, and asked for in Microsoft's (its default is
+   thiscall), so interfaces cross between the two */
+#if defined(__i386__)
+#define NOLF_METHOD             __attribute__((cdecl))
+#else
+#define NOLF_METHOD
+#endif
+#define STDMETHODCALLTYPE       NOLF_METHOD
+#define STDMETHOD(method)       virtual NOLF_METHOD HRESULT method
+#define STDMETHOD_(type, method) virtual NOLF_METHOD type method
+#define STDMETHODIMP            HRESULT NOLF_METHOD
+#define STDMETHODIMP_(type)     type NOLF_METHOD
 #define PURE                    = 0
 #define THIS_
 #define THIS
@@ -36,9 +44,9 @@ typedef const GUID& REFCLSID;
 #define DECLARE_INTERFACE_(iface, base)     struct iface : public base
 
 struct IUnknown {
-    virtual HRESULT QueryInterface(REFIID riid, void** ppvObject) = 0;
-    virtual ULONG   AddRef() = 0;
-    virtual ULONG   Release() = 0;
+    virtual NOLF_METHOD HRESULT QueryInterface(REFIID riid, void** ppvObject) = 0;
+    virtual NOLF_METHOD ULONG   AddRef() = 0;
+    virtual NOLF_METHOD ULONG   Release() = 0;
 };
 typedef IUnknown* LPUNKNOWN;
 NOLFCOM_EXTERN const GUID IID_IUnknown;

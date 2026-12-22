@@ -288,11 +288,7 @@ public:
 class IClientShellQ2B
 {
 public:
-	virtual void _p00()=0;
-#ifdef NOLF_NATIVE
-	virtual void nolf_dtor2_() {}	// the destructor's second slot: Visual C++ gives it one, the Itanium ABI two (native/tools/vtaudit.py)
-#endif
-	virtual void _p04()=0; virtual void _p08()=0;
+	virtual void _p00()=0; virtual void _p04()=0; virtual void _p08()=0;
 	virtual void _p0c()=0; virtual void _p10()=0; virtual void _p14()=0;
 	virtual void _p18()=0;
 	virtual void PreLoadWorld(char* pWorldName)=0;                       // 0x1c
@@ -1332,9 +1328,6 @@ public:
 	CAbstractIOQ11() { m_nRefCount = 0; }
 
 	virtual void _v00() = 0;
-#ifdef NOLF_NATIVE
-	virtual void nolf_dtor2_() {}	// the destructor's second slot: Visual C++ gives it one, the Itanium ABI two (native/tools/vtaudit.py)
-#endif
 	virtual void AddRef() = 0;
 	virtual void Release() = 0;
 	virtual void _v0c() = 0;

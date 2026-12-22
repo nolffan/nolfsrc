@@ -339,9 +339,6 @@ public:
 	virtual BOOLRz48   Open(const char* sFileName, BOOLRz48 bReadOnly,
 	                        BOOLRz48 bCreateNew) = 0;                 // slot 0
 	virtual BOOLRz48   Close() = 0;                                   // slot 1
-#ifdef NOLF_NATIVE
-	virtual void nolf_dtor2_() {}	// the destructor's second slot: Visual C++ gives it one, the Itanium ABI two (native/tools/vtaudit.py)
-#endif
 	virtual DWORDRz48  Read(DWORDRz48 nFilePos, DWORDRz48 nPos,
 	                        DWORDRz48 nSize, void* pData) = 0;        // slot 2
 

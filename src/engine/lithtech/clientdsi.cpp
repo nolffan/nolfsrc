@@ -649,7 +649,11 @@ CShellFailed:
 
 void dsi_OnOutOfMemory()
 {
+#ifdef NOLF_NATIVE
+	longjmp(g_NativeMemoryJmp, 1);
+#else
 	longjmp(g_CluClientGlob.m_MemoryJmp, 1);
+#endif
 }
 
 

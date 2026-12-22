@@ -393,7 +393,7 @@ _PNH _set_new_handler(_PNH pHandler)
     return pOld;
 }
 
-extern "C" int _purecall(void)
+extern "C" int nolf_purecall(void)
 {
     plat_Log("nolf: pure virtual function called");
     abort();
@@ -405,4 +405,29 @@ extern "C" void nolf_unresolved(const char* pName)
 {
     plat_Log("nolf: called %s, which the engine does not define (see native/emit/README.md)", pName);
     abort();
+}
+
+// ---- files by the game's paths (nolfcrt.h) ---------------------------------------------------
+
+extern "C" FILE* nolf_fopen(const char* pName, const char* pMode)
+{
+    return pName ? fopen(plat_Path(pName).c_str(), pMode) : NULL;
+}
+extern "C" int nolf_access(const char* pName, int nMode) { return access(plat_Path(pName).c_str(), nMode); }
+extern "C" int nolf_unlink(const char* pName) { return unlink(plat_Path(pName).c_str()); }
+extern "C" int nolf_rename(const char* a, const char* b) { return rename(plat_Path(a).c_str(), plat_Path(b).c_str()); }
+extern "C" int nolf_chdir(const char* p) { return chdir(plat_Path(p).c_str()); }
+extern "C" int nolf_stat(const char* p, struct stat* s) { return stat(plat_Path(p).c_str(), s); }
+
+// operator new for the game's code (native/msrt/msrt.c): the memory, or the
+// handler asked for it again (_set_new_handler)
+extern "C" void* nolf_new(size_t n)
+{
+    for (;;)
+    {
+        if (void* p = malloc(n ? n : 1))
+            return p;
+        if (!s_pNewHandler || !s_pNewHandler(n))
+            return NULL;
+    }
 }

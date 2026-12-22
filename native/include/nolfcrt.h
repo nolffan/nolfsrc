@@ -121,6 +121,24 @@ NOLFCRT_EXTERN int      _findnext(intptr_t hFind, struct _finddata_t* pData);
 NOLFCRT_EXTERN int      _findclose(intptr_t hFind);
 
 
+/* the C runtime's file functions with the game's paths: in any case, with
+   backslashes, from the game directory (plat_Path, nolfplat_system.cpp).
+   The platform layer and the renderer give real paths. */
+NOLFCRT_EXTERN FILE* nolf_fopen(const char* pName, const char* pMode);
+NOLFCRT_EXTERN int   nolf_access(const char* pName, int nMode);
+NOLFCRT_EXTERN int   nolf_unlink(const char* pName);
+NOLFCRT_EXTERN int   nolf_rename(const char* pFrom, const char* pTo);
+NOLFCRT_EXTERN int   nolf_chdir(const char* pDir);
+NOLFCRT_EXTERN int   nolf_stat(const char* pName, struct stat* pStat);
+#ifndef NOLF_REALPATHS
+#define fopen               nolf_fopen
+#define access(p, m)        nolf_access(p, m)
+#define unlink(p)           nolf_unlink(p)
+#define rename(a, b)        nolf_rename(a, b)
+#define chdir(p)            nolf_chdir(p)
+#define stat(p, s)          nolf_stat(p, s)
+#endif
+
 /* multibyte strings: the game's text is single-byte, so these are the
    plain string functions */
 #define _mbstrlen(s)            strlen((const char*)(s))

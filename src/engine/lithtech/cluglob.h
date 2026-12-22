@@ -27,7 +27,11 @@ class  CluClientMgrView;
 struct CluClientGlob
 {
 	int               m_bWindowUp;           // 0x000  0x004b0ac0  1 while the pump runs
+#ifdef NOLF_NATIVE
+	int               m_MemoryJmpPad[16];    // 0x004  (this system's jmp_buf is larger: g_NativeMemoryJmp)
+#else
 	jmp_buf           m_MemoryJmp;           // 0x004  0x004b0ac4  the out-of-memory landing
+#endif
 	HWND__*           m_hMainWnd;            // 0x044  0x004b0b04
 	HINSTANCE__*      m_hInstance;           // 0x048  0x004b0b08
 	char*             m_pClassName;          // 0x04c  0x004b0b0c
@@ -59,6 +63,9 @@ struct CluClientGlob
 	char              m_ErrorString[0x924 - 0x730];   // 0x730  0x004b11f0 .. end
 };
 
+#ifdef NOLF_NATIVE
+extern jmp_buf g_NativeMemoryJmp;            // clientwin.cpp
+#endif
 extern CluClientGlob g_CluClientGlob;        // 0x004b0ac0
 
 #endif  // __CLUGLOB_H__

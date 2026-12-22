@@ -69,6 +69,11 @@ Done when: `make test`'s two levels (`T01S01`, `M03S01`) play through natively o
 
 ### M2. Native Linux, 64-bit
 
+(M1 compiles the game's C++ to Microsoft's ABI in ELF objects. The same
+target exists for 64-bit ARM and x86, and in it `long`, and so the engine's
+`uint32`, stays 32 bits: that part of this milestone goes away. Pointers
+still grow, which is the rest of it.)
+
 The layout work, on a desktop where it can be debugged.
 
 - **One set of struct definitions.** The renderer core reads the engine's
@@ -146,9 +151,8 @@ with the action), and no open-source player plays it correctly. Two ways:
 | OpenGL ES 3 backend for the renderer core (`src/modern/render/gles/gles_device.cpp`) | **done, tested off-device**: all of `rdev.h`. Fixed-function state kept by the backend and drawn with generated shaders, one per combination in use (up to four texture units with modulate/replace/combine, alpha test, linear fog); BGRA/RGBA/RGB/5:6:5 uploads converted to what GLES takes; push/pop of state; matrix stacks; multisampled antialiasing; screen reads from the back or the last presented frame. Depth clamping with `EXT_depth_clamp`, or in the shader without it; `rd_NearDepth` in the vertex shader, exact by 1/w and drawn once (`opengl.ren` draws such batches twice). Draws at the engine's mode and scales to the screen. `gles/run_test.sh`: 24 pixel checks, single-sampled and 4x, with and without the driver's depth clamp, all pass on Mesa's llvmpipe (OpenGL ES 3.2). Builds without warnings for arm64 |
 | `mrplatform.h` on Android (`gles/android_platform.cpp`) | done: the mode list from the screen's size, no mode switching |
 | Renderer core (`src/modern/render/mr_*.cpp`) on 64-bit | blocked on M2: its engine-struct mirrors are 32-bit; otherwise it needs `__stdcall` macros and a non-DirectDraw movie path |
-| M1: native Linux, 32-bit (`native/`) | **builds, links and starts**: the engine, CShell and Object compiled with clang `-m32`; the reconstruction's link reproduced for ELF (`native/tools/mklink.py`); the platform layer on SDL2 (`native/plat/`: files, threads, modules, window and input, DirectInput, silent Miles, no DirectMusic); the renderer on the GLES backend. Next: playtesting with game data (`native/TESTING.md`), then sound (OpenMiles) |
+| M1: native Linux, 32-bit (`native/`) | **builds, links and starts**: the engine, CShell and Object compiled with clang to Microsoft's C++ ABI in ELF objects (class layouts and vtable slots as the reconstruction has them; `native/README.md`), linked by the reconstruction's own lists (`native/tools/mklink.py`); the platform layer on SDL2 (`native/plat/`: files, threads, modules, window and input, DirectInput, silent Miles, no DirectMusic); the renderer on the GLES backend. Next: playtesting with game data (`native/TESTING.md`), then sound (OpenMiles) |
 | M1: the engine | **compiles**: all 125 of `lithtech.exe`'s sources |
-| M1: link (the reconstruction's alias and vtable lists, for ELF), platform layer, run | next |
 | Everything else | M1 to M5 above |
 
 ## Building and testing what exists

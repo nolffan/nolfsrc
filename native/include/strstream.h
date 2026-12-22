@@ -1,6 +1,5 @@
-/* strstream.h; see iostream.h */
+/* strstream.h -- VC6's old iostreams: see nolfios.h */
 #ifndef NOLF_STRSTREAM_H
 #define NOLF_STRSTREAM_H
-#include <strstream>
 #include "nolfios.h"
 #endif

@@ -63,6 +63,8 @@ void DebugBreak(void)
 int MessageBox(HWND, const char* pText, const char* pCaption, UINT nType)
 {
     plat_Log("[%s] %s", pCaption ? pCaption : "", pText ? pText : "");
+    if (getenv("NOLF_NOMSGBOX"))            // tests: nobody to press OK
+        return (nType & 0x0F) == MB_YESNO ? IDYES : IDOK;
     Uint32 flags = (nType & 0xF0) == MB_ICONSTOP ? SDL_MESSAGEBOX_ERROR :
                    (nType & 0xF0) == MB_ICONEXCLAMATION ? SDL_MESSAGEBOX_WARNING : SDL_MESSAGEBOX_INFORMATION;
     // Yes/no and the like get buttons; the answer is the first one's
@@ -105,24 +107,109 @@ static thread_local DWORD s_nLastError;
 DWORD GetLastError(void) { return s_nLastError; }
 void  SetLastError(DWORD n) { s_nLastError = n; }
 
-DWORD FormatMessage(DWORD nFlags, LPCVOID pSource, DWORD nId, DWORD, char* pBuf, DWORD nSize, va_list*)
+// The message table's inserts: %1..%99, each with an optional printf format
+// between exclamation marks (%1!s!, %2!d!, %1!0.2f! as the game's CRes.dll
+// has them), %n a line break, %% %! %. %0. Every argument is one 32-bit
+// word, as the caller's va_list (or array, FORMAT_MESSAGE_ARGUMENT_ARRAY)
+// has them; "*" widths are not used by the game.
+static std::string plat_ExpandMessage(const char* p, const DWORD_PTR* pArgs)
 {
-    char tmp[512];
+    std::string out;
+    for (; *p; p++)
+    {
+        if (*p != '%')
+        {
+            out += *p;
+            continue;
+        }
+        p++;
+        if (!*p)
+            break;
+        if (*p == '0')
+            break;                      // ends the message, no line break
+        if (*p >= '1' && *p <= '9')
+        {
+            int n = *p - '0';
+            if (p[1] >= '0' && p[1] <= '9')
+                n = n * 10 + (*++p - '0');
+            std::string fmt = "s";
+            if (p[1] == '!')
+                if (const char* e = strchr(p + 2, '!'))
+                {
+                    fmt.assign(p + 2, e);
+                    p = e;
+                }
+            if (!pArgs || fmt.empty())
+                continue;
+            DWORD_PTR v = pArgs[n - 1];
+            char tmp[2048];
+            char c = fmt[fmt.size() - 1];
+            // Windows' size prefixes mean nothing for one word
+            while (fmt.size() > 1 && strchr("hlLwI", fmt[fmt.size() - 2]))
+                fmt.erase(fmt.size() - 2, 1);
+            fmt = "%" + fmt;
+            if (c == 's' || c == 'S')
+                snprintf(tmp, sizeof(tmp), fmt.c_str(), v ? (const char*)v : "(null)");
+            else if (strchr("diuxXoc", c))
+                snprintf(tmp, sizeof(tmp), fmt.c_str(), (int)v);
+            else if (strchr("feEgG", c))
+            {
+                // a double's two words, from this argument on
+                double d;
+                memcpy(&d, &pArgs[n - 1], sizeof(d));
+                snprintf(tmp, sizeof(tmp), fmt.c_str(), d);
+            }
+            else
+                snprintf(tmp, sizeof(tmp), "%p", (void*)v);
+            out += tmp;
+        }
+        else if (*p == 'n')
+            out += "\r\n";
+        else if (*p == 'r')
+            out += '\r';
+        else if (*p == 't')
+            out += '\t';
+        else if (*p == 'b')
+            out += ' ';
+        else
+            out += *p;
+    }
+    return out;
+}
+
+DWORD FormatMessage(DWORD nFlags, LPCVOID pSource, DWORD nId, DWORD, char* pBuf, DWORD nSize, va_list* pArgs)
+{
+    std::string tmp;
     if (nFlags & FORMAT_MESSAGE_FROM_STRING)
-        snprintf(tmp, sizeof(tmp), "%s", pSource ? (const char*)pSource : "");
+    {
+        const char* src = pSource ? (const char*)pSource : "";
+        const DWORD_PTR* args = NULL;
+        if (pArgs && !(nFlags & FORMAT_MESSAGE_IGNORE_INSERTS))
+        {
+            if (nFlags & FORMAT_MESSAGE_ARGUMENT_ARRAY)
+                args = (const DWORD_PTR*)pArgs;
+#if defined(__i386__)
+            else
+                args = *(const DWORD_PTR**)pArgs;   // i386's va_list points at the words
+#endif
+        }
+        tmp = plat_ExpandMessage(src, args);
+    }
+    else if (nFlags & FORMAT_MESSAGE_FROM_HMODULE)
+        return 0;                       // no message tables: the caller falls back to LoadString
     else
-        snprintf(tmp, sizeof(tmp), "error %u", (unsigned)nId);
-    size_t n = strlen(tmp);
+        tmp = "error " + std::to_string((unsigned)nId);
+    size_t n = tmp.size();
     if (nFlags & FORMAT_MESSAGE_ALLOCATE_BUFFER)
     {
         char* p = (char*)malloc(n + 1);
-        memcpy(p, tmp, n + 1);
+        memcpy(p, tmp.c_str(), n + 1);
         *(char**)pBuf = p;
         return (DWORD)n;
     }
     if (!pBuf || !nSize)
         return 0;
-    snprintf(pBuf, nSize, "%s", tmp);
+    snprintf(pBuf, nSize, "%s", tmp.c_str());
     return (DWORD)strlen(pBuf);
 }
 

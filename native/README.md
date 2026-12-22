@@ -33,7 +33,11 @@ It was written for Visual C++ 6.0 on Windows. What clang needs instead:
 | Winsock's `in_addr` (`sin_addr.S_un.S_un_b.s_b1`) | `include/nolfsock.h` declares Winsock's own structs (the same bytes as the system's) and never includes `<netinet/in.h>` |
 | DirectInput, COM's `IUnknown` | `include/dinput.h`, `include/nolfcom.h`: DirectInput 5's interfaces, to be implemented over SDL |
 | the engine's 16-bit wide strings (`wcslen` on `uint16`) | `include/nolfwchar16.h` renames them to 16-bit versions |
-| `__stdcall`, `__cdecl`, `__fastcall` | one convention for everything (`-D__stdcall=` ...) |
+| the C++ ABI: class layouts, vtable slots, `thiscall`, names | Microsoft's own, in ELF objects: clang's `i686-pc-windows-msvc-elf` target. The reconstruction describes the engine's classes at Visual C++'s vtable slots, separately in each file, and the renderer calls by slot number; the Itanium ABI's two-slot destructors would shift every one of them |
+| `__stdcall` functions and COM methods | `cdecl` on both sides (`-D__stdcall=__cdecl`, `nolfcom.h`), so they cross to the platform layer, which is of the system's ABI |
+| VC6's iostreams | `include/nolfios.h`: a small implementation of its own (the system's C++ library is of the other ABI) |
+| `fopen`, `stat`, ... on `nolf.rez` where the file is `NOLF.REZ` | `include/nolfcrt.h` sends them through the platform layer's path lookup |
+| Visual C++'s runtime helpers (`_chkstk`, `_alldiv`, `_setjmp3`), `operator new` | `msrt/` |
 
 Every edit to `src/` keeps the Windows build's code as it was. Edits keep
 their lines where `__LINE__` could reach a release binary.
@@ -45,26 +49,17 @@ their lines where `__LINE__` could reach a release binary.
 | lithshared libraries (StdLith, Lith, RezMgr, RegMgr, CryptMgr, MFCStub, ButeMgr, LithFontMgr, ltguimgr, GameSpy, zlib) | compile |
 | CShell (194 sources + `src/modern/cshell`) and Object (175 + the flex/bison parser + `src/modern/object`) | compile |
 | the engine: `lithtech.exe`'s 125 sources, `src/engine/server`'s it compiles in, the modern gamepad device | compile |
-| linking: the reconstruction's link-time aliases (`link/aliases.rsp`) and stand-in vtables (`link/vtables.txt`), reproduced for the ELF linker | **done**: `tools/mklink.py` writes `out/native/link/`: 1,345 aliases (`nolf_aliases.ld`), the 56 vtables clang never emitted in its own layout with their deleting destructors (`nolf_vtables.S`, `nolf_thunks.c`), and a trap for each of the 18 functions nothing defines. `emit/` compiles the out-of-line copies the aliases point at. Every engine-internal name resolves |
+| linking: the reconstruction's link-time aliases (`link/aliases.rsp`) and vtables (`link/vtables.txt`) | **done**: the objects have Visual C++'s names, so the lists apply as they are; `tools/mklink.py` respells the names for the ELF linker (`?` as `$`, `@` as `.`) and writes each link's script and tables (`out/native/link/*/`, with a `report.txt`) |
 | the platform layer (`plat/`: what `include/` declares, on SDL2 and POSIX) | **done for a first run** (`libnolfplat.so`): the C runtime's Microsoft names, files with case-insensitive lookup, the registry as `nolf.reg`, threads and events, modules (the game modules and the renderer as shared libraries, PE resources from the Windows files), the window, message loop, keyboard, mouse and GDI, DirectInput's keyboard and mouse, COM (no DirectMusic: no music), Miles (silent: no sound yet) |
 | the renderer | `libnolf_render.so`: the modern renderer core on `gles.ren`'s OpenGL ES 3 backend, on the SDL window (`src/modern/render/gles/sdl_platform.cpp`), the same backend as the Android build; every `.ren` the engine names loads it |
 | the program | **links and starts**: `nolf` (`main.cpp`, the engine, the generated link) and the game modules `libnolf_cshell.so`, `libnolf_object.so`. Run from the Windows build's game directory: `TESTING.md` |
 | playing | next: testing with game data |
 
-Checking the reconstruction's class views (`tools/vtaudit.py out/native '\.cpp$'`):
-each file describes the classes it calls with their virtual functions in
-Visual C++'s slots, and Visual C++ gives a destructor one slot where the
-Itanium ABI gives it two; a view that stands one placeholder for it gets
-a second slot natively (`nolf_dtor2_`, under `NOLF_NATIVE`). What the tool
-still lists is explained in its commit (names only, or tables never called
-through).
+Two checks to run after changing headers or views:
 
-Trying the engine's link so far (after `cmake --build out/native`):
-
-    B=out/native
-    python3 native/tools/mklink.py $B src/engine/lithtech/link/aliases.rsp \
-        src/engine/lithtech/link/vtables.txt $B/link $B/libnolf_engine.a \
-        $B/libnolf_rezmgr.a $B/libnolf_stdlith.a $B/libnolf_lith.a $B/libnolf_zlib.a
+    python3 native/tools/offaudit.py out/native     # fields against the retail offsets the source notes
+    python3 native/tools/odraudit.py out/native/libnolf_{engine,rezmgr,stdlith_engine,lith,zlib}.a
+                                                    # one name, different bodies (needs pyelftools)
 
 It needs `python3`, `clang`, `flex`, `bison`, the 32-bit C++ libraries
 (`g++-multilib`) and the 32-bit SDL2 (`libsdl2-dev:i386`), and the `tools/`

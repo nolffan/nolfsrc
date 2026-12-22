@@ -810,6 +810,7 @@ NOLFWIN_EXTERN HPEN     CreatePen(int nStyle, int nWidth, COLORREF c);
 #define FORMAT_MESSAGE_ALLOCATE_BUFFER 0x00000100
 #define FORMAT_MESSAGE_IGNORE_INSERTS  0x00000200
 #define FORMAT_MESSAGE_FROM_STRING     0x00000400
+#define FORMAT_MESSAGE_FROM_HMODULE    0x00000800
 #define FORMAT_MESSAGE_FROM_SYSTEM     0x00001000
 #define FORMAT_MESSAGE_ARGUMENT_ARRAY  0x00002000
 #define LANG_NEUTRAL            0x00
@@ -844,7 +845,8 @@ NOLFWIN_EXTERN BOOL    GetUserName(char* pBuf, LPDWORD pSize);
 
 /* ---- threads and synchronisation (nolfplat_thread.cpp) ------------------------------------- */
 
-typedef struct _CRITICAL_SECTION { void* pImpl; } CRITICAL_SECTION, *LPCRITICAL_SECTION;
+/* Windows' size (24 bytes on x86): the engine's objects embed it */
+typedef struct _CRITICAL_SECTION { void* pImpl; void* nPad[5]; } CRITICAL_SECTION, *LPCRITICAL_SECTION;
 NOLFWIN_EXTERN void  InitializeCriticalSection(CRITICAL_SECTION* p);
 NOLFWIN_EXTERN void  DeleteCriticalSection(CRITICAL_SECTION* p);
 NOLFWIN_EXTERN void  EnterCriticalSection(CRITICAL_SECTION* p);

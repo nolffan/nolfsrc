@@ -15,7 +15,8 @@
 #include <string>
 #include <unistd.h>
 
-int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, char* pCmdLine, int nShowCmd);
+// (clang gives WinMain Windows' convention in this target, whatever it says)
+extern "C" __attribute__((stdcall)) int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, char* pCmdLine, int nShowCmd);
 
 // the platform layer's (native/plat): a game-directory path in any case
 std::string plat_Path(const char* pWin);

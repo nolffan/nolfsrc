@@ -17,7 +17,8 @@ cmake_minimum_required(VERSION 3.16)
 project(nolf_native C CXX ASM)
 # everything position-independent: the game modules are shared libraries
 # built from the same static libraries as the program
-set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+# (the flags are below: clang's Windows targets refuse -fPIC)
+set(CMAKE_POSITION_INDEPENDENT_CODE OFF)
 if(NOT CMAKE_BUILD_TYPE)
     # optimised, as every Windows build is, with symbols for debugging
     set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "" FORCE)
@@ -48,38 +49,79 @@ endif()
 # Visual C++ 6.0's C++: Microsoft extensions, templates checked only when
 # used, C++98. No _WIN32/WIN32/_WINDOWS: code that tests them takes its
 # non-Windows branch where it has one; the rest gets native/include/.
-# (the platform layer, new code, is compiled as today's C++: NOLF_PLAT)
+#
+# And Microsoft's C++ ABI, in ELF objects (clang's windows-msvc-elf target).
+# The reconstruction describes the engine's classes at Visual C++'s layout
+# and vtable slots, over and over (each file has its own views of what it
+# calls, and the renderer calls by slot number); only that ABI makes them
+# all right: a destructor is one vtable slot, not the Itanium ABI's two.
+# The names are then Visual C++'s too, so the engine's own link lists apply
+# (tools/mklink.py). `long` stays 32 bits in it on 64-bit machines as well.
+# What crosses to code of the system's ABI is C functions, and interfaces
+# whose methods are cdecl (nolfcom.h's STDMETHOD).
+#
+# The platform layer and the renderer, new code, are today's C++ for this
+# system: NOLF_PLAT.
 set(VC6_CXX "$<AND:$<COMPILE_LANGUAGE:CXX>,$<NOT:$<BOOL:$<TARGET_PROPERTY:NOLF_PLAT>>>>")
-set(NOLF_COMMON
-    # (C++ only: the C sources, zlib, are standard C)
-    $<$<BOOL:${VC6_CXX}>:-fms-extensions>
-    $<$<BOOL:${VC6_CXX}>:-fms-compatibility>
-    $<$<BOOL:${VC6_CXX}>:-fdelayed-template-parsing>
-    # Microsoft mode stops defining __GNUC__, which the C library's headers
-    # need (its optimised inline functions)
-    $<$<BOOL:${VC6_CXX}>:-fgnuc-version=4.2.1>
-    # names VC6 allowed that are C++ keywords: 'or' (zNFA's token), 'export'
-    # (a zNFA method)
-    $<$<BOOL:${VC6_CXX}>:-fno-operator-names>
+if(NOT NOLF_ARCH STREQUAL "x86")
+    message(FATAL_ERROR "only NOLF_ARCH=x86 so far (docs/ANDROID.md, M2)")
+endif()
+execute_process(COMMAND ${CMAKE_CXX_COMPILER} -m32 -E -x c++ -v /dev/null
+    ERROR_VARIABLE cxxv OUTPUT_QUIET)
+string(REGEX MATCH "search starts here:\n(.*)\nEnd of search list" _ "${cxxv}")
+string(REGEX MATCHALL "/[^\n]+" SYSINC "${CMAKE_MATCH_1}")
+set(MS_FLAGS --target=i686-pc-windows-msvc-elf
+    # the system it runs on is still Linux, for the C library's headers
+    -U_WIN32 -U_MSC_VER -D__linux__ -D__gnu_linux__ -D__ELF__ -nostdinc++ -nostdlibinc)
+foreach(d ${SYSINC})
+    if(NOT d MATCHES "/c\\+\\+/")
+        list(APPEND MS_FLAGS "SHELL:-isystem ${d}")
+    endif()
+endforeach()
+list(APPEND MS_FLAGS
+    -fms-extensions -fms-compatibility -fdelayed-template-parsing
+    # Microsoft mode stops defining __GNUC__, which the C library's headers need
+    -fgnuc-version=4.2.1
+    # names VC6 allowed that are C++ keywords: 'or' (zNFA's token)
+    -fno-operator-names
+    # neither works in this target, and nothing relies on them (StdLith's
+    # file classes throw, which nothing catches: NO_EXCEPTIONS)
+    -fno-rtti -fno-exceptions
+    -fno-threadsafe-statics
+    # Linux's stack alignment, which the C library's code relies on
+    -mstack-alignment=16
+    # position-independent, for the game modules (the driver refuses -fPIC here)
+    "SHELL:-Xclang -mrelocation-model -Xclang pic -Xclang -pic-level -Xclang 2"
+    -gdwarf-4
+    # one convention for functions and COM methods alike; the default for
+    # methods is thiscall, as Visual C++'s
+    -D__stdcall=__cdecl -D_stdcall=__cdecl -D_cdecl=__cdecl)
+set(NOLF_COMMON)
+foreach(f ${MS_FLAGS})
+    list(APPEND NOLF_COMMON "$<${VC6_CXX}:${f}>")
+endforeach()
+list(APPEND NOLF_COMMON
+    # this system's C and C++: Windows' conventions mean nothing in it but
+    # thiscall, which the renderer calls the engine's methods with
+    $<$<NOT:${VC6_CXX}>:-D__stdcall=>
+    $<$<NOT:${VC6_CXX}>:-D__cdecl=>
+    $<$<NOT:${VC6_CXX}>:-D__fastcall=>
+    "$<$<NOT:${VC6_CXX}>:-D__thiscall=__attribute__((thiscall))>"
+    $<$<NOT:${VC6_CXX}>:-fPIC>
     -Dexport=nolf_export
     # VC's token pasting: '##' that forms no single token pastes nothing
     -Wno-invalid-token-paste
     # VC's address of a temporary (&LTVector(0, 0, 0) as an argument): it
     # lives to the end of the call, as in VC
     -Wno-address-of-temporary
-    # one calling convention: every caller and callee is compiled here, and
-    # Windows' conventions mean nothing off x86
-    -D__stdcall= -D_stdcall= -D__cdecl= -D_cdecl= -D__fastcall= -D_fastcall= -D__thiscall=
     -fno-strict-aliasing -fwrapv -fsigned-char -funsigned-bitfields
     "SHELL:-ivfsoverlay ${OVERLAY}"
     # what Microsoft's stdlib.h and string.h declare (stricmp, _MAX_PATH, ...)
     "$<$<COMPILE_LANGUAGE:C,CXX>:SHELL:-include ${NATIVE}/include/nolfcrt.h>"
+    -m32 -msse2 -mfpmath=sse
     -w)
-if(NOLF_ARCH STREQUAL "x86")
-    list(APPEND NOLF_COMMON -m32 -msse2 -mfpmath=sse)
-    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -m32")
-    set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -m32")
-endif()
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -m32")
+set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -m32")
 set(CMAKE_CXX_STANDARD 98)
 set(CMAKE_CXX_EXTENSIONS ON)
 add_compile_options(${NOLF_COMMON})
@@ -110,8 +152,22 @@ nolf_lib(nolf_stdlith
             ${LS}/stdlith/goodlinklist.cpp ${LS}/stdlith/helpers.cpp ${LS}/stdlith/l_allocator.cpp
             ${LS}/stdlith/linklist.cpp ${LS}/stdlith/lithexception.cpp ${LS}/stdlith/memory.cpp
             ${LS}/stdlith/memoryio.cpp ${LS}/stdlith/stringholder.cpp ${LS}/stdlith/struct_bank.cpp
-            ${LS}/stdlith/sys/win/compressedio.cpp
-    INCLUDES ${LT2LS}/stdlith ${LT2LS}/lith ${LS}/stdlith ${LS}/stdlith/sys/win ${LS}/zlib)
+    INCLUDES ${LT2LS}/stdlith ${LT2LS}/lith ${LS}/stdlith ${LS}/stdlith/sys/win ${LS}/zlib
+    # (compressedio.cpp, which nothing uses, is left out: it needs exceptions)
+    DEFINES NO_EXCEPTIONS)
+
+# The engine's own copy of it: StdLith and the engine each have a
+# CAbstractIO (files; reference-counted streams) and a CMoArray/GenList
+# (different virtuals), one name each. Visual C++'s link kept them apart
+# by expanding them in place; emitted out of line (-fno-inline) they would
+# be merged (tools/odraudit.py), so StdLith's are renamed for the engine.
+nolf_lib(nolf_stdlith_engine
+    SOURCES ${LS}/stdlith/abstractio.cpp ${LS}/stdlith/dynarray.cpp ${LS}/stdlith/fileio.cpp
+            ${LS}/stdlith/goodlinklist.cpp ${LS}/stdlith/helpers.cpp ${LS}/stdlith/l_allocator.cpp
+            ${LS}/stdlith/linklist.cpp ${LS}/stdlith/lithexception.cpp ${LS}/stdlith/memory.cpp
+            ${LS}/stdlith/memoryio.cpp ${LS}/stdlith/stringholder.cpp ${LS}/stdlith/struct_bank.cpp
+    INCLUDES ${LT2LS}/stdlith ${LT2LS}/lith ${LS}/stdlith ${LS}/stdlith/sys/win ${LS}/zlib
+    DEFINES NO_EXCEPTIONS CAbstractIO=CAbstractIOStdLith CMoArray=CMoArrayStdLith GenList=GenListStdLith)
 
 nolf_lib(nolf_cryptmgr
     SOURCES ${LS}/CryptMgr/cryptmgr.cpp ${LS}/CryptMgr/blowfish.cpp
@@ -248,38 +304,19 @@ foreach(f tcpqarray modchunk commonmodel)
     list(FILTER LITHTECH_SRC EXCLUDE REGEX "/${f}\\.cpp$")
     list(APPEND LITHTECH_SRC ${NATIVE}/emit/${f}.cpp)
 endforeach()
-list(APPEND LITHTECH_SRC ${NATIVE}/emit/engine_emit.cpp)
-# The engine's settings, shared by its two object libraries below.
+list(APPEND LITHTECH_SRC ${NATIVE}/emit/engine_emit.cpp ${NATIVE}/emit/jmpbuf.cpp)
+# The engine's settings.
 add_library(nolf_engine_opts INTERFACE)
 target_include_directories(nolf_engine_opts INTERFACE ${SRC}/LT2/sdk/inc ${SV} ${LT} ${SRC}/modern ${SRC}/nolfsrc)
 # The engine's wide strings are Windows' 16-bit ones: its own declarations
 # of the C runtime's wcs* functions are renamed to 16-bit versions
 target_compile_options(nolf_engine_opts INTERFACE "SHELL:-include ${NATIVE}/include/nolfwchar16.h")
-# No RTTI: the engine has no dynamic_cast, typeid or catch, and its vtables
-# are partly the link's (tools/mklink.py), which have no type info
-target_compile_options(nolf_engine_opts INTERFACE -fno-rtti)
 # No inlining: the link's aliases point at functions Visual C++ kept out of
 # line, which inlining would leave clang no copy of
 target_compile_options(nolf_engine_opts INTERFACE -fno-inline)
 
-# dmextra.cpp redeclares CLTDirectMusicMgr (clientmusic.h's class, only the
-# members it touches) and so emits a second vtable for it, which Visual
-# C++'s link folded away. Its copy is made weak, so clientmusic.cpp's, the
-# real one, is the one linked.
-list(FILTER LITHTECH_SRC EXCLUDE REGEX "/dmextra\\.cpp$")
-add_library(nolf_engine_obj OBJECT ${LITHTECH_SRC})
-target_link_libraries(nolf_engine_obj PRIVATE nolf_engine_opts)
-add_library(nolf_dmextra_obj OBJECT ${LT}/dmextra.cpp)
-target_link_libraries(nolf_dmextra_obj PRIVATE nolf_engine_opts)
-set(DMEXTRA_WEAK ${CMAKE_BINARY_DIR}/dmextra_weak.o)
-add_custom_command(
-    OUTPUT ${DMEXTRA_WEAK}
-    COMMAND ${CMAKE_OBJCOPY} --weaken-symbol=_ZTV17CLTDirectMusicMgr
-            $<TARGET_OBJECTS:nolf_dmextra_obj> ${DMEXTRA_WEAK}
-    DEPENDS nolf_dmextra_obj $<TARGET_OBJECTS:nolf_dmextra_obj>
-    COMMAND_EXPAND_LISTS)
-add_library(nolf_engine STATIC $<TARGET_OBJECTS:nolf_engine_obj> ${DMEXTRA_WEAK})
-set_target_properties(nolf_engine PROPERTIES LINKER_LANGUAGE CXX)
+add_library(nolf_engine STATIC ${LITHTECH_SRC})
+target_link_libraries(nolf_engine PRIVATE nolf_engine_opts)
 
 # ---- 4. the platform layer (native/plat/) ---------------------------------------------------
 # What native/include/ declares, on SDL2: the C runtime's Microsoft names,
@@ -297,7 +334,8 @@ add_library(nolfplat SHARED ${PLAT_SRC})
 target_include_directories(nolfplat PRIVATE ${NATIVE}/plat)
 target_link_libraries(nolfplat PRIVATE PkgConfig::SDL2 pthread dl)
 # the platform layer is new code: today's C++
-set_target_properties(nolfplat PROPERTIES NOLF_PLAT ON CXX_STANDARD 17 POSITION_INDEPENDENT_CODE ON)
+set_target_properties(nolfplat PROPERTIES NOLF_PLAT ON CXX_STANDARD 17)
+target_compile_definitions(nolfplat PRIVATE NOLF_REALPATHS)
 
 # ---- 5. the renderer (src/modern/render) ----------------------------------------------------
 # The modern renderer core on gles.ren's OpenGL ES 3 backend, drawing on
@@ -309,46 +347,66 @@ set(MR ${SRC}/modern/render)
 file(GLOB MR_SRC ${MR}/mr_*.cpp)
 list(FILTER MR_SRC EXCLUDE REGEX "/mr_window\\.cpp$")
 add_library(nolf_render SHARED ${MR_SRC} ${MR}/gles/gles_device.cpp ${MR}/gles/sdl_platform.cpp)
-set_target_properties(nolf_render PROPERTIES NOLF_PLAT ON CXX_STANDARD 17 POSITION_INDEPENDENT_CODE ON)
-target_compile_definitions(nolf_render PRIVATE NOLF_SDL)
+set_target_properties(nolf_render PROPERTIES NOLF_PLAT ON CXX_STANDARD 17)
+target_compile_definitions(nolf_render PRIVATE NOLF_SDL NOLF_REALPATHS)
 target_include_directories(nolf_render PRIVATE ${MR})
 target_link_libraries(nolf_render PRIVATE nolfplat PkgConfig::SDL2 PkgConfig::GLES)
 
 # ---- 6. the program and the game modules -------------------------------------------------------
-# The engine's link (tools/mklink.py, native/README.md) is generated from
-# the engine's archives, then `nolf` is linked from them: the generated
-# aliases script first (its EXTERNs are seen before the archives), the
-# engine whole, the lithshared libraries it uses, the platform layer.
+# tools/mklink.py copies the archives with names an ELF linker accepts, then
+# writes each link's aliases, vtables and traps from the reconstruction's
+# lists. msrt/ is the little that clang's Windows target calls from
+# Microsoft's runtime.
 set(LINK ${CMAKE_BINARY_DIR}/link)
-set(ENGINE_LIBS nolf_rezmgr nolf_stdlith nolf_lith nolf_zlib)
-add_custom_command(
-    OUTPUT ${LINK}/nolf_aliases.ld ${LINK}/nolf_vtables.S ${LINK}/nolf_thunks.c
-    COMMAND ${Python3_EXECUTABLE} ${NATIVE}/tools/mklink.py ${CMAKE_BINARY_DIR}
-            ${LT}/link/aliases.rsp ${LT}/link/vtables.txt ${LINK}
-            $<TARGET_FILE:nolf_engine> $<TARGET_FILE:nolf_rezmgr> $<TARGET_FILE:nolf_stdlith>
-            $<TARGET_FILE:nolf_lith> $<TARGET_FILE:nolf_zlib>
-    DEPENDS nolf_engine ${ENGINE_LIBS} ${NATIVE}/tools/mklink.py ${NATIVE}/tools/symnames.py
-            ${LT}/link/aliases.rsp ${LT}/link/vtables.txt
-    COMMENT "Generating the engine's link (tools/mklink.py)")
-add_executable(nolf ${NATIVE}/main.cpp ${LINK}/nolf_vtables.S ${LINK}/nolf_thunks.c)
-set_target_properties(nolf PROPERTIES NOLF_PLAT ON CXX_STANDARD 17
-    # the game modules and the renderer beside the program
-    BUILD_RPATH "$ORIGIN" INSTALL_RPATH "$ORIGIN")
-target_link_options(nolf PRIVATE ${LINK}/nolf_aliases.ld)
-target_link_libraries(nolf PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,nolf_engine>" ${ENGINE_LIBS}
-    nolfplat PkgConfig::SDL2 pthread dl)
-# the renderer is loaded at run time (LoadLibrary of a .ren); build it with the program
+set(MKLINK ${Python3_EXECUTABLE} ${NATIVE}/tools/mklink.py)
+set(GAME_LIBS nolf_ltguimgr nolf_lithfontmgr nolf_butemgr nolf_cryptmgr nolf_regmgr nolf_mfcstub
+    nolf_gamespy nolf_rezmgr nolf_stdlith nolf_lith nolf_zlib)
+set(ENGINE_LIBS nolf_rezmgr nolf_stdlith_engine nolf_lith nolf_zlib)
+foreach(l nolf_engine nolf_cshell nolf_object nolf_stdlith_engine ${GAME_LIBS})
+    add_custom_command(OUTPUT ${LINK}/lib${l}.a
+        COMMAND ${MKLINK} escape ${LINK} $<TARGET_FILE:${l}>
+        DEPENDS ${l} ${NATIVE}/tools/mklink.py)
+endforeach()
+
+# One program or module: MAIN linked whole, LIBS as needed.
+function(nolf_link target name main aliases vtables)
+    set(libs)
+    foreach(l ${ARGN})
+        list(APPEND libs ${LINK}/lib${l}.a)
+    endforeach()
+    set(d ${LINK}/${name})
+    set(deps)
+    if(NOT aliases STREQUAL "-")
+        set(deps ${aliases} ${vtables})
+    endif()
+    add_custom_command(OUTPUT ${d}/aliases.ld ${d}/tables.S
+        COMMAND ${MKLINK} link ${d} ${aliases} ${vtables} ${LINK}/lib${main}.a ${libs}
+        DEPENDS ${LINK}/lib${main}.a ${libs} ${NATIVE}/tools/mklink.py ${deps})
+    target_sources(${target} PRIVATE ${d}/tables.S ${NATIVE}/msrt/msrt.c ${NATIVE}/msrt/msrt_x86.S)
+    set_target_properties(${target} PROPERTIES NOLF_PLAT ON LINKER_LANGUAGE CXX CXX_STANDARD 17
+        LINK_DEPENDS "${d}/aliases.ld;${LINK}/lib${main}.a;${libs}"
+        # the other pieces are beside the program
+        BUILD_RPATH "$ORIGIN" INSTALL_RPATH "$ORIGIN")
+    target_link_options(${target} PRIVATE ${d}/aliases.ld)
+    target_link_libraries(${target} PRIVATE -Wl,--whole-archive ${LINK}/lib${main}.a -Wl,--no-whole-archive
+        -Wl,--start-group ${libs} -Wl,--end-group nolfplat pthread dl)
+endfunction()
+
+add_executable(nolf ${NATIVE}/main.cpp)
+nolf_link(nolf engine nolf_engine ${LT}/link/aliases.rsp ${LT}/link/vtables.txt ${ENGINE_LIBS})
+target_link_libraries(nolf PRIVATE PkgConfig::SDL2)
+target_link_options(nolf PRIVATE -no-pie)
+# loaded at run time (LoadLibrary): built with the program
 add_dependencies(nolf nolf_render nolf_cshell_so nolf_object_so)
 
 # CShell.dll and Object.lto as libnolf_cshell.so and libnolf_object.so
-# (the platform layer's LoadLibrary maps the names): each its own copy of
-# the lithshared libraries, as each DLL had, bound to it (-Bsymbolic).
-set(GAME_LIBS nolf_ltguimgr nolf_lithfontmgr nolf_butemgr nolf_cryptmgr nolf_regmgr nolf_mfcstub
-    nolf_gamespy nolf_rezmgr nolf_stdlith nolf_lith nolf_zlib)
+# (the platform layer's LoadLibrary maps the names): each with its own copy
+# of the lithshared libraries, as each DLL had, bound to it (-Bsymbolic).
 foreach(m cshell object)
     add_library(nolf_${m}_so SHARED ${NATIVE}/emit/empty.c)
-    set_target_properties(nolf_${m}_so PROPERTIES OUTPUT_NAME nolf_${m} LINKER_LANGUAGE CXX)
-    target_link_options(nolf_${m}_so PRIVATE -Wl,-Bsymbolic -Wl,--no-undefined)
-    target_link_libraries(nolf_${m}_so PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,nolf_${m}>"
-        -Wl,--start-group ${GAME_LIBS} -Wl,--end-group nolfplat pthread dl)
+    nolf_link(nolf_${m}_so ${m} nolf_${m} - - ${GAME_LIBS})
+    set_target_properties(nolf_${m}_so PROPERTIES OUTPUT_NAME nolf_${m})
+    target_link_options(nolf_${m}_so PRIVATE -Wl,-Bsymbolic -Wl,--no-undefined
+        # this target makes absolute references in code: relocated at load
+        -Wl,-z,notext)
 endforeach()
