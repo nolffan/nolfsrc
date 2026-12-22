@@ -439,7 +439,14 @@ CSoundDataView::CSoundDataView()
 // called here non-virtually because a destructor's calls always are.
 CSoundDataView::~CSoundDataView()
 {
+#ifdef NOLF_NATIVE
+	// Free is pure in this view; the class's table (link/vtables.txt) has the
+	// real one. Clang would call its own idea of the slot, the pure one.
+	CSoundDataView* volatile pThis = this;
+	pThis->Free();
+#else
 	Free();
+#endif
 }
 
 

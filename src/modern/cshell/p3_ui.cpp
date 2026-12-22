@@ -247,13 +247,17 @@ void P3_MenuArt(CScaleFX *pScaleFX)
 
 #ifdef NOLF_NATIVE
 // The native program also runs on the game's original data, whose layout
-// file does not have these menus.
-static LTBOOL P3_HasMenu(eFolderID eFolder)
+// file does not have these menus and whose archives do not have the models.
+static LTBOOL P3_HasMenu(eFolderID eFolder, char *szModel)
 {
-	return g_pLayoutMgr && g_pLayoutMgr->HasCustomValue(eFolder, "SinglePlayerPos");
+	if (!g_pLayoutMgr || !g_pLayoutMgr->HasCustomValue(eFolder, "SinglePlayerPos")) return LTFALSE;
+	ILTStream *pStream = LTNULL;
+	if (g_pLTClient->OpenFile(szModel, &pStream) != LT_OK || !pStream) return LTFALSE;
+	pStream->Release();
+	return LTTRUE;
 }
 #else
-#define P3_HasMenu(eFolder)		(LTTRUE)
+#define P3_HasMenu(eFolder, szModel)	(LTTRUE)
 #endif
 
 int P3_MainFolder(int nFolderID)
@@ -265,11 +269,11 @@ int P3_MainFolder(int nFolderID)
 	GetLocalTime(&st);
 
 	// 15 to 31 December, both included
-	if (st.wMonth == 12 && st.wDay >= 15 && P3_HasMenu(FOLDER_ID_MAIN_WINTER))
+	if (st.wMonth == 12 && st.wDay >= 15 && P3_HasMenu(FOLDER_ID_MAIN_WINTER, "Chars\\Models\\IntHero_Winter.abc"))
 		return FOLDER_ID_MAIN_WINTER;
 
 	// Fridays
-	if (st.wDayOfWeek == 5 && P3_HasMenu(FOLDER_ID_MAIN_CASUAL))
+	if (st.wDayOfWeek == 5 && P3_HasMenu(FOLDER_ID_MAIN_CASUAL, "Chars\\Models\\IntHero_Casual.abc"))
 		return FOLDER_ID_MAIN_CASUAL;
 
 	return FOLDER_ID_MAIN;

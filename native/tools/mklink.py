@@ -75,6 +75,16 @@ def c_name(n):
     return n
 
 
+def trapped_deletes(archive):
+    """The deleting destructors of abstract classes: clang makes each a lone
+    `ud2` (nothing can be of such a class). But the classes here are often
+    views of real ones, their pure slots only the ones a file does not call,
+    and objects do have these in their tables."""
+    r = subprocess.run(["nm", "-S", "--defined-only", archive], capture_output=True, text=True).stdout
+    return {p[3] for p in (l.split() for l in r.split("\n"))
+            if len(p) == 4 and p[3].startswith("$$_G") and int(p[1], 16) == 2}
+
+
 def vc_literal(sym):
     body = sym.split("@", 2)[2].rsplit("@", 1)[0]
     out, i = bytearray(), 0
@@ -187,6 +197,20 @@ def link(out, aliases, vtables, archives):
         else:
             left.add(u)
     asm = ["/* tables.S -- written by native/tools/mklink.py */"]
+    # the deleting destructors clang left out: destroy, delete when asked to
+    deletes = set().union(*(trapped_deletes(a) for a in archives))
+    for d in sorted(deletes):
+        cls, how = re.match(r"\$\$_G(.*)\.\.([A-Z]AE)PAXI\.Z$", d).groups()
+        dtor = "$$1%s..%s.XZ" % (cls, how)
+        n = unesc.get(dtor, "??1%s@@%s@XZ" % (cls.replace(".", "@"), how))
+        body = target(n) if dtor in defined or resolve(n)[1] == "defined" else None
+        own = "$$3%s..SAXPAX.Z" % cls
+        asm += ["", '    .section .text.nolf_delete,"ax"', '    .globl "%s"' % d, '    .type "%s", @function' % d, '"%s":' % d,
+                "    push %esi", "    mov %ecx, %esi"]
+        asm += ['    call "%s"' % body] if body else []
+        asm += ["    testb $1, 8(%esp)", "    jz 1f", "    push %esi",
+                '    call "%s"' % (own if own in defined else "$$3.YAXPAX.Z"), "    add $4, %esp",
+                "1:  mov %esi, %eax", "    pop %esi", "    ret $4"]
     ptr = '    .dc.a "%s"'
     i = 0
     while i < len(need_vt):                 # a table's slots can want more tables
@@ -217,7 +241,8 @@ def link(out, aliases, vtables, archives):
         f.write("vtables:\n" + "".join("  %s (%d slots)\n" % (v, len(vt[v])) for v in need_vt))
         f.write("traps:\n" + "".join("  %s\n" % n for n in sorted(traps.values())))
         f.write("C names left:\n" + "".join("  %s\n" % n for n in sorted(left)))
-    print("mklink %s: %d aliases, %d vtables, %d traps" % (os.path.basename(out), len(provides), len(need_vt), len(traps)))
+    print("mklink %s: %d aliases, %d vtables, %d deletes, %d traps" %
+          (os.path.basename(out), len(provides), len(need_vt), len(deletes), len(traps)))
 
 
 if __name__ == "__main__":

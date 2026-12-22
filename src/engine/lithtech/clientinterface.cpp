@@ -861,8 +861,15 @@ void ci_RunConsoleString(char* pString)
 
 HLOCALOBJ ci_GetClientObject()
 {
+#ifdef NOLF_NATIVE
+	// CClientShell's member function: Visual C++ has the object in %ecx from
+	// the test, clang has to be told.
+	if (g_pClientMgr->m_pConnection)
+		return ((LTObject* (__thiscall*)(void*))&sub_47bcd0)((void*)g_pClientMgr->m_pConnection);
+#else
 	if (g_pClientMgr->m_pConnection)
 		return sub_47bcd0();
+#endif
 
 	return LTNULL;
 }
