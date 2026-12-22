@@ -393,7 +393,11 @@ BOOL CString::ExpandBuffer(DWORD minLength)
 			memcpy(GetBuffer(), pOldBuffer, oldLength);
 		// Delete the old buffer
 		pOldBuffer -= sizeof(CStringData);
+#ifdef NOLFSRC_MODERN
+		delete [] pOldBuffer;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 		delete pOldBuffer;
+#endif
 	}
 
 	// Make sure the string is terminated
@@ -437,7 +441,11 @@ BOOL CString::ShrinkBuffer(DWORD maxLength)
 	if (pOldBuffer)
 	{
 		pOldBuffer -= sizeof(CStringData);
+#ifdef NOLFSRC_MODERN
+		delete [] pOldBuffer;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 		delete pOldBuffer;
+#endif
 	}
 
 	return TRUE;

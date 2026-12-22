@@ -1354,7 +1354,11 @@ CRezMgrX720::~CRezMgrX720()
 	CRezItmChunkX720* pChunk = m_lstRezItmChunks.GetFirst();
 	while (pChunk != NULL_X720)
 	{
+#ifdef NOLFSRC_MODERN
+		delete [] pChunk->m_pRezItmAry;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 		delete pChunk->m_pRezItmAry;
+#endif
 
 		m_lstRezItmChunks.Delete(pChunk);
 

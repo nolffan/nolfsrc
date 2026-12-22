@@ -1479,7 +1479,11 @@ LTRESULT CSoundMgrView::Free3DVoices()
 			AIL_unlock();
 		}
 
+#ifdef NOLFSRC_MODERN
+		delete [] m_p3DVoices;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 		dfree(m_p3DVoices);
+#endif
 		m_p3DVoices = LTNULL;
 		m_nNum3DVoices = 0;
 	}
@@ -1565,7 +1569,11 @@ LTRESULT CSoundMgrView::FreeSWVoices()
 			AIL_unlock();
 		}
 
+#ifdef NOLFSRC_MODERN
+		delete [] m_pSWVoices;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 		dfree(m_pSWVoices);
+#endif
 		m_pSWVoices = LTNULL;
 		m_nNumSWVoices = 0;
 	}

@@ -527,7 +527,11 @@ inline void di_FreeBindNodeQ438(SBindNodeQ438* pNode)
 
 	// Explicit guard: `delete` alone emits no null test.
 	if (pNode->m_pData)                      // 0x004368d9
+#ifdef NOLFSRC_MODERN
+		delete [] pNode->m_pData;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 		delete pNode->m_pData;               // 0x004368de
+#endif
 
 	if (pNode->m_pBind)                      // 0x004368e9
 	{

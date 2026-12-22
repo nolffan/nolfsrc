@@ -992,13 +992,21 @@ struct CDMUnknown58Record
 CDMSegmentRecord::~CDMSegmentRecord()
 {
 	if (m_pName)
+#ifdef NOLFSRC_MODERN
+		delete [] m_pName;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 		delete m_pName;
+#endif
 }
 
 CDMUnknown58Record::~CDMUnknown58Record()
 {
 	if (m_pName)
+#ifdef NOLFSRC_MODERN
+		delete [] m_pName;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 		delete m_pName;
+#endif
 }
 
 class CDMBanks

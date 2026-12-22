@@ -343,7 +343,11 @@ struct SInputBinding
 	{
 		// Explicit guard: `delete` of a uint8* emits no null test.
 		if (m_pData)
+#ifdef NOLFSRC_MODERN
+			delete [] m_pData;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 			delete m_pData;                  // 0x004369cc
+#endif
 
 		if (m_pBind)
 		{
@@ -2471,7 +2475,11 @@ LTBOOL input_EndDeviceTrack()
 
 				if (pDevice->m_pTrackData)
 				{
+#ifdef NOLFSRC_MODERN
+					delete [] pDevice->m_pTrackData;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 					delete pDevice->m_pTrackData;
+#endif
 
 					pDevice->m_pTrackData = LTNULL;
 				}
@@ -2630,7 +2638,13 @@ LTBOOL input_StartDeviceTrack(InputMgr* pMgr, uint32 nDevices, uint32 nBufferSiz
 		if (!nObjects)
 			break;
 
+#ifdef NOLFSRC_MODERN
+		// fixed: allocated as the uint8 array it is stored and deleted as
+		// (RETAIL_BUGS.md)
+		pDevice->m_pTrackData = new uint8[nObjects * sizeof(DIObjectRow)];
+#else
 		pDevice->m_pTrackData = (uint8*)new DIObjectRow[nObjects];
+#endif
 		if (!pDevice->m_pTrackData)
 			break;
 
@@ -2639,7 +2653,11 @@ LTBOOL input_StartDeviceTrack(InputMgr* pMgr, uint32 nDevices, uint32 nBufferSiz
 		if (pDevice->m_pDevice->EnumObjects(di_CopyObjectCallback, &pCursor,
 		                                    DIDFT_AXIS | DIDFT_BUTTON | DIDFT_POV) != DI_OK)
 		{
+#ifdef NOLFSRC_MODERN
+			delete [] pDevice->m_pTrackData;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 			delete pDevice->m_pTrackData;
+#endif
 			pDevice->m_pTrackData = LTNULL;
 			break;
 		}
@@ -2647,7 +2665,11 @@ LTBOOL input_StartDeviceTrack(InputMgr* pMgr, uint32 nDevices, uint32 nBufferSiz
 		pFormats = new DIOBJECTDATAFORMAT[nObjects];
 		if (!pFormats)
 		{
+#ifdef NOLFSRC_MODERN
+			delete [] pDevice->m_pTrackData;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 			delete pDevice->m_pTrackData;
+#endif
 			pDevice->m_pTrackData = LTNULL;
 			break;
 		}
@@ -2670,11 +2692,19 @@ LTBOOL input_StartDeviceTrack(InputMgr* pMgr, uint32 nDevices, uint32 nBufferSiz
 
 		hResult = pDevice->m_pDevice->SetDataFormat(&dataFormat);
 
+#ifdef NOLFSRC_MODERN
+		delete [] pFormats;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 		delete pFormats;
+#endif
 
 		if (hResult != DI_OK)
 		{
+#ifdef NOLFSRC_MODERN
+			delete [] pDevice->m_pTrackData;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 			delete pDevice->m_pTrackData;
+#endif
 			pDevice->m_pTrackData = LTNULL;
 			break;
 		}

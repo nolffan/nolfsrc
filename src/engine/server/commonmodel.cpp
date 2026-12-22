@@ -1084,7 +1084,11 @@ LTBOOL Model::SetFilename(char* pFilename)
 void Model::FreeFilename()
 {
 	if (m_pFilename != g_pEmptyFilename)
+#ifdef NOLFSRC_MODERN
+		delete [] m_pFilename;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 		delete m_pFilename;
+#endif
 
 	m_pFilename = g_pEmptyFilename;
 }

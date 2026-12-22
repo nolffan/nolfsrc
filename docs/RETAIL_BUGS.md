@@ -98,6 +98,7 @@ in.
 * [With another field of view at the start, the overlays have the wrong size](#with-another-field-of-view-at-the-start-the-overlays-have-the-wrong-size) (M-P1-37)
 * [The bare hands name sound files that are not in the game, and cache "Hands" as a texture](#the-bare-hands-name-sound-files-that-are-not-in-the-game-and-cache-hands-as-a-texture) (M-P5-28)
 * [An attachment whose child is not visible gives an error in each frame](#an-attachment-whose-child-is-not-visible-gives-an-error-in-each-frame) (M-P0-09)
+* [Arrays freed with `delete` or `dfree`](#arrays-freed-with-delete-or-dfree)
 
 Every entry names the retail address it was read from, the binary, and the
 file that reproduces it. An entry is listed only once its function is
@@ -1616,6 +1617,55 @@ mistake, but its files are always there.
 Not changed: a copy to a new name that succeeds also stays in the temp
 folder after the game stops. The engine makes such a copy when a second
 game runs at the same time, because the first game uses `<temp>\<name>`.
+
+---
+
+## Memory freed the wrong way
+
+### Arrays freed with `delete` or `dfree`
+Many functions · the files below
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`): each place uses
+> `delete []`. The release build keeps `delete`.
+
+A block from `new T[n]` must be freed with `delete []`. These places free
+it with `delete`, or with the engine's `dfree`. In C++ that is undefined
+behaviour.
+
+In the retail game it does no damage. Each `T` is plain data or a class
+with no destructor, so VC6 puts no element count before the array, and
+`delete` and `delete []` both call `operator delete` with the same
+address. The engine's `operator delete` and `dfree` free into the same
+heap. The modern build gives the same machine code, except in the two
+`dfree` calls, which become a call to `operator delete`. A checking tool,
+such as AddressSanitizer, reports the mismatch.
+
+| File | Function | Array |
+| --- | --- | --- |
+| `src/lithshared/ButeMgr/butemgr.cpp` | `CButeMgr::Save` | the `strstream` buffer (`ss.str()`), two places |
+| `src/LT2/lithshared/incs/butemgr.h` (and its copy in `butemgr/`) | the three `CButeMgr::Parse` overloads that decrypt | the decrypt buffer |
+| `src/engine/launcher/dib.cpp` | `CDib::InitPcx` (two), `InitPid`, `InitRid` | the file data and the PCX scan line |
+| `src/engine/lithtech/clientinput.cpp` | `~SInputBinding` (`0x004369cc`); `input_StartDeviceTrack`, `input_EndDeviceTrack` | the action name; the device's object table and data formats |
+| `src/engine/lithtech/warpblit.cpp` | the bind-node free (`0x004368de`) | the action name |
+| `src/engine/lithtech/dmextra.cpp` | `CLTDirectMusicMgr::SetWorkingDirectory`, `CDMSegment::SetName`, the segment and style teardown | the two directory names; segment and style names |
+| `src/engine/lithtech/cltcursor.cpp` | `~CDMSegmentRecord`, `~CDMUnknown58Record` | the record name |
+| `src/engine/lithtech/clientsoundmgr.cpp` | `Free3DVoices`, `FreeSWVoices` | the voice tables (`dfree`) |
+| `src/engine/server/commonmodel.cpp` | `Model::FreeFilename` (server.dll `0x10017b4a`) | the model file name |
+| `src/lithshared/rezmgr/rezmgr2.cpp` | `~CRezMgr` | each chunk of resource items |
+| `src/lithshared/ztools/ptctdt.cpp` | `zPTree::cleanup` | a node's symbol |
+| `src/lithshared/MFCStub/mfcs_string.cpp` | `CString::ExpandBuffer`, `ShrinkBuffer` | the old string buffer |
+
+The device's object table (`clientinput.cpp`) is a `DIObjectRow` array
+that the device keeps as `uint8*`. The modern build allocates it as a
+`uint8` array of the same size, so that `delete []` frees it as the type
+it has.
+
+Not changed: `src/game/Shared/DebugMgr.cpp` has the same mistake twice,
+but no build compiles it. Some files allocate a name with `::operator new`
+and free it with `delete` (`rezfile.cpp`, `rezdir.cpp`, `rezmgr2.cpp`,
+`tcpdriver.cpp`). These are not arrays, and for a `char*` that `delete`
+compiles to the same call as `::operator delete`, so the pair does what it
+must.
 
 ---
 

@@ -479,7 +479,11 @@ BOOL CDib::InitPcx(BYTE* pBytes, HDC hDC, DWORD flags)
 		}
 	}
 
+#ifdef NOLFSRC_MODERN
+	delete [] pScanlineBuf;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 	delete pScanlineBuf;
+#endif
 	// All done...
 
 	return(TRUE);
@@ -517,7 +521,11 @@ BOOL CDib::InitPcx(const char* sFile, HDC hDC, DWORD flags)
 
 	// Clean up...
 
+#ifdef NOLFSRC_MODERN
+	delete [] pData;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 	delete pData;
+#endif
 
 
 	// All done...
@@ -607,7 +615,11 @@ BOOL CDib::InitRid(const char* sFile, HDC hDC, DWORD flags)
 
 	// Clean up...
 
+#ifdef NOLFSRC_MODERN
+	delete [] pData;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 	delete pData;
+#endif
 
 
 	// All done...
@@ -785,7 +797,11 @@ BOOL CDib::InitPid(const char* sFile, HDC hDC, DWORD flags)
 
 	// Clean up...
 
+#ifdef NOLFSRC_MODERN
+	delete [] pData;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 	delete pData;
+#endif
 
 
 	// All done...

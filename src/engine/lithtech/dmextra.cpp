@@ -1638,7 +1638,11 @@ void CLTDirectMusicMgr::SetWorkingDirectory(const char* sWorkingDirectory, int n
 	{
 		if (m_pUnknownC4)
 		{
+#ifdef NOLFSRC_MODERN
+			delete [] m_pUnknownC4;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 			delete m_pUnknownC4;
+#endif
 			m_pUnknownC4 = LTNULL;
 		}
 
@@ -1652,7 +1656,11 @@ void CLTDirectMusicMgr::SetWorkingDirectory(const char* sWorkingDirectory, int n
 	{
 		if (m_pUnknownC8)
 		{
+#ifdef NOLFSRC_MODERN
+			delete [] m_pUnknownC8;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 			delete m_pUnknownC8;
+#endif
 			m_pUnknownC8 = LTNULL;
 		}
 
@@ -1855,7 +1863,11 @@ LTBOOL CDMSegment::SetName(const char* sName)
 {
 	if (m_pName)
 	{
+#ifdef NOLFSRC_MODERN
+		delete [] m_pName;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 		delete m_pName;
+#endif
 		m_pName = LTNULL;
 	}
 
@@ -1957,7 +1969,11 @@ LTBOOL CLTDirectMusicMgr::LoadSegmentQ440(const char* sSegmentName)
 	dm_Warning("WARNING! LTDirectMusic failed to load segment %s\n", sSegmentName);
 
 	if (pSegment->m_pName)
+#ifdef NOLFSRC_MODERN
+		delete [] pSegment->m_pName;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 		delete pSegment->m_pName;
+#endif
 
 	// The bank Free with the null retest dropped: pSegment was proved
 	// non-null a few instructions ago (0x00441502).
@@ -2125,7 +2141,11 @@ LTBOOL CLTDirectMusicMgr::LoadStyleQ440(const char* sStyleName,
 				dm_Warning("WARNING! LTDirectMusic failed to style %s\n", sStyleName);
 
 				if (pStyleDef->m_pName)
+#ifdef NOLFSRC_MODERN
+					delete [] pStyleDef->m_pName;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 					delete pStyleDef->m_pName;
+#endif
 
 				*(void**)pStyleDef = g_Unknown58Bank.m_pFree;
 				g_Unknown58Bank.m_pFree = pStyleDef;

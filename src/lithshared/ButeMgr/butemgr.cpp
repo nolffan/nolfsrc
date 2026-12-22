@@ -817,7 +817,11 @@ bool CButeMgr::Save(const char* szNewFileName)
 	{
 		delete m_pSaveData;
 		m_pSaveData = NULL;
+#ifdef NOLFSRC_MODERN
+		delete [] ss.str();	// fixed: array delete (RETAIL_BUGS.md)
+#else
 		delete ss.str();
+#endif
 		m_bPutChar = false;
 		return false;
 	}
@@ -834,7 +838,11 @@ bool CButeMgr::Save(const char* szNewFileName)
 		else
 			m_cryptMgr.Encrypt(*m_pSaveData, ofstream(m_sAttributeFilename, ios::binary));
 	}
+#ifdef NOLFSRC_MODERN
+	delete [] ss.str();	// fixed: array delete (RETAIL_BUGS.md)
+#else
 	delete ss.str();
+#endif
 	if (m_bCrypt)
 		delete m_pSaveData->rdbuf();
 	delete m_pSaveData;

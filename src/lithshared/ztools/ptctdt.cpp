@@ -26,7 +26,11 @@ void zPTree::cleanup(zPTreeNode *n)
 	if (n->right && n->right->index > n->index)
 		cleanup(n->right);
 
+#ifdef NOLFSRC_MODERN
+	delete [] n->symbol;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 	delete n->symbol;
+#endif
 
 	if (purge())
 	{

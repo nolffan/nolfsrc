@@ -433,7 +433,11 @@ inline bool CButeMgr::Parse(CRezItm* pItem, const char* cryptKey)
 		retVal = false;
 	}
 	delete m_pData;
+#ifdef NOLFSRC_MODERN
+	delete [] buf2;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 	delete buf2;
+#endif
 	return retVal;
 }
 #endif
@@ -501,7 +505,11 @@ inline bool CButeMgr::Parse(void* pData, unsigned long size, const char* cryptKe
 		retVal = false;
 	}
 	delete m_pData;
+#ifdef NOLFSRC_MODERN
+	delete [] buf2;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 	delete buf2;
+#endif
 	return retVal;
 }
 
@@ -581,7 +589,11 @@ inline bool CButeMgr::Parse(CString sAttributeFilename, const char* cryptKey)
 		retVal = false;
 	}
 	delete m_pData;
+#ifdef NOLFSRC_MODERN
+	delete [] buf;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 	delete buf;
+#endif
 	return retVal;
 }
 
