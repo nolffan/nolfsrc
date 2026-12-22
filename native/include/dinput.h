@@ -183,7 +183,15 @@ typedef const DIPROPRANGE* LPCDIPROPRANGE;
 #define DIPROP_AUTOCENTER   MAKEDIPROP(9)
 #define DIPROP_CALIBRATIONMODE MAKEDIPROP(10)
 /* which property a REFGUID names, for an implementation */
-#define NOLF_DIPROP_ID(rguid) ((uintptr_t)&(rguid))
+// (through the asm because a GUID's address is a multiple of four to clang,
+// which would make `id == 1` false without looking)
+static inline uintptr_t nolf_DiPropId(const void* p)
+{
+    uintptr_t id = (uintptr_t)p;
+    __asm__("" : "+r"(id));
+    return id;
+}
+#define NOLF_DIPROP_ID(rguid) nolf_DiPropId(&(rguid))
 
 /* ---- instances and capabilities -------------------------------------------------------- */
 typedef struct DIDEVCAPS {

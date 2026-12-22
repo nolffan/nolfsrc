@@ -38,6 +38,15 @@
 #include <stdlib.h>
 #include <string.h>
 
+// A property is a small number in place of a GUID's address; clang, which
+// takes such an address for a multiple of four, has to be kept from "knowing"
+// that it is not 1 (native/include/dinput.h).
+#ifdef NOLF_DIPROP_ID
+#define P7PAD_IS_PROP(rguid, prop)	(NOLF_DIPROP_ID(rguid) == NOLF_DIPROP_ID(prop))
+#else
+#define P7PAD_IS_PROP(rguid, prop)	(&(rguid) == &(prop))
+#endif
+
 namespace
 {
 	// Not in VC6's (DirectInput 5) dinput.h.
@@ -293,13 +302,13 @@ namespace
 			if (!pHeader)
 				return DIERR_INVALIDPARAM;
 
-			if (&rguidProp == &DIPROP_BUFFERSIZE)
+			if (P7PAD_IS_PROP(rguidProp, DIPROP_BUFFERSIZE))
 			{
 				((LPDIPROPDWORD)pHeader)->dwData = m_dwBufSize;
 				return DI_OK;
 			}
 
-			if (&rguidProp == &DIPROP_RANGE)
+			if (P7PAD_IS_PROP(rguidProp, DIPROP_RANGE))
 			{
 				i = FindObject(pHeader, m_FormatOfs);
 
@@ -321,7 +330,7 @@ namespace
 			if (!pHeader)
 				return DIERR_INVALIDPARAM;
 
-			if (&rguidProp == &DIPROP_BUFFERSIZE)
+			if (P7PAD_IS_PROP(rguidProp, DIPROP_BUFFERSIZE))
 			{
 				if (m_bAcquired)
 					return DIERR_ACQUIRED;
@@ -335,7 +344,7 @@ namespace
 				return DI_OK;
 			}
 
-			if (&rguidProp == &DIPROP_RANGE)
+			if (P7PAD_IS_PROP(rguidProp, DIPROP_RANGE))
 			{
 				LONG nMin = ((LPCDIPROPRANGE)pHeader)->lMin;
 				LONG nMax = ((LPCDIPROPRANGE)pHeader)->lMax;

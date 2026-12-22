@@ -48,6 +48,25 @@ static std::string ReadCmdFile()
     return s.substr(b);
 }
 
+// The engine writes autoexec.cfg when it ends, and the game directory may be
+// the Windows game's: keep the file as it was before the first run here.
+static void KeepSettings()
+{
+    std::string keep = plat_Path("autoexec.cfg.before-native");
+    FILE* in = access(keep.c_str(), F_OK) == 0 ? NULL : fopen(plat_Path("autoexec.cfg").c_str(), "rb");
+    if (!in)
+        return;
+    if (FILE* out = fopen(keep.c_str(), "wb"))
+    {
+        char buf[4096];
+        size_t n;
+        while ((n = fread(buf, 1, sizeof(buf), in)) > 0)
+            fwrite(buf, 1, n, out);
+        fclose(out);
+    }
+    fclose(in);
+}
+
 static std::string DataDir()
 {
     char exe[4096];
@@ -90,6 +109,7 @@ int main(int argc, char** argv)
                 "      -rez nolf.rez -rez nolf2.rez -rez nolfu003.rez -rez nolfgoty.rez -rez custom ...\n");
         return 1;
     }
+    KeepSettings();
     std::string data = DataDir();
     if (!data.empty())
         cmd += " -rez \"" + data + "\"";

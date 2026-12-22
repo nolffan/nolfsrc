@@ -16,6 +16,8 @@
 #include <SDL_syswm.h>
 #include <deque>
 #include <map>
+#include <mutex>
+#include <set>
 #include <vector>
 
 // ---- the window ---------------------------------------------------------------------------
@@ -1032,10 +1034,37 @@ struct PlatGdiObj {
 
 static PlatGdiObj s_StockBrush(PlatGdiObj::BRUSH);
 
-HDC  GetDC(HWND) { return (HDC) new PlatGdiObj(PlatGdiObj::DC); }
-int  ReleaseDC(HWND, HDC h) { delete (PlatGdiObj*)h; return 1; }
-HDC  CreateCompatibleDC(HDC) { return (HDC) new PlatGdiObj(PlatGdiObj::DC); }
-BOOL DeleteDC(HDC h) { delete (PlatGdiObj*)h; return TRUE; }
+// The objects there are: Windows takes a handle that is no longer one (the
+// loading screen deletes its font twice) and does nothing with it.
+static std::set<void*> s_GdiObjs;
+static std::mutex s_GdiLock;
+
+static PlatGdiObj* plat_NewGdi(PlatGdiObj::Kind k)
+{
+    PlatGdiObj* o = new PlatGdiObj(k);
+    std::lock_guard<std::mutex> lock(s_GdiLock);
+    s_GdiObjs.insert(o);
+    return o;
+}
+
+static bool plat_DeleteGdi(void* h)
+{
+    {
+        std::lock_guard<std::mutex> lock(s_GdiLock);
+        if (!s_GdiObjs.erase(h))
+            return false;
+    }
+    PlatGdiObj* o = (PlatGdiObj*)h;
+    if (o->eKind == PlatGdiObj::BITMAP)
+        free(o->pBits);
+    delete o;
+    return true;
+}
+
+HDC  GetDC(HWND) { return (HDC) plat_NewGdi(PlatGdiObj::DC); }
+int  ReleaseDC(HWND, HDC h) { return plat_DeleteGdi(h); }
+HDC  CreateCompatibleDC(HDC) { return (HDC) plat_NewGdi(PlatGdiObj::DC); }
+BOOL DeleteDC(HDC h) { return plat_DeleteGdi(h); }
 HGDIOBJ GetStockObject(int) { return &s_StockBrush; }
 
 HGDIOBJ SelectObject(HDC hDC, HGDIOBJ hObj)
@@ -1060,18 +1089,12 @@ HGDIOBJ SelectObject(HDC hDC, HGDIOBJ hObj)
 
 BOOL DeleteObject(HGDIOBJ h)
 {
-    PlatGdiObj* o = (PlatGdiObj*)h;
-    if (!o || o == &s_StockBrush)
-        return TRUE;
-    if (o->eKind == PlatGdiObj::BITMAP)
-        free(o->pBits);
-    delete o;
-    return TRUE;
+    return h == &s_StockBrush || plat_DeleteGdi(h);
 }
 
 HBITMAP CreateDIBSection(HDC, const BITMAPINFO* pInfo, UINT, void** ppBits, HANDLE, DWORD)
 {
-    PlatGdiObj* b = new PlatGdiObj(PlatGdiObj::BITMAP);
+    PlatGdiObj* b = plat_NewGdi(PlatGdiObj::BITMAP);
     b->w = pInfo->bmiHeader.biWidth;
     b->h = pInfo->bmiHeader.biHeight < 0 ? -pInfo->bmiHeader.biHeight : pInfo->bmiHeader.biHeight;
     b->bpp = pInfo->bmiHeader.biBitCount;
@@ -1085,7 +1108,7 @@ HBITMAP CreateDIBSection(HDC, const BITMAPINFO* pInfo, UINT, void** ppBits, HAND
 HFONT CreateFont(int nHeight, int nWidth, int, int, int nWeight, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD,
                  LPCSTR pFace)
 {
-    PlatGdiObj* f = new PlatGdiObj(PlatGdiObj::FONT);
+    PlatGdiObj* f = plat_NewGdi(PlatGdiObj::FONT);
     f->nHeight = nHeight < 0 ? -nHeight : nHeight ? nHeight : 12;
     f->nWidth = nWidth;
     f->nWeight = nWeight;
@@ -1093,8 +1116,8 @@ HFONT CreateFont(int nHeight, int nWidth, int, int, int nWeight, DWORD, DWORD, D
     return (HFONT)f;
 }
 
-HBRUSH CreateSolidBrush(COLORREF) { return (HBRUSH) new PlatGdiObj(PlatGdiObj::BRUSH); }
-HPEN   CreatePen(int, int, COLORREF) { return (HPEN) new PlatGdiObj(PlatGdiObj::PEN); }
+HBRUSH CreateSolidBrush(COLORREF) { return (HBRUSH) plat_NewGdi(PlatGdiObj::BRUSH); }
+HPEN   CreatePen(int, int, COLORREF) { return (HPEN) plat_NewGdi(PlatGdiObj::PEN); }
 
 COLORREF SetTextColor(HDC h, COLORREF c)
 {

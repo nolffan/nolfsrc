@@ -401,7 +401,8 @@ struct PlatDIDevice : public IDirectInputDevice2A {
     {
         if (bAcquired)
             return DIERR_ACQUIRED;
-        if (!df || !df->rgodf)
+        // (the engine first sets a format of no objects, which is allowed)
+        if (!df || (df->dwNumObjs && !df->rgodf))
             return DIERR_INVALIDPARAM;
         for (size_t i = 0; i < Objects.size(); i++)
             Objects[i].nAppOfs = -1;
