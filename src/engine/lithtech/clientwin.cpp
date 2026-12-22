@@ -348,7 +348,11 @@ void CluNetFileRecBank::Init()
 class CluClientShell
 {
 public:
-	virtual void Slot00() = 0;  virtual void Slot01() = 0;
+	virtual void Slot00() = 0;
+#ifdef NOLF_NATIVE
+	virtual void nolf_dtor2_() {}	// the destructor's second slot: Visual C++ gives it one, the Itanium ABI two (native/tools/vtaudit.py)
+#endif
+	virtual void Slot01() = 0;
 	virtual void Slot02() = 0;  virtual void Slot03() = 0;
 	virtual void Slot04() = 0;  virtual void Slot05() = 0;
 	virtual void Slot06() = 0;  virtual void Slot07() = 0;

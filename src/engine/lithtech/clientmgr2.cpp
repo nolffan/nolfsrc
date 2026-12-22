@@ -2413,6 +2413,9 @@ public:
 	// declared, because a view cannot supply one without also supplying a
 	// body, and this file only owns slot 4.
 	virtual void _p00()=0;                                     // slot 0
+#ifdef NOLF_NATIVE
+	virtual void nolf_dtor2_() {}	// the destructor's second slot: Visual C++ gives it one, the Itanium ABI two (native/tools/vtaudit.py)
+#endif
 	virtual void _p04()=0;                                     // slot 1  0x004928e7
 	virtual void _p08()=0;                                     // slot 2  0x004928e7
 	virtual void _p0c()=0;                                     // slot 3  0x004928e7

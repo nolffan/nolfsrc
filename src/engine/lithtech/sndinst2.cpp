@@ -1678,7 +1678,11 @@ void dsi_ServerError(char* pFormat, ...);    // 0x0042e6f0
 class CClientSoundMgrQ8
 {
 public:
-	virtual void _v00()=0; virtual void _v04()=0; virtual void _v08()=0;
+	virtual void _v00()=0; virtual void _v04()=0;
+#ifdef NOLF_NATIVE
+	virtual void nolf_dtor2_() {}	// the destructor's second slot: Visual C++ gives it one, the Itanium ABI two (native/tools/vtaudit.py)
+#endif
+	virtual void _v08()=0;
 	virtual void _v0c()=0; virtual void _v10()=0; virtual void _v14()=0;
 	virtual void _v18()=0; virtual void _v1c()=0; virtual void _v20()=0;
 	virtual void _v24()=0; virtual void _v28()=0; virtual void _v2c()=0;

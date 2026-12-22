@@ -220,6 +220,9 @@ class IClientShellQ1S
 {
 public:
 	virtual void _v000()=0;
+#ifdef NOLF_NATIVE
+	virtual void nolf_dtor2_() {}	// the destructor's second slot: Visual C++ gives it one, the Itanium ABI two (native/tools/vtaudit.py)
+#endif
 	virtual void _v004()=0;
 	virtual void _v008()=0;
 	virtual void _v00c()=0;

@@ -546,6 +546,9 @@ class ILTStreamQ474
 {
 public:
 	virtual void _v00() = 0;
+#ifdef NOLF_NATIVE
+	virtual void nolf_dtor2_() {}	// the destructor's second slot: Visual C++ gives it one, the Itanium ABI two (native/tools/vtaudit.py)
+#endif
 	virtual void Release() = 0;                                // slot 0x04
 	// ltbasedefs.h's ILTStream order: Read at 0x08 and ErrorStatus at 0x10
 	// (0x00483af9 and 0x00483c31, the sprite reader below).

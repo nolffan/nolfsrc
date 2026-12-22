@@ -105,10 +105,15 @@ class Resolver:
             self.amap[ka] = key(cname(ms[b]))
         # stand-in vtables by class: [(key of slot function), ...]
         self.standin = {}
+        self.standin_n = collections.Counter()
         for v, slots in vtables.items():
             k = key(ms[v])
             if k.startswith("vtable:"):
-                self.standin.setdefault(k[7:].split("|")[0], [key(ms[s]) for s in slots])
+                c = k[7:].split("|")[0]
+                self.standin_n[c] += 1
+                # each slot as (key, its full demangled name): a destructor
+                # is told by the name, which key() shortens
+                self.standin.setdefault(c, [(key(cname(ms[s])), ms[s]) for s in slots])
 
     def find(self, k, depth=0, loose=False):
         """The defined (mangled) symbol for a key, through the alias chain.
@@ -240,6 +245,21 @@ def entry_function(e):
     return e, kind
 
 
+def stand_layout(stand):
+    """A stand-in vtable's slots in the Itanium layout: [(key, kind)], the
+    deleting destructor's one slot made two (complete, deleting)."""
+    out = []
+    for sk, raw in stand:
+        if "deleting destructor'" in raw or "deleting dtor'" in raw:
+            cls = re.sub(r"^.*?(?:__thiscall|__cdecl|__stdcall) ", "", raw).split("::`")[0]
+            out += [(cls, "complete"), (cls, "deleting")]
+        elif raw in ("__purecall", "_purecall"):
+            out.append((raw, "pure"))
+        else:
+            out.append((sk, "func"))
+    return out
+
+
 def destructor(res, clskey, which):
     """The class's complete (D1) or base (D2) destructor symbol, if defined."""
     short = clskey.split("::")[-1].split("<")[0]
@@ -257,13 +277,74 @@ def build_vtables(res, build, archives, out):
     asm, unresolved = [], []
     asm.append("/* nolf_vtables.S -- written by native/tools/mklink.py: the vtables the engine's")
     asm.append("   reconstruction leaves to its link (link/vtables.txt), in clang's layout. */")
+    traps = []
     for cls, sym in sorted(missing.items()):
+        clskey = key(cls + "::x()").split("::x(")[0]
+        stand = res.standin.get(clskey, [])
+        probe, entries = layouts.get(cls, (None, []))
+        declared = [e for e in entries if entry_function(e)[1] not in ("offset", "rtti")
+                    and "::nolf_probe_" not in (entry_function(e)[0] or "")]
+        if os.environ.get("MKLINK_REPORT"):
+            sys.stderr.write("mklink-report %s declared=%d stand=%d\n" % (cls, len(declared), len(stand)))
+        # the stand-in's whole table where the class declares fewer slots
+        # than Visual C++'s table has (it was truncated to them otherwise);
+        # where it declares them all, its own layout, which its callers use
+        if stand and res.standin_n[clskey] == 1 and len([d for d in declared
+                if entry_function(d)[1] != "deleting"]) < len(stand):
+            # The whole table, from the stand-in (Visual C++'s slots in
+            # order) with its one destructor slot made Itanium's two: the
+            # class as compiled here often declares only the few slots
+            # its own file calls (CLTClientQ404: 2 of ILTClient's 113),
+            # and the game calls the rest through the SDK's interface,
+            # whose layout this is (no interface here overloads a virtual).
+            asm.append("")
+            asm.append("    .section .data.rel.ro.%s,\"aw\"" % sym)
+            asm.append("    .globl %s" % sym)
+            asm.append("    .p2align 3")
+            asm.append("%s:  /* vtable for %s, from link/vtables.txt */" % (sym, cls))
+            asm.append("    .dc.a 0  /* offset_to_top */")
+            asm.append("    .dc.a 0  /* RTTI */")
+            # the slots the class itself declares should be where the
+            # stand-in has them; say so where not (an overload Visual C++
+            # ordered differently, or a view's slot guessed wrong)
+            sl = stand_layout(stand)
+            for i, e in enumerate(declared):
+                fn, kind = entry_function(e)
+                if kind in ("complete", "deleting"):
+                    ok = i < len(sl) and sl[i][1] == kind
+                else:
+                    m = re.search(r"([~\w]+)\(", fn or "")
+                    if not m or re.match(r"_[a-z]{1,3}[0-9a-f]", m.group(1)):
+                        continue
+                    ok = i < len(sl) and sl[i][1] == "func" and method_of(sl[i][0]) == m.group(1)
+                if not ok:
+                    sys.stderr.write("mklink: %s slot %d: the class has %s, link/vtables.txt %s\n"
+                                     % (cls, i, fn or kind, sl[i] if i < len(sl) else "nothing"))
+            for i, (sk, kind) in enumerate(sl):
+                target = None
+                if kind == "pure":
+                    target = "__cxa_pure_virtual"
+                elif kind in ("complete", "deleting"):
+                    other = key(sk + "::x()").split("::x(")[0]
+                    d1 = (destructor(res, other, "D1") or destructor(res, other, "D2") or
+                          destructor(res, clskey, "D1") or destructor(res, clskey, "D2"))
+                    if d1 and kind == "complete":
+                        target = d1
+                    elif d1:
+                        target = re.sub(r"D[12]Ev$", "D0Ev", d1)
+                        if target not in res.defined:
+                            thunks[target] = d1
+                else:
+                    target = res.find(sk) or res.find(sk, loose=True)
+                if not target:
+                    unresolved.append("vtable %s slot %d: %s" % (cls, i, sk))
+                    target = "nolf_vtrap_%d" % len(traps)
+                    traps.append("%s slot %d (%s)" % (cls, i, sk))
+                asm.append("    .dc.a %s  /* %d: %s */" % (target, i, sk[:120]))
+            continue
         if cls not in layouts:
             unresolved.append("vtable %s: no layout" % cls)
             continue
-        probe, entries = layouts[cls]
-        clskey = key(cls + "::x()").split("::x(")[0]
-        stand = res.standin.get(clskey, [])
         asm.append("")
         asm.append("    .section .data.rel.ro.%s,\"aw\"" % sym)
         asm.append("    .globl %s" % sym)
@@ -285,9 +366,9 @@ def build_vtables(res, build, archives, out):
                 # stand-in vtable has (another class's, by alias)
                 d1 = destructor(res, clskey, "D1") or destructor(res, clskey, "D2")
                 if not d1:
-                    for sk in stand:
-                        if "`scalar deleting destructor'" in sk or "`vector deleting destructor'" in sk:
-                            other = name_of(sk).rsplit("::", 1)[0]
+                    for sk, raw in stand:
+                        if "deleting destructor'" in raw or "deleting dtor'" in raw:
+                            other = key(re.sub(r"^.*?(?:__thiscall|__cdecl|__stdcall) ", "", raw).split("::`")[0] + "::x()").split("::x(")[0]
                             d1 = destructor(res, other, "D1") or destructor(res, other, "D2")
                             if d1:
                                 break
@@ -307,7 +388,7 @@ def build_vtables(res, build, archives, out):
             target = res.find(k) or res.find(k, loose=True)
             if not target:
                 # what the stand-in vtable has in that method's slot
-                cands = [s for s in stand if method_of(s) == method_of(k) and nparams(s) == nparams(k)]
+                cands = [s for s, _ in stand if method_of(s) == method_of(k) and nparams(s) == nparams(k)]
                 for c in cands:
                     target = res.find(c) or res.find(c, loose=True)
                     if target:
@@ -331,6 +412,9 @@ def build_vtables(res, build, archives, out):
         c.append("extern void nolf_d1_%d(void* p) __asm__(\"%s\");" % (i, d1))
         c.append("void nolf_d0_%d(void* p) __asm__(\"%s\");" % (i, d0))
         c.append("void nolf_d0_%d(void* p) { nolf_d1_%d(p); nolf_operator_delete(p); }" % (i, i))
+    c.append("extern void nolf_unresolved(const char* pName);")
+    for i, t in enumerate(traps):
+        c.append('void nolf_vtrap_%d(void) { nolf_unresolved("vtable %s"); }' % (i, t.replace("\\", "\\\\").replace('"', "'")))
     with open(os.path.join(out, "nolf_thunks.c"), "w") as f:
         f.write("\n".join(c) + "\n")
     return set(missing.values()), unresolved

@@ -51,6 +51,14 @@ their lines where `__LINE__` could reach a release binary.
 | the program | **links and starts**: `nolf` (`main.cpp`, the engine, the generated link) and the game modules `libnolf_cshell.so`, `libnolf_object.so`. Run from the Windows build's game directory: `TESTING.md` |
 | playing | next: testing with game data |
 
+Checking the reconstruction's class views (`tools/vtaudit.py out/native '\.cpp$'`):
+each file describes the classes it calls with their virtual functions in
+Visual C++'s slots, and Visual C++ gives a destructor one slot where the
+Itanium ABI gives it two; a view that stands one placeholder for it gets
+a second slot natively (`nolf_dtor2_`, under `NOLF_NATIVE`). What the tool
+still lists is explained in its commit (names only, or tables never called
+through).
+
 Trying the engine's link so far (after `cmake --build out/native`):
 
     B=out/native

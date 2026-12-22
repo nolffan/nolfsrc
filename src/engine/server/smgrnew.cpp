@@ -205,6 +205,9 @@ class ServerMessage
 {
 public:
 	virtual void _v00();
+#ifdef NOLF_NATIVE
+	virtual void nolf_dtor2_() {}	// the destructor's second slot: Visual C++ gives it one, the Itanium ABI two (native/tools/vtaudit.py)
+#endif
 	virtual void _v04();
 	virtual void Release();                  // slot 0x08 (0x0047489b)
 	virtual void AddRef();                   // slot 0x0c
@@ -312,7 +315,11 @@ public:
 class IServerShell
 {
 public:
-	virtual void _v00();  virtual void _v04();  virtual void _v08();
+	virtual void _v00();
+#ifdef NOLF_NATIVE
+	virtual void nolf_dtor2_() {}	// the destructor's second slot: Visual C++ gives it one, the Itanium ABI two (native/tools/vtaudit.py)
+#endif
+	virtual void _v04();  virtual void _v08();
 	virtual void _v0c();  virtual void _v10();  virtual void _v14();
 	virtual void _v18();  virtual void _v1c();  virtual void _v20();
 	virtual void _v24();

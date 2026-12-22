@@ -256,6 +256,9 @@ public:
 	CAbstractIO() { m_nRefCount = 0; }
 
 	virtual void _v00() = 0;                 // +0x00  0x100241d7
+#ifdef NOLF_NATIVE
+	virtual void nolf_dtor2_() {}	// the destructor's second slot: Visual C++ gives it one, the Itanium ABI two (native/tools/vtaudit.py)
+#endif
 	virtual void AddRef();                   // +0x04  0x100241bd (streamsim.cpp)
 	virtual void Release();                  // +0x08  0x100241c1 (streamsim.cpp)
 	virtual void _v0c() = 0;                 // +0x0c  0x100241cc
