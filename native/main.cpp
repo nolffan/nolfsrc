@@ -3,10 +3,14 @@
 //
 //   nolf [arguments]         run in the game directory (or NOLF_DIR=<dir>)
 //
-// With no arguments it runs as the launcher does, "-cmdfile nolfcmds.txt",
-// when the game directory has that file: the Windows build's game
+// With no arguments it runs with those in nolfcmds.txt, as the launcher
+// does, when the game directory has that file: the Windows build's game
 // directory (with its .rez archives, nolfcmds.txt, autoexec.cfg and the
 // custom/ folder) is the one this runs from.
+//
+// A folder nolfdata beside the program (native/tools/setupdata.py makes it)
+// is loaded after the game's own archives. NOLF_ARGS=<arguments> adds to
+// what nolfcmds.txt says.
 
 #include <windows.h>
 
@@ -20,6 +24,41 @@ extern "C" __attribute__((stdcall)) int WinMain(HINSTANCE hInstance, HINSTANCE h
 
 // the platform layer's (native/plat): a game-directory path in any case
 std::string plat_Path(const char* pWin);
+
+// nolfcmds.txt as one line, without the program's name it may start with.
+static std::string ReadCmdFile()
+{
+    std::string s;
+    if (FILE* f = fopen(plat_Path("nolfcmds.txt").c_str(), "rb"))
+    {
+        int c;
+        while ((c = fgetc(f)) != EOF)
+            s += c == '\r' || c == '\n' || c == '\t' ? ' ' : (char)c;
+        fclose(f);
+    }
+    size_t b = s.find_first_not_of(' ');
+    if (b == std::string::npos)
+        return "";
+    if (s[b] != '-' && s[b] != '+')
+    {
+        b = s.find(' ', b);
+        if (b == std::string::npos)
+            return "";
+    }
+    return s.substr(b);
+}
+
+static std::string DataDir()
+{
+    char exe[4096];
+    ssize_t n = readlink("/proc/self/exe", exe, sizeof(exe) - 1);
+    if (n <= 0)
+        return "";
+    exe[n] = 0;
+    std::string d = exe;
+    d = d.substr(0, d.rfind('/')) + "/nolfdata";
+    return access(d.c_str(), R_OK) == 0 ? d : "";
+}
 
 int main(int argc, char** argv)
 {
@@ -41,8 +80,8 @@ int main(int argc, char** argv)
         else
             cmd += a;
     }
-    if (argc < 2 && access(plat_Path("nolfcmds.txt").c_str(), R_OK) == 0)
-        cmd = "-cmdfile nolfcmds.txt";
+    if (argc < 2)
+        cmd = ReadCmdFile();
     if (cmd.empty())
     {
         fprintf(stderr,
@@ -51,5 +90,10 @@ int main(int argc, char** argv)
                 "      -rez nolf.rez -rez nolf2.rez -rez nolfu003.rez -rez nolfgoty.rez -rez custom ...\n");
         return 1;
     }
+    std::string data = DataDir();
+    if (!data.empty())
+        cmd += " -rez \"" + data + "\"";
+    if (const char* more = getenv("NOLF_ARGS"))
+        cmd += std::string(" ") + more;
     return WinMain(GetModuleHandle(NULL), NULL, (char*)cmd.c_str(), SW_SHOWNORMAL);
 }

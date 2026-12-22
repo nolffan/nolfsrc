@@ -368,6 +368,23 @@ DWORD SizeofResource(HMODULE, HRSRC h) { return h ? ((PlatResource*)h)->nSize : 
 
 // A string table entry: block id/16 + 1, entry id % 16, each a counted
 // UTF-16 string, made single-byte (code page 1252).
+// The strings our build of the client adds to CRes.dll (src/modern/cres):
+// the game's own cres.dll is the original, without them.
+static const struct { UINT nID; const char* pText; } s_ModStrings[] = {
+#include "modstrings.inc"
+};
+
+static int plat_ModString(UINT nID, char* pBuf, int nMax)
+{
+    for (const auto& s : s_ModStrings)
+        if (s.nID == nID)
+        {
+            snprintf(pBuf, nMax, "%s", s.pText);
+            return (int)strlen(pBuf);
+        }
+    return 0;
+}
+
 int LoadString(HINSTANCE h, UINT nID, char* pBuf, int nMax)
 {
     if (!pBuf || nMax <= 0)
@@ -376,11 +393,13 @@ int LoadString(HINSTANCE h, UINT nID, char* pBuf, int nMax)
     PlatModule* m = h ? (PlatModule*)h : plat_MainModule();
     PlatResource r;
     if (!plat_FindRes(m, MAKEINTRESOURCE(nID / 16 + 1), RT_STRING, &r))
-        return 0;
+        return plat_ModString(nID, pBuf, nMax);
     uint32_t o = r.nOff;
     for (UINT i = 0; i < nID % 16; i++)
         o += 2 + 2 * rd16(m->pe, o);
     uint16_t n = rd16(m->pe, o);
+    if (!n)
+        return plat_ModString(nID, pBuf, nMax);
     int k = 0;
     for (; k < n && k < nMax - 1; k++)
     {

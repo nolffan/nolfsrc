@@ -906,13 +906,25 @@ char* rs_GetParameterValueString(RenderConsoleVar* pVar)
 // +0x2c, 0x00462360.
 void rs_ShellSlot1()
 {
+#ifdef NOLF_NATIVE
+	// Through a pointer: clang binds a member object's virtual call directly.
+	CRenderCallbackSub* pSub = &((CRenderCallbackMgr*)g_CluClientGlob.m_pClientMgr)->m_Sub1ec;
+	pSub->Slot1();
+#else
 	((CRenderCallbackMgr*)g_CluClientGlob.m_pClientMgr)->m_Sub1ec.Slot1();
+#endif
 }
 
 // +0x28, 0x00462380.
 void rs_ShellSlot0()
 {
+#ifdef NOLF_NATIVE
+	// Through a pointer: clang binds a member object's virtual call directly.
+	CRenderCallbackSub* pSub = &((CRenderCallbackMgr*)g_CluClientGlob.m_pClientMgr)->m_Sub1ec;
+	pSub->Slot0();
+#else
 	((CRenderCallbackMgr*)g_CluClientGlob.m_pClientMgr)->m_Sub1ec.Slot0();
+#endif
 }
 
 // +0x30, 0x004623a0.

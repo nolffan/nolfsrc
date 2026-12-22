@@ -330,8 +330,14 @@ if(NOLF_ARCH STREQUAL "x86" AND NOT DEFINED ENV{PKG_CONFIG_LIBDIR} AND EXISTS /u
 endif()
 pkg_check_modules(SDL2 REQUIRED IMPORTED_TARGET sdl2)
 file(GLOB PLAT_SRC ${NATIVE}/plat/*.cpp ${NATIVE}/plat/*.c)
-add_library(nolfplat SHARED ${PLAT_SRC})
-target_include_directories(nolfplat PRIVATE ${NATIVE}/plat)
+file(GLOB MODCRES ${SRC}/modern/cres/*.rc ${SRC}/modern/cres/*.h)
+set(MODSTR ${CMAKE_BINARY_DIR}/gen/plat/modstrings.inc)
+add_custom_command(OUTPUT ${MODSTR}
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/gen/plat
+    COMMAND python3 ${NATIVE}/tools/mkstrings.py ${SRC}/modern/cres ${MODSTR}
+    DEPENDS ${MODCRES} ${NATIVE}/tools/mkstrings.py)
+add_library(nolfplat SHARED ${PLAT_SRC} ${MODSTR})
+target_include_directories(nolfplat PRIVATE ${NATIVE}/plat ${CMAKE_BINARY_DIR}/gen/plat)
 target_link_libraries(nolfplat PRIVATE PkgConfig::SDL2 pthread dl)
 # the platform layer is new code: today's C++
 set_target_properties(nolfplat PROPERTIES NOLF_PLAT ON CXX_STANDARD 17)
@@ -376,11 +382,13 @@ function(nolf_link target name main aliases vtables)
     endforeach()
     set(d ${LINK}/${name})
     set(deps)
+    set(aliasarg ${aliases})
     if(NOT aliases STREQUAL "-")
-        set(deps ${aliases} ${vtables})
+        set(aliasarg ${aliases},${NATIVE}/emit/aliases.rsp)
+        set(deps ${aliases} ${NATIVE}/emit/aliases.rsp ${vtables})
     endif()
     add_custom_command(OUTPUT ${d}/aliases.ld ${d}/tables.S
-        COMMAND ${MKLINK} link ${d} ${aliases} ${vtables} ${LINK}/lib${main}.a ${libs}
+        COMMAND ${MKLINK} link ${d} "${aliasarg}" ${vtables} ${LINK}/lib${main}.a ${libs}
         DEPENDS ${LINK}/lib${main}.a ${libs} ${NATIVE}/tools/mklink.py ${deps})
     target_sources(${target} PRIVATE ${d}/tables.S ${NATIVE}/msrt/msrt.c ${NATIVE}/msrt/msrt_x86.S)
     set_target_properties(${target} PROPERTIES NOLF_PLAT ON LINKER_LANGUAGE CXX CXX_STANDARD 17

@@ -9,6 +9,8 @@
 // float one included, and the arguments are ignored (one calling
 // convention natively, so the caller cleans up).
 
+#include <stdlib.h>
+
 extern "C" void AIL_3D_orientation(...) { }
 extern "C" void AIL_3D_position(...) { }
 extern "C" void AIL_3D_provider_attribute(...) { }
@@ -35,8 +37,10 @@ extern "C" int AIL_filter_sample_attribute(...) { return 0; }
 extern "C" int AIL_get_preference(...) { return 0; }
 extern "C" void AIL_init_sample(...) { }
 extern "C" void AIL_lock(...) { }
-extern "C" void* AIL_mem_alloc_lock(...) { return 0; }
-extern "C" void AIL_mem_free_lock(...) { }
+// Miles's heap is a real one: the engine reads its sound files into it
+// whether or not there is a device to play them.
+extern "C" void* AIL_mem_alloc_lock(unsigned int nSize) { return malloc(nSize ? nSize : 1); }
+extern "C" void AIL_mem_free_lock(void* p) { free(p); }
 extern "C" unsigned int AIL_ms_count(...) { return 0; }
 extern "C" void* AIL_open_3D_listener(...) { return 0; }
 extern "C" int AIL_open_3D_provider(...) { return 0; }

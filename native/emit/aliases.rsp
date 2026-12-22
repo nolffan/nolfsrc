@@ -1,0 +1,6 @@
+# Aliases the reconstruction's link does without (its linker drops the code that
+# would need them, or its image keeps the call by address) and ours needs.
+# 0x00484ee0 -- the driver's own SendTo, called by tcpqarray.cpp's view of it
+/ALTERNATENAME:?SendTo@TCPDriverC4@@QAEIHPAXKPAUsockaddr_in@@@Z=?SendTo@TCPDriver@@QAEIHPAXKPAUsockaddr_in@@@Z
+# src/engine/server/link/aliases.rsp has this one for the same vftable
+/ALTERNATENAME:?Term@CMessageBank@@UAEXXZ=?Init@?$CObjectBank@VCBankElem54@@@@UAEXXZ

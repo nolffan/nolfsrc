@@ -15,7 +15,7 @@ as '.') in copies of the archives. And the lists become a linker script
 
   mklink.py escape <out dir> <archive...>
       copies each archive to <out dir>, its names respelled
-  mklink.py link <out dir> <aliases.rsp|-> <vtables.txt|-> <escaped archive...>
+  mklink.py link <out dir> <aliases.rsp[,more.rsp]|-> <vtables.txt|-> <escaped archive...>
       writes, for the program or module linked from those archives,
       <out dir>/aliases.ld    the aliases, and EXTERNs for their targets
       <out dir>/tables.S      the vtables and string literals; a trap that
@@ -100,7 +100,7 @@ def link(out, aliases, vtables, archives):
         undefined |= u
     amap = {}
     if aliases != "-":
-        for l in open(aliases):
+        for l in (l for f in aliases.split(",") for l in open(f)):
             m = re.match(r"/ALTERNATENAME:(\S+?)=(\S+)", l.strip())
             if m:
                 amap[c_name(m.group(1))] = c_name(m.group(2))

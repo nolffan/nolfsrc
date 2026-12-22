@@ -245,6 +245,17 @@ void P3_MenuArt(CScaleFX *pScaleFX)
 // ---------------------------------------------------------------------------
 // M-P3-11: seasonal main menus
 
+#ifdef NOLF_NATIVE
+// The native program also runs on the game's original data, whose layout
+// file does not have these menus.
+static LTBOOL P3_HasMenu(eFolderID eFolder)
+{
+	return g_pLayoutMgr && g_pLayoutMgr->HasCustomValue(eFolder, "SinglePlayerPos");
+}
+#else
+#define P3_HasMenu(eFolder)		(LTTRUE)
+#endif
+
 int P3_MainFolder(int nFolderID)
 {
 	if (nFolderID != FOLDER_ID_MAIN) return nFolderID;
@@ -254,11 +265,11 @@ int P3_MainFolder(int nFolderID)
 	GetLocalTime(&st);
 
 	// 15 to 31 December, both included
-	if (st.wMonth == 12 && st.wDay >= 15)
+	if (st.wMonth == 12 && st.wDay >= 15 && P3_HasMenu(FOLDER_ID_MAIN_WINTER))
 		return FOLDER_ID_MAIN_WINTER;
 
 	// Fridays
-	if (st.wDayOfWeek == 5)
+	if (st.wDayOfWeek == 5 && P3_HasMenu(FOLDER_ID_MAIN_CASUAL))
 		return FOLDER_ID_MAIN_CASUAL;
 
 	return FOLDER_ID_MAIN;

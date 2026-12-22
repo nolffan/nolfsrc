@@ -780,12 +780,125 @@ int ShowCursor(BOOL bShow)
     return s_nShowCursor;
 }
 
-HCURSOR SetCursor(HCURSOR h) { return h; }
-HCURSOR LoadCursor(HINSTANCE, LPCSTR) { return (HCURSOR)(uintptr_t)1; }
+// A cursor handle is an SDL_Cursor, or STOCK_CURSOR for the system's arrow.
+#define STOCK_CURSOR ((HCURSOR)(uintptr_t)1)
+static HCURSOR s_hCursor = STOCK_CURSOR;
+
+HCURSOR SetCursor(HCURSOR h)
+{
+    HCURSOR hOld = s_hCursor;
+    s_hCursor = h;
+    if (h)
+        SDL_SetCursor(h == STOCK_CURSOR ? SDL_GetDefaultCursor() : (SDL_Cursor*)h);
+    return hOld;
+}
+
+HCURSOR LoadCursor(HINSTANCE, LPCSTR) { return STOCK_CURSOR; }
 HICON   LoadIcon(HINSTANCE, LPCSTR) { return (HICON)(uintptr_t)1; }
-HANDLE  LoadImage(HINSTANCE, LPCSTR, UINT, int, int, UINT) { return NULL; }
-HCURSOR CreateCursor(HINSTANCE, int, int, int, int, const void*, const void*) { return (HCURSOR)(uintptr_t)1; }
-BOOL    DestroyCursor(HCURSOR) { return TRUE; }
+
+// A cursor resource: a group that names its pictures, and each picture a
+// hot spot and a bottom-up DIB, colours over a one-bit transparency mask.
+static SDL_Cursor* plat_LoadCursorResource(HINSTANCE hInst, LPCSTR pName)
+{
+    const int nGroupType = 12, nCursorType = 1;
+    HRSRC hGroup = FindResource((HMODULE)hInst, pName, (const char*)(uintptr_t)nGroupType);
+    const BYTE* g = hGroup ? (const BYTE*)LockResource(LoadResource((HMODULE)hInst, hGroup)) : NULL;
+    if (!g || SizeofResource((HMODULE)hInst, hGroup) < 20)
+        return NULL;
+    WORD nID;
+    memcpy(&nID, g + 6 + 12, 2);
+    HRSRC hRes = FindResource((HMODULE)hInst, (const char*)(uintptr_t)nID, (const char*)(uintptr_t)nCursorType);
+    const BYTE* d = hRes ? (const BYTE*)LockResource(LoadResource((HMODULE)hInst, hRes)) : NULL;
+    size_t nSize = hRes ? SizeofResource((HMODULE)hInst, hRes) : 0;
+    if (!d || nSize < 4 + 40)
+        return NULL;
+
+    WORD hot[2];
+    memcpy(hot, d, 4);
+    d += 4;
+    nSize -= 4;
+    DWORD nHeader, nUsed;
+    LONG w, h;
+    WORD nBits;
+    memcpy(&nHeader, d, 4);
+    memcpy(&w, d + 4, 4);
+    memcpy(&h, d + 8, 4);
+    memcpy(&nBits, d + 14, 2);
+    memcpy(&nUsed, d + 32, 4);
+    h /= 2;                                  // the colours and the mask
+    if (w <= 0 || h <= 0 || w > 256 || h > 256 || nHeader < 40 || nHeader > nSize)
+        return NULL;
+    size_t nColors = nBits <= 8 ? (nUsed && nUsed <= 256 ? nUsed : (size_t)1 << nBits) : 0;
+    size_t nPitch = (w * nBits + 31) / 32 * 4, nMaskPitch = (w + 31) / 32 * 4;
+    if (nHeader + nColors * 4 + (nPitch + nMaskPitch) * h > nSize)
+        return NULL;
+    const BYTE* pPal = d + nHeader;
+    const BYTE* pXor = pPal + nColors * 4;
+    const BYTE* pAnd = pXor + nPitch * h;
+
+    std::vector<uint32_t> px(w * h);
+    bool bAlpha = false;
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++)
+        {
+            const BYTE* r = pXor + (h - 1 - y) * nPitch;
+            const BYTE* m = pAnd + (h - 1 - y) * nMaskPitch;
+            uint32_t c = 0;                  // 0xAARRGGBB
+            switch (nBits)
+            {
+            case 1: case 4: case 8:
+            {
+                unsigned i = (r[x * nBits / 8] >> (8 - nBits - x * nBits % 8)) & ((1u << nBits) - 1);
+                if (i < nColors)
+                    memcpy(&c, pPal + i * 4, 4);
+                c &= 0xffffff;
+                break;
+            }
+            case 24: c = r[x * 3] | r[x * 3 + 1] << 8 | r[x * 3 + 2] << 16; break;
+            case 32: memcpy(&c, r + x * 4, 4); bAlpha |= (c >> 24) != 0; break;
+            }
+            bool bClear = (m[x / 8] >> (7 - x % 8)) & 1;
+            if (nBits == 32)
+                px[y * w + x] = c;
+            else if (!bClear)
+                px[y * w + x] = c | 0xff000000u;
+            else
+                px[y * w + x] = c ? 0xff000000u : 0;   // "invert the screen" has no equal: black
+        }
+    if (nBits == 32 && !bAlpha)
+        for (int i = 0; i < w * h; i++)
+        {
+            const BYTE* m = pAnd + (h - 1 - i / w) * nMaskPitch;
+            if (!((m[i % w / 8] >> (7 - i % w % 8)) & 1))
+                px[i] |= 0xff000000u;
+        }
+    SDL_Surface* pSurf = SDL_CreateRGBSurfaceWithFormatFrom(px.data(), w, h, 32, w * 4, SDL_PIXELFORMAT_ARGB8888);
+    SDL_Cursor* pCur = pSurf ? SDL_CreateColorCursor(pSurf, hot[0], hot[1]) : NULL;
+    SDL_FreeSurface(pSurf);
+    return pCur;
+}
+
+HANDLE LoadImage(HINSTANCE hInst, LPCSTR pName, UINT nType, int, int, UINT)
+{
+    if (nType != IMAGE_CURSOR)
+        return NULL;
+    // A display with no cursors (a phone) is no reason for the game to stop.
+    SDL_Cursor* p = plat_LoadCursorResource(hInst, pName);
+    return p ? (HANDLE)p : (HANDLE)STOCK_CURSOR;
+}
+
+HCURSOR CreateCursor(HINSTANCE, int, int, int, int, const void*, const void*) { return STOCK_CURSOR; }
+
+BOOL DestroyCursor(HCURSOR h)
+{
+    if (h && h != STOCK_CURSOR)
+    {
+        if (h == s_hCursor)
+            SetCursor(STOCK_CURSOR);
+        SDL_FreeCursor((SDL_Cursor*)h);
+    }
+    return TRUE;
+}
 
 BOOL GetCursorPos(POINT* p)
 {
