@@ -34,6 +34,13 @@ void plat_Log(const char* pFormat, ...)
 #endif
     fprintf(stderr, "%s\n", buf);
     fflush(stderr);
+    // and nolf.log in the directory it runs in (the game directory), new each run
+    static FILE* s_pLog = fopen("nolf.log", "w");
+    if (s_pLog)
+    {
+        fprintf(s_pLog, "%s\n", buf);
+        fflush(s_pLog);
+    }
 }
 
 void OutputDebugString(const char* p)

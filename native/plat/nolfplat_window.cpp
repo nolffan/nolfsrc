@@ -64,6 +64,10 @@ static void plat_InitSDL()
     s_bInit = true;
     SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1");
     SDL_SetHint(SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS, "0");
+    // OpenGL ES through EGL and libGLESv2, as on a phone (the renderer
+    // calls GLES functions directly)
+    SDL_SetHint(SDL_HINT_OPENGL_ES_DRIVER, "1");
+    SDL_SetHint(SDL_HINT_VIDEO_X11_FORCE_EGL, "1");
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_GAMECONTROLLER | SDL_INIT_TIMER) < 0)
         plat_Log("nolf: SDL_Init: %s", SDL_GetError());
 }

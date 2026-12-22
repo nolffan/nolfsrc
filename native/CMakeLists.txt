@@ -14,7 +14,10 @@
 # files, so nothing the Windows build compiles has to be edited for this one.
 
 cmake_minimum_required(VERSION 3.16)
-project(nolf_native C CXX)
+project(nolf_native C CXX ASM)
+# everything position-independent: the game modules are shared libraries
+# built from the same static libraries as the program
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 if(NOT CMAKE_BUILD_TYPE)
     # optimised, as every Windows build is, with symbols for debugging
     set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "" FORCE)
@@ -70,7 +73,7 @@ set(NOLF_COMMON
     -fno-strict-aliasing -fwrapv -fsigned-char -funsigned-bitfields
     "SHELL:-ivfsoverlay ${OVERLAY}"
     # what Microsoft's stdlib.h and string.h declare (stricmp, _MAX_PATH, ...)
-    "SHELL:-include ${NATIVE}/include/nolfcrt.h"
+    "$<$<COMPILE_LANGUAGE:C,CXX>:SHELL:-include ${NATIVE}/include/nolfcrt.h>"
     -w)
 if(NOLF_ARCH STREQUAL "x86")
     list(APPEND NOLF_COMMON -m32 -msse2 -mfpmath=sse)
@@ -295,3 +298,57 @@ target_include_directories(nolfplat PRIVATE ${NATIVE}/plat)
 target_link_libraries(nolfplat PRIVATE PkgConfig::SDL2 pthread dl)
 # the platform layer is new code: today's C++
 set_target_properties(nolfplat PROPERTIES NOLF_PLAT ON CXX_STANDARD 17 POSITION_INDEPENDENT_CODE ON)
+
+# ---- 5. the renderer (src/modern/render) ----------------------------------------------------
+# The modern renderer core on gles.ren's OpenGL ES 3 backend, drawing on
+# the platform layer's SDL window: libnolf_render.so, which the platform
+# layer loads for every render DLL the engine names (d3d.ren, d3d9.ren,
+# opengl.ren). The same backend as the Android build.
+pkg_check_modules(GLES REQUIRED IMPORTED_TARGET glesv2 egl)
+set(MR ${SRC}/modern/render)
+file(GLOB MR_SRC ${MR}/mr_*.cpp)
+list(FILTER MR_SRC EXCLUDE REGEX "/mr_window\\.cpp$")
+add_library(nolf_render SHARED ${MR_SRC} ${MR}/gles/gles_device.cpp ${MR}/gles/sdl_platform.cpp)
+set_target_properties(nolf_render PROPERTIES NOLF_PLAT ON CXX_STANDARD 17 POSITION_INDEPENDENT_CODE ON)
+target_compile_definitions(nolf_render PRIVATE NOLF_SDL)
+target_include_directories(nolf_render PRIVATE ${MR})
+target_link_libraries(nolf_render PRIVATE nolfplat PkgConfig::SDL2 PkgConfig::GLES)
+
+# ---- 6. the program and the game modules -------------------------------------------------------
+# The engine's link (tools/mklink.py, native/README.md) is generated from
+# the engine's archives, then `nolf` is linked from them: the generated
+# aliases script first (its EXTERNs are seen before the archives), the
+# engine whole, the lithshared libraries it uses, the platform layer.
+set(LINK ${CMAKE_BINARY_DIR}/link)
+set(ENGINE_LIBS nolf_rezmgr nolf_stdlith nolf_lith nolf_zlib)
+add_custom_command(
+    OUTPUT ${LINK}/nolf_aliases.ld ${LINK}/nolf_vtables.S ${LINK}/nolf_thunks.c
+    COMMAND ${Python3_EXECUTABLE} ${NATIVE}/tools/mklink.py ${CMAKE_BINARY_DIR}
+            ${LT}/link/aliases.rsp ${LT}/link/vtables.txt ${LINK}
+            $<TARGET_FILE:nolf_engine> $<TARGET_FILE:nolf_rezmgr> $<TARGET_FILE:nolf_stdlith>
+            $<TARGET_FILE:nolf_lith> $<TARGET_FILE:nolf_zlib>
+    DEPENDS nolf_engine ${ENGINE_LIBS} ${NATIVE}/tools/mklink.py ${NATIVE}/tools/symnames.py
+            ${LT}/link/aliases.rsp ${LT}/link/vtables.txt
+    COMMENT "Generating the engine's link (tools/mklink.py)")
+add_executable(nolf ${NATIVE}/main.cpp ${LINK}/nolf_vtables.S ${LINK}/nolf_thunks.c)
+set_target_properties(nolf PROPERTIES NOLF_PLAT ON CXX_STANDARD 17
+    # the game modules and the renderer beside the program
+    BUILD_RPATH "$ORIGIN" INSTALL_RPATH "$ORIGIN")
+target_link_options(nolf PRIVATE ${LINK}/nolf_aliases.ld)
+target_link_libraries(nolf PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,nolf_engine>" ${ENGINE_LIBS}
+    nolfplat PkgConfig::SDL2 pthread dl)
+# the renderer is loaded at run time (LoadLibrary of a .ren); build it with the program
+add_dependencies(nolf nolf_render nolf_cshell_so nolf_object_so)
+
+# CShell.dll and Object.lto as libnolf_cshell.so and libnolf_object.so
+# (the platform layer's LoadLibrary maps the names): each its own copy of
+# the lithshared libraries, as each DLL had, bound to it (-Bsymbolic).
+set(GAME_LIBS nolf_ltguimgr nolf_lithfontmgr nolf_butemgr nolf_cryptmgr nolf_regmgr nolf_mfcstub
+    nolf_gamespy nolf_rezmgr nolf_stdlith nolf_lith nolf_zlib)
+foreach(m cshell object)
+    add_library(nolf_${m}_so SHARED ${NATIVE}/emit/empty.c)
+    set_target_properties(nolf_${m}_so PROPERTIES OUTPUT_NAME nolf_${m} LINKER_LANGUAGE CXX)
+    target_link_options(nolf_${m}_so PRIVATE -Wl,-Bsymbolic -Wl,--no-undefined)
+    target_link_libraries(nolf_${m}_so PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,nolf_${m}>"
+        -Wl,--start-group ${GAME_LIBS} -Wl,--end-group nolfplat pthread dl)
+endforeach()

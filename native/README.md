@@ -46,8 +46,10 @@ their lines where `__LINE__` could reach a release binary.
 | CShell (194 sources + `src/modern/cshell`) and Object (175 + the flex/bison parser + `src/modern/object`) | compile |
 | the engine: `lithtech.exe`'s 125 sources, `src/engine/server`'s it compiles in, the modern gamepad device | compile |
 | linking: the reconstruction's link-time aliases (`link/aliases.rsp`) and stand-in vtables (`link/vtables.txt`), reproduced for the ELF linker | **done**: `tools/mklink.py` writes `out/native/link/`: 1,345 aliases (`nolf_aliases.ld`), the 56 vtables clang never emitted in its own layout with their deleting destructors (`nolf_vtables.S`, `nolf_thunks.c`), and a trap for each of the 18 functions nothing defines. `emit/` compiles the out-of-line copies the aliases point at. Every engine-internal name resolves |
-| the platform layer (`plat/`: what `include/` declares, on SDL2 and POSIX) | **compiles** (`libnolfplat.so`): the C runtime's Microsoft names, files with case-insensitive lookup, the registry as `nolf.reg`, threads and events, modules and PE resources, the window, message loop, keyboard, mouse and GDI. Still to write: DirectInput, COM, the Miles stubs (sound off at first), `main` |
-| running | next |
+| the platform layer (`plat/`: what `include/` declares, on SDL2 and POSIX) | **done for a first run** (`libnolfplat.so`): the C runtime's Microsoft names, files with case-insensitive lookup, the registry as `nolf.reg`, threads and events, modules (the game modules and the renderer as shared libraries, PE resources from the Windows files), the window, message loop, keyboard, mouse and GDI, DirectInput's keyboard and mouse, COM (no DirectMusic: no music), Miles (silent: no sound yet) |
+| the renderer | `libnolf_render.so`: the modern renderer core on `gles.ren`'s OpenGL ES 3 backend, on the SDL window (`src/modern/render/gles/sdl_platform.cpp`), the same backend as the Android build; every `.ren` the engine names loads it |
+| the program | **links and starts**: `nolf` (`main.cpp`, the engine, the generated link) and the game modules `libnolf_cshell.so`, `libnolf_object.so`. Run from the Windows build's game directory: `TESTING.md` |
+| playing | next: testing with game data |
 
 Trying the engine's link so far (after `cmake --build out/native`):
 

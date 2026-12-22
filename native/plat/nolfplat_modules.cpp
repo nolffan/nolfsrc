@@ -219,6 +219,11 @@ static const char* plat_NativeModule(const std::string& base)
         return "libnolf_cshell.so";
     if (base == "object.lto")
         return "libnolf_object.so";
+    // Every render DLL is the modern renderer on OpenGL ES (gles.ren's
+    // backend, on the SDL window): the Windows game directory's d3d.ren,
+    // d3d9.ren and opengl.ren, whichever autoexec.cfg names
+    if (base.size() > 4 && base.compare(base.size() - 4, 4, ".ren") == 0)
+        return "libnolf_render.so";
     return NULL;
 }
 

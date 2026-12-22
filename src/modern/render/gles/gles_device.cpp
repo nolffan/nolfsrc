@@ -29,12 +29,19 @@
 // The context is EGL's, on the ANativeWindow* the engine hands over as its
 // window (android_platform.cpp). Nothing here is Android-specific: on a
 // desktop with EGL and GLES 3 the same file draws on an X11 or Wayland
-// window, which is how it can be tried away from a phone.
+// window, which is how it can be tried away from a phone. The native
+// desktop build (NOLF_SDL) takes SDL's OpenGL ES context on the platform
+// layer's window instead, so the same backend is what a PC test runs.
 
 #include "../rdev.h"
 
 #include <EGL/egl.h>
 #include <GLES3/gl3.h>
+#ifdef NOLF_SDL
+#include <SDL.h>
+SDL_Window* plat_SDLWindow();           // native/plat
+static SDL_GLContext s_SDLContext;
+#endif
 #include <math.h>
 #include <stdarg.h>
 #include <stddef.h>
@@ -189,6 +196,16 @@ static bool gu_CreateTargets(int nSamples)
 
 static void gu_DestroyContext(void)
 {
+#ifdef NOLF_SDL
+    if (s_SDLContext)
+    {
+        SDL_GL_MakeCurrent(plat_SDLWindow(), NULL);
+        SDL_GL_DeleteContext(s_SDLContext);
+    }
+    s_SDLContext = NULL;
+    s_eglContext = EGL_NO_CONTEXT;
+    return;
+#endif
     if (s_eglDisplay == EGL_NO_DISPLAY)
         return;
     eglMakeCurrent(s_eglDisplay, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
@@ -204,6 +221,17 @@ static void gu_DestroyContext(void)
 
 static bool gu_CreateContext(void* hWnd)
 {
+#ifdef NOLF_SDL
+    (void)hWnd;
+    s_SDLContext = plat_SDLWindow() ? SDL_GL_CreateContext(plat_SDLWindow()) : NULL;
+    if (!s_SDLContext)
+    {
+        gu_Log("gles.ren: could not make an OpenGL ES 3 context: %s", SDL_GetError());
+        return false;
+    }
+    s_eglContext = (EGLContext)s_SDLContext;   // the "have a context" test elsewhere
+    return true;
+#endif
     s_eglDisplay = eglGetDisplay(EGL_DEFAULT_DISPLAY);
     if (s_eglDisplay == EGL_NO_DISPLAY || !eglInitialize(s_eglDisplay, NULL, NULL))
     {
@@ -872,7 +900,11 @@ bool rd_CreateDevice(void* hWnd, uint32_t nWidth, uint32_t nHeight, bool bWindow
         gu_DestroyContext();
         return false;
     }
+#ifdef NOLF_SDL
+    SDL_GL_SetSwapInterval(nSwapInterval);
+#else
     eglSwapInterval(s_eglDisplay, nSwapInterval);
+#endif
 
     memset(&g_RDCaps, 0, sizeof(g_RDCaps));
     glGetIntegerv(GL_MAX_TEXTURE_SIZE, &g_RDCaps.nMaxTextureSize);
@@ -968,8 +1000,12 @@ void rd_Present(void)
     glBlitFramebuffer(0, 0, s_nWidth, s_nHeight, 0, 0, s_nWidth, s_nHeight, GL_COLOR_BUFFER_BIT, GL_NEAREST);
 
     EGLint nWinW = s_nWidth, nWinH = s_nHeight;
+#ifdef NOLF_SDL
+    SDL_GL_GetDrawableSize(plat_SDLWindow(), &nWinW, &nWinH);
+#else
     eglQuerySurface(s_eglDisplay, s_eglSurface, EGL_WIDTH, &nWinW);
     eglQuerySurface(s_eglDisplay, s_eglSurface, EGL_HEIGHT, &nWinH);
+#endif
     int nW = nWinW, nH = (int)((int64_t)nWinW * s_nHeight / s_nWidth);
     if (nH > nWinH)
     {
@@ -986,7 +1022,11 @@ void rd_Present(void)
     glClear(GL_COLOR_BUFFER_BIT);
     glBlitFramebuffer(0, 0, s_nWidth, s_nHeight, x, y, x + nW, y + nH, GL_COLOR_BUFFER_BIT,
                       nW == s_nWidth && nH == s_nHeight ? GL_NEAREST : GL_LINEAR);
+#ifdef NOLF_SDL
+    SDL_GL_SwapWindow(plat_SDLWindow());
+#else
     eglSwapBuffers(s_eglDisplay, s_eglSurface);
+#endif
 
     glBindFramebuffer(GL_FRAMEBUFFER, s_nDrawFBO);
     glClearColor(s_S.ClearColor[0], s_S.ClearColor[1], s_S.ClearColor[2], s_S.ClearColor[3]);

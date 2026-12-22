@@ -11,8 +11,8 @@
 #ifndef MRPLATFORM_H
 #define MRPLATFORM_H
 
-#ifdef _WIN32
-#include <windows.h>
+#if defined(_WIN32) || defined(NOLF_SDL)
+#include <windows.h>        // NOLF_SDL: native/include's stand-in (the types only)
 #else
 #include <strings.h>
 #define _stricmp strcasecmp
