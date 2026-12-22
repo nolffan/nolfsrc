@@ -54,9 +54,10 @@ struct PlatModule : PlatHandle {
     void*                 pDL;       // dlopen's handle
     std::vector<uint8_t>  pe;        // a PE file's bytes
     uint32_t              nRsrcRVA, nRsrcOff;   // the resource directory
+    int                   nRef;      // LoadLibrary less FreeLibrary
     struct Section { uint32_t va, size, off; };
     std::vector<Section>  sections;
-    PlatModule() : PlatHandle(MODULE), pBuiltin(NULL), pDL(NULL), nRsrcRVA(0), nRsrcOff(0) {}
+    PlatModule() : PlatHandle(MODULE), pBuiltin(NULL), pDL(NULL), nRsrcRVA(0), nRsrcOff(0), nRef(1) {}
 };
 
 struct PlatResource {
@@ -243,7 +244,10 @@ static PlatModule* plat_Load(const char* pName)
     std::map<std::string, PlatModule*>::iterator it = s_Modules.find(base);
     // a game DLL extracted again (to another temporary file) is the same module
     if (it != s_Modules.end() && (it->second->pBuiltin || it->second->pDL))
+    {
+        it->second->nRef++;
         return it->second;
+    }
 
     PlatModule* m = new PlatModule;
     m->sName = base;
@@ -295,13 +299,29 @@ static PlatModule* plat_Load(const char* pName)
 HMODULE LoadLibrary(const char* pName) { return (HMODULE)plat_Load(pName); }
 HMODULE LoadLibraryA(const char* pName) { return LoadLibrary(pName); }
 
-// Modules stay loaded: a game module unloaded and loaded again by dlopen
-// keeps its statics where Windows would have reset them, so the engine's
-// reload between worlds gets the module it had. Nothing in the game depends
-// on the reset.
+// The game's modules are unloaded as Windows would: their statics are
+// destroyed here, while the engine they call is still there, and are new
+// when the module is loaded again. A Windows file's resources stay.
 BOOL FreeLibrary(HMODULE h)
 {
-    (void)h;
+    PlatModule* m = (PlatModule*)h;
+    if (!m)
+        return FALSE;
+    void* pDL = NULL;
+    {
+        std::lock_guard<std::mutex> lock(s_ModLock);
+        std::map<std::string, PlatModule*>::iterator it = s_Modules.begin();
+        while (it != s_Modules.end() && it->second != m)
+            ++it;
+        if (it == s_Modules.end())
+            return FALSE;
+        if (!m->pDL || --m->nRef > 0)
+            return TRUE;
+        pDL = m->pDL;
+        s_Modules.erase(it);
+        delete m;
+    }
+    dlclose(pDL);
     return TRUE;
 }
 
