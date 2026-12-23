@@ -12,6 +12,15 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **The player status page shows "Found N of M items." during a
+  mission.** Before, the page (the Score key, Tab) showed only the number
+  of intelligence items that the player found; the total was only in the
+  mission summary at the end (issue #85). Now the page shows the same
+  "Found N of M items." line as the summary, and a second line with the
+  items of the current area. The game counts the items of an area when the
+  player first enters it, so in the first play of a mission the page shows
+  the mission total only after the player has entered each area of the
+  mission. Until then it shows "Found N items." as before. (M-P3-28)
 - **Cate moves again in the main menu after a game.** When the player
   went back to the main menu from a game (the Escape menu, then Main
   menu), Cate stood still (issue #84). The game is paused in the menus,

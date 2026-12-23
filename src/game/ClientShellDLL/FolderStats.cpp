@@ -10,6 +10,10 @@
 #include "ClientRes.h"
 #include "GameClientShell.h"
 #include "MsgIds.h"
+#ifdef NOLFSRC_MODERN
+// M-P3-28: the intelligence line of the current level
+#include "cres/p3.h"
+#endif
 
 extern CGameClientShell* g_pGameClientShell;
 namespace
@@ -229,6 +233,38 @@ void CFolderStats::UpdateData()
 
 	//inteligence
 	int cur = pMSummary->m_nMissionCurNumIntel;
+#ifdef NOLFSRC_MODERN
+	// M-P3-28: "found N of M" as in the mission summary, while the mission is
+	// in progress.  The mission total is known only when the player has
+	// entered every level of the mission at least once; until then, show the
+	// retail line and the current level's own "N of M".
+	int total = pMSummary->m_nMissionTotalIntel;
+	int levelCur = pMSummary->m_nLevelCurNumIntel;
+	int levelTotal = pMSummary->m_nLevelTotalIntel;
+	LTBOOL bKnown = (pMSummary->m_bMissionTotalIntelKnown != 0);
+	if (cur || total || levelTotal)
+	{
+        pCtrl = AddTextItem(IDS_STAT_INTEL,LTNULL,0, LTTRUE, GetLargeFont());
+        pCtrl->Enable(LTFALSE);
+
+		if (bKnown)
+			hTxt=g_pLTClient->FormatString(IDS_SUMMARY_FOUND,cur,total);
+		else
+			hTxt=g_pLTClient->FormatString(IDS_STAT_FOUND,cur);
+        pCtrl= AddTextItem(hTxt,LTNULL,0, LTTRUE, GetSmallFont());
+        pCtrl->Enable(LTFALSE);
+        g_pLTClient->FreeString(hTxt);	// fixed: string leak (RETAIL_BUGS.md)
+
+		// A mission of one level: the line above is the level's line.
+		if (!bKnown || pMSummary->nNumLevels > 1)
+		{
+			hTxt=g_pLTClient->FormatString(IDS_P3_INTEL_LEVEL,levelCur,levelTotal);
+			pCtrl= AddTextItem(hTxt,LTNULL,0, LTTRUE, GetSmallFont());
+			pCtrl->Enable(LTFALSE);
+			g_pLTClient->FreeString(hTxt);
+		}
+	}
+#else
 	if (cur)
 	{
         pCtrl = AddTextItem(IDS_STAT_INTEL,LTNULL,0, LTTRUE, GetLargeFont());
@@ -237,10 +273,8 @@ void CFolderStats::UpdateData()
         hTxt=g_pLTClient->FormatString(IDS_STAT_FOUND,cur);
         pCtrl= AddTextItem(hTxt,LTNULL,0, LTTRUE, GetSmallFont());
         pCtrl->Enable(LTFALSE);
-#ifdef NOLFSRC_MODERN
-        g_pLTClient->FreeString(hTxt);	// fixed: string leak (RETAIL_BUGS.md)
-#endif
 	}
+#endif
 	if (cur || pMSummary->m_nMissionMaxIntel)
 		AddTextItem(IDS_VIEW_GALLERY,CMD_INTEL,IDS_HELP_VIEW_GALLERY, LTFALSE, GetSmallFont());
 

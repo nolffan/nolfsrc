@@ -24,4 +24,5 @@ BEGIN
     IDS_P3_MENU_GOTY            "Game of the Year"
     IDS_P3_MENU_ORIGINAL        "Original"
     IDS_P3_PRESS_ANY_KEY        "Press any key to continue."
+    IDS_P3_INTEL_LEVEL          "\tFound %1!d! of %2!d! items in this area."
 END

@@ -103,6 +103,13 @@ struct MISSIONSUMMARY
 	uint8 m_nMissionTotalIntel;
 	uint8 m_nMissionMaxIntel;
 	uint8 m_nMissionCurNumIntel;
+#ifdef NOLFSRC_MODERN
+	// M-P3-28: intelligence counts of the current level, and whether the
+	// total of every level of the mission is known (the statistics folder)
+	uint8 m_nLevelCurNumIntel;
+	uint8 m_nLevelTotalIntel;
+	uint8 m_bMissionTotalIntelKnown;
+#endif
 
 };
 

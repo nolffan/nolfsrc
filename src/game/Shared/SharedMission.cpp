@@ -206,6 +206,12 @@ MISSIONSUMMARY::MISSIONSUMMARY()
 	m_nMissionTotalIntel  = 0;
 	m_nMissionMaxIntel = 0;
 	m_nMissionCurNumIntel = 0;
+#ifdef NOLFSRC_MODERN
+	// M-P3-28
+	m_nLevelCurNumIntel = 0;
+	m_nLevelTotalIntel = 0;
+	m_bMissionTotalIntelKnown = 0;
+#endif
 
 	for (int i = 0; i < HL_NUM_LOCS; i++)
 		dwHitLocations[i] = 0;
