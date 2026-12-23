@@ -614,7 +614,7 @@ int plat_SDLToVK(int sc, int key)
     case SDL_SCANCODE_LALT: case SDL_SCANCODE_RALT: return VK_MENU;
     case SDL_SCANCODE_PAUSE: return VK_PAUSE;
     case SDL_SCANCODE_CAPSLOCK: return VK_CAPITAL;
-    case SDL_SCANCODE_ESCAPE: return VK_ESCAPE;
+    case SDL_SCANCODE_ESCAPE: case SDL_SCANCODE_AC_BACK: return VK_ESCAPE;   // Android's Back
     case SDL_SCANCODE_SPACE: return VK_SPACE;
     case SDL_SCANCODE_PAGEUP: return VK_PRIOR;
     case SDL_SCANCODE_PAGEDOWN: return VK_NEXT;

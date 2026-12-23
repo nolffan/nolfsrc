@@ -19,7 +19,7 @@
 
 // ---- pages ------------------------------------------------------------------------------------
 
-void* low_Map(size_t nBytes, bool bExec)
+void* low_Map(size_t nBytes, bool bExec, bool bUnder2GB)
 {
     static std::mutex s_Lock;
     static uintptr_t s_nNext = 0x10000000;
@@ -29,6 +29,9 @@ void* low_Map(size_t nBytes, bool bExec)
     // then under 4 (Android's runtime keeps its own heap down here as well)
     static const uintptr_t s_Limits[] = { 0x80000000u, 0xfff00000u };
     for (uintptr_t nLimit : s_Limits)
+    {
+        if (bUnder2GB && nLimit > 0x80000000u)
+            break;
         for (int nPass = 0; nPass < 2; nPass++)
             for (uintptr_t at = nPass ? 0x10000000 : s_nNext; at + nBytes <= nLimit; at += 0x400000)
             {
@@ -44,6 +47,7 @@ void* low_Map(size_t nBytes, bool bExec)
                 s_nNext = ((uintptr_t)p + nBytes + 0x3fffff) & ~(uintptr_t)0x3fffff;
                 return p;
             }
+    }
     return NULL;
 }
 
@@ -177,11 +181,13 @@ void Trim(Block* b, uint32_t nWant)
 bool Grow(uint32_t nWant)
 {
     static const size_t s_Sizes[] = { 512u << 20, 256u << 20, 128u << 20, 64u << 20, 16u << 20 };
+    // smaller pieces under 2 GB before big ones above
+    for (int nPass = 0; nPass < 2; nPass++)
     for (size_t n : s_Sizes)
     {
         if (n < (size_t)nWant + nWant / 16 + 65536)
             continue;
-        char* p = (char*)low_Map(n);
+        char* p = (char*)low_Map(n, false, nPass == 0);
         if (!p)
             continue;
         Block* b = (Block*)(p + 8);

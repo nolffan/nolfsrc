@@ -15,6 +15,10 @@
 #include <windows.h>
 
 #include <stdio.h>
+#ifdef __ANDROID__
+#include <SDL.h>
+#include <algorithm>
+#endif
 #include <stdlib.h>
 #include <string>
 #include <unistd.h>
@@ -79,6 +83,9 @@ static void KeepSettings()
 
 static std::string DataDir()
 {
+    std::string beside = plat_Path("nolfdata");         // in the game directory, or
+    if (access(beside.c_str(), R_OK) == 0)
+        return beside;
     char exe[4096];
     ssize_t n = readlink("/proc/self/exe", exe, sizeof(exe) - 1);
     if (n <= 0)
@@ -115,7 +122,23 @@ static int Run(const char* pCmd)
 static int Run(const char* pCmd) { return WinMain(GetModuleHandle(NULL), NULL, (char*)pCmd, SW_SHOWNORMAL); }
 #endif
 
+#ifdef __ANDROID__
+// NolfActivity starts this on SDL's thread, with NOLF_DIR set.
+static std::string ScreenArgs()
+{
+    SDL_DisplayMode dm;
+    int w = 1920, h = 1080;
+    if (SDL_InitSubSystem(SDL_INIT_VIDEO) == 0 && SDL_GetDesktopDisplayMode(0, &dm) == 0 && dm.w > 0)
+        w = std::max(dm.w, dm.h), h = std::min(dm.w, dm.h);
+    char b[200];
+    snprintf(b, sizeof(b), " ++windowed 0 ++screenwidth %d ++screenheight %d ++bitdepth 32", w, h);
+    return b;
+}
+extern "C" int SDL_main(int argc, char** argv)
+#else
+static std::string ScreenArgs() { return ""; }
 int main(int argc, char** argv)
+#endif
 {
     if (const char* dir = getenv("NOLF_DIR"))
         if (chdir(dir) != 0)
@@ -149,7 +172,13 @@ int main(int argc, char** argv)
     std::string data = DataDir();
     if (!data.empty())
         cmd += " -rez \"" + data + "\"";
+    cmd += ScreenArgs();
     if (const char* more = getenv("NOLF_ARGS"))
         cmd += std::string(" ") + more;
-    return Run(cmd.c_str());
+    int r = Run(cmd.c_str());
+#ifdef __ANDROID__
+    fflush(NULL);
+    _exit(0);                           // the next start is to be a new one
+#endif
+    return r;
 }

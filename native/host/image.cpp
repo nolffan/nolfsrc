@@ -399,7 +399,11 @@ void image_CatchCrashes()
     memset(&sa, 0, sizeof(sa));
     sa.sa_sigaction = OnCrash;
     sa.sa_flags = SA_SIGINFO | SA_RESTART;
-    static const int s_Sigs[] = { SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT, SIGTRAP, SIGUSR1 };
+    static const int s_Sigs[] = { SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT, SIGTRAP,
+#ifndef __ANDROID__                     // (Java's there)
+                                  SIGUSR1
+#endif
+    };
     for (int n : s_Sigs)
         sigaction(n, &sa, NULL);
 }

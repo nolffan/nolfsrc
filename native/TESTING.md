@@ -107,3 +107,26 @@ Get the source as in section 2, then:
 
 Saves and settings are shared with the 32-bit version. If it crashes, the
 end of `nolf.log` says where: send that.
+
+## 8. Android
+
+Build it (or take a built one), with Google's NDK r27, build tools 35 and
+platform 35, and SDL2 2.30's source:
+
+    sudo apt install -y binutils-aarch64-linux-gnu default-jdk-headless zip
+    ANDROID_NDK=... ANDROID_SDK=... SDL2_SOURCE=... native/android/build.sh      # out/android/nolf.apk
+
+On the device (Android 11 or later, 64-bit ARM):
+
+1. Copy the PC's game folder to the device's storage or its SD card, as a
+   folder named `NOLF`. For the menus this project changes, copy the
+   `nolfdata` folder that section 4 or 7 made into it.
+2. Install `nolf.apk` and start it. It asks for access to files once, finds
+   the folder, and starts. `nolfcmds.txt` in the folder is used, except for
+   the resolution, which is the screen's.
+
+A controller works by itself (Options, Controls has its page). Touching the
+screen in a level brings up touch controls; using the controller puts them
+away. `nolf.log` in the game folder says what happened.
+
+On a PC, `NOLF_TOUCH=1` shows the touch controls, with the mouse as a finger.

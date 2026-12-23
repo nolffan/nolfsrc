@@ -60,6 +60,15 @@ void DebugBreak(void)
     __builtin_trap();
 }
 
+static bool plat_HasScreen()
+{
+#ifdef __ANDROID__
+    return true;
+#else
+    return getenv("DISPLAY") || getenv("WAYLAND_DISPLAY");
+#endif
+}
+
 int MessageBox(HWND, const char* pText, const char* pCaption, UINT nType)
 {
     plat_Log("[%s] %s", pCaption ? pCaption : "", pText ? pText : "");
@@ -69,9 +78,9 @@ int MessageBox(HWND, const char* pText, const char* pCaption, UINT nType)
                    (nType & 0xF0) == MB_ICONEXCLAMATION ? SDL_MESSAGEBOX_WARNING : SDL_MESSAGEBOX_INFORMATION;
     // Yes/no and the like get buttons; the answer is the first one's
     UINT nButtons = nType & 0x0F;
-    if (nButtons == MB_OK || !getenv("DISPLAY"))
+    if (nButtons == MB_OK || !plat_HasScreen())
     {
-        if (getenv("DISPLAY") || getenv("WAYLAND_DISPLAY"))
+        if (plat_HasScreen())
             SDL_ShowSimpleMessageBox(flags, pCaption ? pCaption : "", pText ? pText : "", plat_SDLWindow());
         return IDOK;
     }

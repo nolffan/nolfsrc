@@ -32,17 +32,31 @@ enum {
     T_LT = 0x10000, T_RT = 0x20000          // the triggers, for the touch buttons
 };
 
-static SDL_GameController* s_pPad;
+static std::vector<SDL_GameController*> s_Pads;    // every one there is: they press together
 static bool s_bInPlay;                      // a level, not a menu (the game says)
 static bool s_bTouch;                       // the touch controls show
 
 // ---- the controller -------------------------------------------------------------------------------
 
-static void OpenPad()
+static void OpenPads()
 {
-    for (int i = 0; !s_pPad && i < SDL_NumJoysticks(); i++)
-        if (SDL_IsGameController(i) && (s_pPad = SDL_GameControllerOpen(i)))
-            plat_Log("nolf: controller: %s", SDL_GameControllerName(s_pPad));
+    for (int i = 0; i < SDL_NumJoysticks(); i++)
+        if (SDL_IsGameController(i))
+        {
+            SDL_GameController* p = SDL_GameControllerOpen(i);  // (the same one again, if it is open)
+            if (!p)
+                continue;
+            bool bNew = true;
+            for (SDL_GameController* o : s_Pads)
+                bNew &= o != p;
+            if (!bNew)
+            {
+                SDL_GameControllerClose(p);
+                continue;
+            }
+            s_Pads.push_back(p);
+            plat_Log("nolf: controller: %s", SDL_GameControllerName(p));
+        }
 }
 
 static bool ReadPad(XPad* p)
@@ -57,12 +71,22 @@ static bool ReadPad(XPad* p)
         { SDL_CONTROLLER_BUTTON_DPAD_RIGHT, X_RIGHT },
     };
     memset(p, 0, sizeof(*p));
-    if (!s_pPad)
+    if (s_Pads.empty())
         return false;
     for (const auto& m : s_Map)
-        if (SDL_GameControllerGetButton(s_pPad, m.b))
-            p->wButtons |= m.x;
-    auto Axis = [](SDL_GameControllerAxis a) { return (int)SDL_GameControllerGetAxis(s_pPad, a); };
+        for (SDL_GameController* o : s_Pads)
+            if (SDL_GameControllerGetButton(o, m.b))
+                p->wButtons |= m.x;
+    auto Axis = [](SDL_GameControllerAxis a) {      // the one pushed farthest
+        int v = 0;
+        for (SDL_GameController* o : s_Pads)
+        {
+            int n = SDL_GameControllerGetAxis(o, a);
+            if (abs(n) > abs(v))
+                v = n;
+        }
+        return v;
+    };
     // XInput's up is positive, SDL's negative
     auto Flip = [](int v) { return (SHORT)(v == -32768 ? 32767 : -v); };
     p->lx = (SHORT)Axis(SDL_CONTROLLER_AXIS_LEFTX);
@@ -103,6 +127,7 @@ struct Finger {
 };
 static std::vector<Finger> s_Fingers;
 static int   s_nLatched;            // bits of s_Buttons
+static DWORD s_nTapped[NUM_BUTTONS]; // until when a tap counts: it may be shorter than a frame
 static float s_fStickX, s_fStickY;  // -1..1, y down
 static float s_fRestX, s_fRestY;    // what is left of a pixel, looking around
 
@@ -125,6 +150,7 @@ static void Release()
 {
     s_Fingers.clear();
     s_nLatched = 0;
+    memset(s_nTapped, 0, sizeof(s_nTapped));
     s_fStickX = s_fStickY = 0;
 }
 
@@ -135,7 +161,7 @@ static void ReadTouch(XPad* p)
         if (f.nWhat >= 0 && !s_Buttons[f.nWhat].bLatch)
             n |= s_Buttons[f.nWhat].nPad;
     for (int i = 0; i < NUM_BUTTONS; i++)
-        if (s_nLatched & 1 << i)
+        if (s_nLatched & 1 << i || (!s_Buttons[i].bLatch && (int)(s_nTapped[i] - GetTickCount()) > 0))
             n |= s_Buttons[i].nPad;
     p->wButtons |= (WORD)n;
     if (n & T_LT)
@@ -183,6 +209,8 @@ static void Touch(const SDL_TouchFingerEvent& t)
                     f.nWhat = b;
                 }
             }
+            if (f.nWhat >= 0)
+                s_nTapped[f.nWhat] = GetTickCount() + 80;
             if (f.nWhat >= 0 && s_Buttons[f.nWhat].bLatch)
                 s_nLatched ^= 1 << f.nWhat;
             else if (f.nWhat == F_LOOK && x < fWide * 0.4f && y > 3)
@@ -327,15 +355,15 @@ static void OnEvent(const void* p)
     switch (e.type)
     {
     case SDL_CONTROLLERDEVICEADDED:
-        OpenPad();
+        OpenPads();
         break;
     case SDL_CONTROLLERDEVICEREMOVED:
-        if (s_pPad && !SDL_GameControllerGetAttached(s_pPad))
-        {
-            SDL_GameControllerClose(s_pPad);
-            s_pPad = NULL;
-            OpenPad();
-        }
+        for (size_t i = s_Pads.size(); i-- > 0;)
+            if (!SDL_GameControllerGetAttached(s_Pads[i]))
+            {
+                SDL_GameControllerClose(s_Pads[i]);
+                s_Pads.erase(s_Pads.begin() + i);
+            }
         break;
     case SDL_CONTROLLERAXISMOTION:
         if (abs(e.caxis.value) < 12000)
@@ -412,9 +440,9 @@ void plat_InitPad()
     // more controllers than SDL knows, where a list is given
     if (const char* p = getenv("NOLF_PADMAP"))
         SDL_GameControllerAddMappingsFromFile(p);
-    OpenPad();
+    OpenPads();
 #ifdef __ANDROID__
-    if (!s_pPad)
+    if (s_Pads.empty())
         s_bTouch = true;
 #endif
 }

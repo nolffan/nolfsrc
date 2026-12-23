@@ -421,7 +421,7 @@ extern "C" void nolf_unresolved(const char* pName)
 // is remembered. So big files opened for reading go through a cache of
 // 128 KB pieces, kept while there is room.
 
-#if defined(__GLIBC__)
+#if defined(__GLIBC__) || defined(__ANDROID__)
 struct PlatPiece {
     std::vector<char> data;
     uint64_t          nUsed;
@@ -536,8 +536,16 @@ static FILE* plat_OpenCached(const std::string& path)
     c->fd = fd;
     c->nSize = st.st_size;
     c->nPos = 0;
+#ifdef __ANDROID__
+    FILE* f = funopen64(c, [](void* p, char* b, int n) { return (int)plat_CacheRead(p, b, (size_t)n); }, NULL,
+                        [](void* p, fpos64_t n, int nFrom) -> fpos64_t {
+                            off64_t at = n;
+                            return plat_CacheSeek(p, &at, nFrom) ? -1 : at;
+                        }, plat_CacheClose);
+#else
     cookie_io_functions_t fn = { plat_CacheRead, NULL, plat_CacheSeek, plat_CacheClose };
     FILE* f = fopencookie(c, "rb", fn);
+#endif
     std::lock_guard<std::mutex> lock(s_CacheLock);
     if (!f)
     {
@@ -549,7 +557,7 @@ static FILE* plat_OpenCached(const std::string& path)
     return f;
 }
 #else
-static FILE* plat_OpenCached(const std::string&) { return NULL; }     // (a phone's storage is its own)
+static FILE* plat_OpenCached(const std::string&) { return NULL; }
 #endif
 
 // ---- files by the game's paths (nolfcrt.h) ---------------------------------------------------

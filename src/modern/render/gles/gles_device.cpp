@@ -908,6 +908,9 @@ bool rd_CreateDevice(void* hWnd, uint32_t nWidth, uint32_t nHeight, bool bWindow
         return false;
     }
 #ifdef NOLF_SDL
+#ifdef __ANDROID__
+    nSwapInterval = 1;                  // more frames than the screen shows only heat it
+#endif
     SDL_GL_SetSwapInterval(nSwapInterval);
 #else
     eglSwapInterval(s_eglDisplay, nSwapInterval);

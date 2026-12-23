@@ -543,6 +543,11 @@ LTBOOL CLoadingScreen::Show(LTBOOL bRun)
 {
 	if (bRun && !GetConsoleInt("DynamicLoadScreen",1))
 		bRun = LTFALSE;
+#ifdef NOLF_NATIVE
+	// A still one: OpenGL ES draws from one thread, and this would be a second
+	// (it also took time from the loading it was drawn over).
+	bRun = LTFALSE;
+#endif
 	// Make sure we're in the correct state
 	if (m_eCurState == STATE_NONE)
 	{

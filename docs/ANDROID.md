@@ -3,7 +3,7 @@
 A native build of the game for Android 13 and up, on 64-bit ARM
 (arm64-v8a), aimed first at Snapdragon phones with Adreno GPUs. This file
 is the plan and its state. The game runs natively on Linux, in 32 and 64
-bits; the Android app (M3) is next.
+bits, and as an Android app (M3) that is yet to be tried on a device.
 
 ## Why native is hard here
 
@@ -97,7 +97,8 @@ ARM64 build runs the menus and a mission under emulation.
 ### M3. Android, arm64
 
 - **App.** SDL2's Android project (Gradle, `SDLActivity`), one native
-  library `libmain.so`, landscape, immersive full screen, `minSdk 33`.
+  library `libmain.so`, landscape, immersive full screen (done without Gradle:
+  `native/android/build.sh`; the game's four images are packed beside it).
 - **Renderer.** `gles.ren`'s backend (done, below), with the window SDL
   gives as its native window.
 - **Game data.** The player supplies it: the `rez/` installer run on a PC
@@ -149,6 +150,7 @@ with the action), and no open-source player plays it correctly. Two ways:
 | M2: 64-bit (`native/host/`, `native/tools/ir32.py`) | **plays** on x86-64: menus, cutscenes, sound, saves (32-bit ones load too), and a short run of every one of the 65 single-player worlds without a crash. **The ARM64 build runs** the menus and mission 2's opening under emulation; not yet on a phone |
 | M1: native Linux, 32-bit (`native/`) | **plays**: menus, cutscenes, saves, and a short run (load, walk, shoot) of every one of the 65 single-player worlds without a crash, with sound; no music, movies or controller yet. The engine, CShell and Object compiled with clang to Microsoft's C++ ABI in ELF objects (class layouts and vtable slots as the reconstruction has them; `native/README.md`), linked by the reconstruction's own lists (`native/tools/mklink.py`); the platform layer on SDL2 (`native/plat/`: files, threads, modules, window and input, DirectInput, Miles' samples, streams and filters on a mixer of its own, no DirectMusic); the renderer on the GLES backend. Next: movies; how to try it: `native/TESTING.md` |
 | M1: the engine | **compiles**: all 125 of `lithtech.exe`'s sources |
+| M3: the Android app (`native/android/`) | **runs in Android 13's emulator** (x86-64, no acceleration): the start screen that finds the game's folder, the menus, a mission's opening, touch controls, sound, leaving and coming back. The arm64 app is built from the same sources; not yet run on a device. Controllers go through SDL into the game's own controller support (`native/plat/nolfplat_pad.cpp`), and so do the touch controls. First devices: AYN Thor (Snapdragon 8 Gen 2, Android 13), AYN Odin 3 (8 Elite, Android 15) |
 | Everything else | M1 to M5 above |
 
 ## Building and testing what exists

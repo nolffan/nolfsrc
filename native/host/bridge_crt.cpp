@@ -529,7 +529,7 @@ static const Import s_List[] = {
 
     IMPORT_AS(malloc, low_malloc), IMPORT_AS(calloc, low_calloc), IMPORT_AS(realloc, low_realloc),
     IMPORT_AS(free, low_free), IMPORT_AS(strdup, low_strdup), IMPORT_RAW(nolf_new, g_new),
-    IMPORT(memcpy), IMPORT(memmove), IMPORT(memset), IMPORT(memcmp), IMPORT(bcmp), IMPORT_RAW(memchr, g_memchr),
+    IMPORT(memcpy), IMPORT(memmove), IMPORT(memset), IMPORT(memcmp), IMPORT_AS(bcmp, memcmp), IMPORT_RAW(memchr, g_memchr),
     IMPORT(strcat), IMPORT(strcmp), IMPORT(strcpy), IMPORT(stpcpy), IMPORT(strlen), IMPORT(strncat), IMPORT(strncmp),
     IMPORT(strncpy), IMPORT(strspn), IMPORT(strcspn), IMPORT(strtok), IMPORT(strcasecmp), IMPORT(strncasecmp),
     IMPORT(strtod), IMPORT(atof), IMPORT(atoi),

@@ -25,6 +25,9 @@
 #ifdef __LP64__
 // the game's modules have 32-bit pointers: the system's loader cannot open them
 #include "../host/image.h"
+#ifdef __ANDROID__
+#include <dlfcn.h>
+#endif
 #define dlopen(name, mode)  image_Open(name)
 #define dlsym(h, name)      image_Symbol((Image*)(h), name)
 #define dlclose(h)          image_Close((Image*)(h))
@@ -227,6 +230,12 @@ static std::string plat_BaseLower(const char* pName)
 std::string plat_ExeDir()
 {
     char buf[1024];
+#ifdef __ANDROID__
+    // the app's own libraries, which this is one of
+    Dl_info d;
+    if (dladdr((void*)plat_ExeDir, &d) && d.dli_fname && strchr(d.dli_fname, '/'))
+        return std::string(d.dli_fname).substr(0, std::string(d.dli_fname).rfind('/'));
+#endif
     ssize_t n = readlink("/proc/self/exe", buf, sizeof(buf) - 1);
     if (n <= 0)
         return ".";

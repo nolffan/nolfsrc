@@ -373,6 +373,7 @@ target_link_libraries(nolf_engine PRIVATE nolf_engine_opts)
 # files, threads, modules and resources, the window and message loop,
 # DirectInput, COM. A shared library, so the engine and the two game
 # modules share one (one window, one set of handles).
+if(NOT NOLF_IMAGES_ONLY)                # (the game's code alone, for native/android)
 find_package(PkgConfig REQUIRED)
 if(NOLF_ARCH STREQUAL "x86" AND NOT DEFINED ENV{PKG_CONFIG_LIBDIR} AND EXISTS /usr/lib/i386-linux-gnu/pkgconfig)
     # the 32-bit SDL2 (Debian/Ubuntu: libsdl2-dev:i386)
@@ -396,13 +397,16 @@ target_link_libraries(nolfplat PRIVATE PkgConfig::SDL2 pthread dl)
 # the platform layer is new code: today's C++
 set_target_properties(nolfplat PROPERTIES NOLF_PLAT ON CXX_STANDARD 17)
 target_compile_definitions(nolfplat PRIVATE NOLF_REALPATHS)
+endif()
 
 # ---- 5. the renderer (src/modern/render) ----------------------------------------------------
 # The modern renderer core on gles.ren's OpenGL ES 3 backend, drawing on
 # the platform layer's SDL window: libnolf_render.so, which the platform
 # layer loads for every render DLL the engine names (d3d.ren, d3d9.ren,
 # opengl.ren). The same backend as the Android build.
-pkg_check_modules(GLES REQUIRED IMPORTED_TARGET glesv2 egl)
+if(NOT NOLF_IMAGES_ONLY)
+    pkg_check_modules(GLES REQUIRED IMPORTED_TARGET glesv2 egl)
+endif()
 set(MR ${SRC}/modern/render)
 file(GLOB MR_SRC ${MR}/mr_*.cpp)
 list(FILTER MR_SRC EXCLUDE REGEX "/mr_window\\.cpp$")
@@ -413,14 +417,18 @@ if(NOLF64)
     set_target_properties(nolf_rendercore PROPERTIES CXX_STANDARD 17)
     target_compile_definitions(nolf_rendercore PRIVATE NOLF_SDL NOLF_REALPATHS)
     target_include_directories(nolf_rendercore PRIVATE ${MR})
-    add_library(nolf_render STATIC ${MR}/gles/gles_device.cpp ${MR}/gles/sdl_platform.cpp)
+    if(NOT NOLF_IMAGES_ONLY)
+        add_library(nolf_render STATIC ${MR}/gles/gles_device.cpp ${MR}/gles/sdl_platform.cpp)
+    endif()
 else()
     add_library(nolf_render SHARED ${MR_SRC} ${MR}/gles/gles_device.cpp ${MR}/gles/sdl_platform.cpp)
 endif()
+if(NOT NOLF_IMAGES_ONLY)
 set_target_properties(nolf_render PROPERTIES NOLF_PLAT ON CXX_STANDARD 17)
 target_compile_definitions(nolf_render PRIVATE NOLF_SDL NOLF_REALPATHS)
 target_include_directories(nolf_render PRIVATE ${MR})
 target_link_libraries(nolf_render PRIVATE nolfplat PkgConfig::SDL2 PkgConfig::GLES)
+endif()
 
 # ---- 6. the program and the game modules -------------------------------------------------------
 # tools/mklink.py copies the archives with names an ELF linker accepts, then
@@ -482,6 +490,9 @@ nolf_image(cshell nolf_cshell - - ${GAME_LIBS})
 nolf_image(object nolf_object - - ${GAME_LIBS})
 nolf_image(render nolf_rendercore - -)
 
+if(NOLF_IMAGES_ONLY)
+    return()
+endif()
 file(GLOB HOST_SRC ${NATIVE}/host/*.cpp)
 add_executable(nolf ${NATIVE}/main.cpp ${HOST_SRC})
 set_target_properties(nolf PROPERTIES NOLF_PLAT ON CXX_STANDARD 17)

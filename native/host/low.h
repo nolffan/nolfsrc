@@ -9,7 +9,7 @@
 #include <type_traits>
 
 // Pages below 4 GB (below 2 GB while there are any), or NULL.
-void* low_Map(size_t nBytes, bool bExec = false);
+void* low_Map(size_t nBytes, bool bExec = false, bool bUnder2GB = false);
 // The game's heap: malloc and the rest, below 4 GB.
 extern "C" {
 void*  low_malloc(size_t n);
