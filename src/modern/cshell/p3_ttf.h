@@ -3,8 +3,11 @@
 //
 // The game's menu fonts are bitmaps drawn for a 640x480 screen; scaled up
 // (M-P3-23) they are soft and blocky. With MenuFont 1 the menu fonts (small,
-// medium, large, help and title) are drawn instead from fonts\BowlbyOneSC-Regular.ttf
-// (SIL Open Font License, fonts\BowlbyOneSC-OFL.txt), at the size the screen needs:
+// medium, large, help and title) are drawn instead from a TrueType font, at
+// the size the screen needs: the player's own AdLib (fonts\adlib*.ttf), the
+// typeface of the game's own menu fonts, when there is one; else
+// fonts\BowlbyOneSC-Regular.ttf (SIL Open Font License,
+// fonts\BowlbyOneSC-OFL.txt). MenuFont 2 always uses Bowlby One SC.
 // Windows draws its glyphs, white on black and antialiased, onto a sheet the
 // game's bitmap-font code then draws from as it does from its own images.
 

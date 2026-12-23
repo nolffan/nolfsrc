@@ -2,6 +2,7 @@
 // See p3_ttf.h.
 
 #include "stdafx.h"
+#include <stdio.h>
 #include "VarTrack.h"
 #include "ltguimgr.h"
 #include "cshell/p3_ui.h"
@@ -25,9 +26,83 @@ typedef int (WINAPI *P3AddFontResourceEx_t)(LPCSTR, DWORD, PVOID);
 // and the face it holds.
 enum { P3_TTF_MENU, P3_TTF_CONSOLE, P3_TTF_FACES };
 static const char *s_aszFile[P3_TTF_FACES] = { "fonts\\BowlbyOneSC-Regular.ttf", "fonts\\NotoSansMono-Regular.ttf" };
-static const char *s_aszFace[P3_TTF_FACES] = { "Bowlby One SC", "Noto Sans Mono" };
+static char s_aszFace[P3_TTF_FACES][LF_FACESIZE] = { "Bowlby One SC", "Noto Sans Mono" };
+
+// The player's own AdLib, the typeface of the game's own menu fonts: a
+// commercial font that this project cannot ship. Any fonts\adlib*.ttf
+// (its files have different names); its face name comes from the file.
+#define P3_TTF_ADLIB        "fonts\\adlib*.ttf"
 
 VarTrack g_vtP3MenuFont;
+
+static uint32 P3_TTF_BE(const uint8 *p, int n)
+{
+	uint32 v = 0;
+	while (n--)
+		v = (v << 8) | *p++;
+	return v;
+}
+
+// The family name (name ID 1) in a TrueType file's name table, as ANSI:
+// the Windows (Unicode) record first, else the Macintosh (Roman) one.
+static bool P3_TTF_FamilyName(const char *szFile, char *szFace, int nFace)
+{
+	FILE *f = fopen(szFile, "rb");
+	if (!f)
+		return false;
+	fseek(f, 0, SEEK_END);
+	long nSize = ftell(f);
+	fseek(f, 0, SEEK_SET);
+	bool bOK = false;
+	uint8 *pData = (nSize > 12 && nSize < 64 * 1024 * 1024) ? new uint8[nSize] : NULL;
+	if (pData && fread(pData, 1, nSize, f) == (size_t)nSize)
+	{
+		uint32 nTables = P3_TTF_BE(pData + 4, 2);
+		for (uint32 t = 0; t < nTables && 12 + 16 * (t + 1) <= (uint32)nSize && !bOK; t++)
+		{
+			const uint8 *pRec = pData + 12 + 16 * t;
+			if (memcmp(pRec, "name", 4) != 0)
+				continue;
+			uint32 nOff = P3_TTF_BE(pRec + 8, 4), nLen = P3_TTF_BE(pRec + 12, 4);
+			if (nOff + 6 > (uint32)nSize || nOff + nLen > (uint32)nSize)
+				break;
+			const uint8 *pName = pData + nOff;
+			uint32 nCount = P3_TTF_BE(pName + 2, 2), nStrings = nOff + P3_TTF_BE(pName + 4, 2);
+			for (int nPass = 0; nPass < 2 && !bOK; nPass++)
+			{
+				for (uint32 r = 0; r < nCount && nOff + 6 + 12 * (r + 1) <= (uint32)nSize; r++)
+				{
+					const uint8 *pN = pName + 6 + 12 * r;
+					uint32 nPlatform = P3_TTF_BE(pN, 2), nID = P3_TTF_BE(pN + 6, 2);
+					uint32 nSLen = P3_TTF_BE(pN + 8, 2), nSOff = nStrings + P3_TTF_BE(pN + 10, 2);
+					if (nID != 1 || nPlatform != (nPass ? 1u : 3u) || nSOff + nSLen > (uint32)nSize)
+						continue;
+					int n = 0;
+					if (nPlatform == 3)	// UTF-16BE; a face name outside Latin-1 is not used
+					{
+						for (uint32 c = 0; c + 1 < nSLen && n < nFace - 1; c += 2)
+						{
+							uint32 ch = P3_TTF_BE(pData + nSOff + c, 2);
+							szFace[n++] = ch < 256 ? (char)ch : '?';
+						}
+					}
+					else
+					{
+						for (uint32 c = 0; c < nSLen && n < nFace - 1; c++)
+							szFace[n++] = (char)pData[nSOff + c];
+					}
+					szFace[n] = '\0';
+					bOK = n > 0 && !strchr(szFace, '?');
+					if (bOK)
+						break;
+				}
+			}
+		}
+	}
+	delete [] pData;
+	fclose(f);
+	return bOK;
+}
 
 static int P3_TTF_Load(int nFace)
 {
@@ -38,7 +113,31 @@ static int P3_TTF_Load(int nFace)
 	s_anLoaded[nFace] = 0;
 	HMODULE hGdi = GetModuleHandleA("gdi32.dll");
 	P3AddFontResourceEx_t pAdd = hGdi ? (P3AddFontResourceEx_t)GetProcAddress(hGdi, "AddFontResourceExA") : NULL;
-	if (pAdd && pAdd(s_aszFile[nFace], FR_PRIVATE, NULL) > 0)
+	if (!pAdd)
+		return 0;
+
+	// The menus: the player's AdLib, when there is one and MenuFont is not 2
+	if (nFace == P3_TTF_MENU && g_vtP3MenuFont.GetFloat(1.0f) != 2.0f)
+	{
+		WIN32_FIND_DATAA fd;
+		HANDLE hFind = FindFirstFileA(P3_TTF_ADLIB, &fd);
+		if (hFind != INVALID_HANDLE_VALUE)
+		{
+			char szFile[MAX_PATH], szFace[LF_FACESIZE];
+			_snprintf(szFile, sizeof(szFile), "fonts\\%s", fd.cFileName);
+			szFile[sizeof(szFile) - 1] = '\0';
+			FindClose(hFind);
+			if (P3_TTF_FamilyName(szFile, szFace, sizeof(szFace)) && pAdd(szFile, FR_PRIVATE, NULL) > 0)
+			{
+				strcpy(s_aszFace[nFace], szFace);
+				g_pLTClient->CPrint("MenuFont: the menus use %s (%s)", szFace, szFile);
+				return s_anLoaded[nFace] = 1;
+			}
+			g_pLTClient->CPrint("MenuFont: could not load %s; %s is used instead", szFile, s_aszFace[nFace]);
+		}
+	}
+
+	if (pAdd(s_aszFile[nFace], FR_PRIVATE, NULL) > 0)
 		s_anLoaded[nFace] = 1;
 	else
 		g_pLTClient->CPrint("MenuFont: could not load %s; the bitmap fonts are used instead", s_aszFile[nFace]);
