@@ -430,7 +430,7 @@ to `3`, played inside missions 3, 5 and 13), and an optional secret basement
 -- the Baron's training rooms -- to "A Man of Influence" (M-P8-09). They are
 on no PC disc. The
 modern build can add them, converted from the user's own PS2 disc image
-(USA or European, they give the same files) in `ext/rez/isos/ps2/`: `make
+(USA or European, they give the same files) in `isos/ps2/`: `make
 modern PS2=1`. Without `PS2=1` the build has none of it. Nothing from the PS2
 disc is committed: its levels, models, textures, sounds and text are
 converted at build time by the tools in `build/ps2/` (their formats:

@@ -8,7 +8,7 @@ extract those from the PS2 sound banks as PC WAV files.
 EXTRACT   the PS2 extraction (default out/tmp/ps2-research/extract): it has
           AssetLists/<world>.txt (whose [Sounds] names the world's banks),
           the banks themselves (lps/..., stream/...) and Worlds/<world>.ltb
-REZDIR    the PC game's .rez files (default ext/rez/games/nolf-eu-goty)
+REZDIR    the PC game's .rez files (default out/retail/nolf-eu-goty)
 OUTDIR    where the WAVs go, in the PC layout with upper-case names and a
           lower-case extension, e.g. VOICE/14002.wav, SND/EVENT/SCARE.wav
           (default out/tmp/ps2-research/sound)
@@ -105,7 +105,7 @@ def out_name(path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--ps2', default=os.path.join(REPO, 'out/tmp/ps2-research/extract'))
-    ap.add_argument('--pc', default=os.path.join(REPO, 'ext/rez/games/nolf-eu-goty'))
+    ap.add_argument('--pc', default=os.path.join(REPO, 'out/retail/nolf-eu-goty'))
     ap.add_argument('--out', default=os.path.join(REPO, 'out/tmp/ps2-research/sound'))
     ap.add_argument('--map', default=os.path.join(HERE, 'sound-map.txt'))
     ap.add_argument('--worlds', default='thiefmission1,thiefmission2,thiefmission3')

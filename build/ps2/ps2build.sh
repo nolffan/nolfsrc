@@ -3,7 +3,8 @@
 # three "Nine years ago" flashbacks and its "A Man of Influence" third scene,
 # with the Baron's training rooms, converted from the PS2 disc.
 # Opt-in: `make modern PS2=1` sets NOLFSRC_PS2, and then the PS2 disc image
-# must be in ext/rez/isos/ps2/ (either the USA or the European disc: they
+# must be in ps2/ in the directory of the PC disc images, isos/ or
+# $NOLFSRC_ISOS (either the USA or the European disc: they
 # give the same files).
 #
 #   build/ps2/ps2build.sh strings <out.rc>   the levels' text, for CRes.dll
@@ -14,7 +15,7 @@
 #                                            the attribute edits, into <dir>,
 #                                            which build/all.sh packs into
 #                                            the game directory's
-#                                            nolfsrcps2.rez (step 4c)
+#                                            nolfsrcps2.rez (step 4b)
 #   build/ps2/ps2build.sh oldcustom <gamedir>
 #                                            take out what an install of a
 #                                            build before nolfsrcps2.rez wrote
@@ -31,10 +32,11 @@ REPO="$(cd "$HERE/../.." && pwd)"
 
 disc() {
     local f
-    for f in "$REPO"/ext/rez/isos/ps2/*.iso "$REPO"/ext/rez/isos/ps2/*.ISO; do
+    local d="${NOLFSRC_ISOS:-$REPO/isos}/ps2"
+    for f in "$d"/*.iso "$d"/*.ISO; do
         [ -f "$f" ] && { echo "$f"; return 0; }
     done
-    echo "error: NOLFSRC_PS2 is set, but there is no PS2 disc image (.iso) in ext/rez/isos/ps2/" >&2
+    echo "error: NOLFSRC_PS2 is set, but there is no PS2 disc image (.iso) in $d/" >&2
     return 1
 }
 

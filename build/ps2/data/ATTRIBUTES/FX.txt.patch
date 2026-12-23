@@ -1,6 +1,6 @@
 --- a/ATTRIBUTES/FX.txt
 +++ b/ATTRIBUTES/FX.txt
-@@ -12252,10 +12252,10 @@
+@@ -12249,10 +12249,10 @@
  MaxRotVel		= 1.0
  
  /*
@@ -15,7 +15,7 @@
  
  Name			= "Grenadeflash"
  Type			= 1
-@@ -12288,10 +12288,10 @@
+@@ -12285,10 +12285,10 @@
  MaxRotVel		= 0.0
  
  /*
@@ -30,7 +30,7 @@
  
  Name			= "ForceFieldScaleFX"
  Type			= 1
-@@ -12325,10 +12325,10 @@
+@@ -12322,10 +12322,10 @@
  
  
  /*
@@ -45,7 +45,7 @@
  
  Name			= "GreenSelectTextBoxMod15"
  Type			= 0
-@@ -12574,6 +12574,111 @@
+@@ -12571,6 +12571,111 @@
  RotationAxis	= 0
  MinRotVel		= 0
  MaxRotVel		= 0

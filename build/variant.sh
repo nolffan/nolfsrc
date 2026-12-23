@@ -107,6 +107,9 @@ export NOLFSRC_GAME_OUT="$REPO/$GAMEDIR"
 # the retail game this checkout installed (build/retail.sh), not the tree's
 source "$REPO/build/retail.sh"
 export NOLFSRC_RETAIL="$(retail_root)"
+# the disc images' directory of this checkout, not the tree's (the PS2
+# levels' disc is in its ps2/, build/ps2/ps2build.sh)
+export NOLFSRC_ISOS="${NOLFSRC_ISOS:-$REPO/isos}"
 export NOLFSRC_PACKAGE=0
 case "$VARIANT" in modern*) export NOLFSRC_MIDDLEWARE=open NOLFSRC_EXT_OUT="$REPO/out/ext" ;; esac
 bash "$TREE/build/all.sh"
