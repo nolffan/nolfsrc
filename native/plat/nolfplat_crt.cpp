@@ -4,12 +4,18 @@
 
 #include "nolfplat.h"
 
+#include <algorithm>
 #include <dirent.h>
+#include <fcntl.h>
 #include <fnmatch.h>
+#include <map>
+#include <mutex>
 #include <new>
+#include <set>
 #include <stdarg.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <vector>
 
 // ---- formatting ----------------------------------------------------------------------
 
@@ -407,11 +413,156 @@ extern "C" void nolf_unresolved(const char* pName)
     abort();
 }
 
+// ---- the archives ----------------------------------------------------------------------------
+//
+// The engine reads its .rez files a little at a time, all over the place:
+// for a level some twenty thousand reads of 4 KB and as many seeks. On a
+// Windows drive under WSL each is a trip to Windows and back, and nothing
+// is remembered. So big files opened for reading go through a cache of
+// 128 KB pieces, kept while there is room.
+
+#if defined(__GLIBC__)
+struct PlatPiece {
+    std::vector<char> data;
+    uint64_t          nUsed;
+};
+struct PlatCachedFile {
+    int      fd;
+    off64_t  nSize, nPos;
+    std::map<off64_t, PlatPiece> pieces;
+};
+static const size_t PIECE = 128 << 10, CACHE_MOST = 64 << 20;
+static std::mutex s_CacheLock;
+static std::set<PlatCachedFile*> s_CachedFiles;
+static size_t s_nCached;
+static uint64_t s_nCacheClock;
+
+static void plat_DropOldest()
+{
+    PlatCachedFile* pFile = NULL;
+    std::map<off64_t, PlatPiece>::iterator old;
+    for (PlatCachedFile* c : s_CachedFiles)
+        for (auto it = c->pieces.begin(); it != c->pieces.end(); ++it)
+            if (!pFile || it->second.nUsed < old->second.nUsed)
+            {
+                pFile = c;
+                old = it;
+            }
+    if (!pFile)
+        return;
+    s_nCached -= old->second.data.size();
+    pFile->pieces.erase(old);
+}
+
+static ssize_t plat_CacheRead(void* p, char* pOut, size_t n)
+{
+    PlatCachedFile* c = (PlatCachedFile*)p;
+    std::lock_guard<std::mutex> lock(s_CacheLock);
+    size_t nDone = 0;
+    while (nDone < n && c->nPos < c->nSize)
+    {
+        off64_t nPiece = c->nPos / (off64_t)PIECE;
+        size_t nAt = (size_t)(c->nPos - nPiece * (off64_t)PIECE);
+        auto it = c->pieces.find(nPiece);
+        if (it == c->pieces.end())
+        {
+            PlatPiece piece;
+            piece.data.resize(PIECE);
+            size_t nGot = 0;
+            while (nGot < PIECE)
+            {
+                ssize_t r = pread64(c->fd, &piece.data[nGot], PIECE - nGot, nPiece * (off64_t)PIECE + nGot);
+                if (r < 0 && errno == EINTR)
+                    continue;
+                if (r < 0 && !nGot)
+                    return nDone ? (ssize_t)nDone : -1;
+                if (r <= 0)
+                    break;
+                nGot += (size_t)r;
+            }
+            piece.data.resize(nGot);
+            while (s_nCached + nGot > CACHE_MOST && s_nCached)
+                plat_DropOldest();
+            s_nCached += nGot;
+            it = c->pieces.insert(std::make_pair(nPiece, std::move(piece))).first;
+        }
+        it->second.nUsed = ++s_nCacheClock;
+        size_t nHave = it->second.data.size();
+        if (nAt >= nHave)
+            break;                          // the file got shorter
+        size_t k = std::min(n - nDone, nHave - nAt);
+        memcpy(pOut + nDone, &it->second.data[nAt], k);
+        nDone += k;
+        c->nPos += (off64_t)k;
+    }
+    return (ssize_t)nDone;
+}
+
+static int plat_CacheSeek(void* p, off64_t* pPos, int nFrom)
+{
+    PlatCachedFile* c = (PlatCachedFile*)p;
+    off64_t n = *pPos + (nFrom == SEEK_CUR ? c->nPos : nFrom == SEEK_END ? c->nSize : 0);
+    if (n < 0)
+        return -1;
+    *pPos = c->nPos = n;
+    return 0;
+}
+
+static int plat_CacheClose(void* p)
+{
+    PlatCachedFile* c = (PlatCachedFile*)p;
+    std::lock_guard<std::mutex> lock(s_CacheLock);
+    s_CachedFiles.erase(c);
+    for (auto& it : c->pieces)
+        s_nCached -= it.second.data.size();
+    close(c->fd);
+    delete c;
+    return 0;
+}
+
+// NULL for a file that is not big enough to matter: the usual fopen's.
+static FILE* plat_OpenCached(const std::string& path)
+{
+    int fd = open(path.c_str(), O_RDONLY | O_CLOEXEC);
+    if (fd < 0)
+        return NULL;
+    struct stat st;
+    if (fstat(fd, &st) || !S_ISREG(st.st_mode) || st.st_size < (4 << 20))
+    {
+        close(fd);
+        return NULL;
+    }
+    PlatCachedFile* c = new PlatCachedFile;
+    c->fd = fd;
+    c->nSize = st.st_size;
+    c->nPos = 0;
+    cookie_io_functions_t fn = { plat_CacheRead, NULL, plat_CacheSeek, plat_CacheClose };
+    FILE* f = fopencookie(c, "rb", fn);
+    std::lock_guard<std::mutex> lock(s_CacheLock);
+    if (!f)
+    {
+        close(fd);
+        delete c;
+    }
+    else
+        s_CachedFiles.insert(c);
+    return f;
+}
+#else
+static FILE* plat_OpenCached(const std::string&) { return NULL; }     // (a phone's storage is its own)
+#endif
+
 // ---- files by the game's paths (nolfcrt.h) ---------------------------------------------------
 
 extern "C" FILE* nolf_fopen(const char* pName, const char* pMode)
 {
-    return pName ? fopen(plat_Path(pName).c_str(), pMode) : NULL;
+    if (!pName)
+        return NULL;
+    std::string path = plat_Path(pName);
+    if (pMode[0] == 'r' && !strchr(pMode, '+'))
+        if (FILE* f = plat_OpenCached(path))
+            return f;
+    return fopen(path.c_str(), pMode);
 }
 extern "C" int nolf_access(const char* pName, int nMode) { return access(plat_Path(pName).c_str(), nMode); }
 extern "C" int nolf_unlink(const char* pName) { return unlink(plat_Path(pName).c_str()); }

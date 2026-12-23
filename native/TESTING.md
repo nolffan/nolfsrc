@@ -69,6 +69,9 @@ window, without mods:
         -rez nolfcres003.rez -rez nolfgoty.rez \
         ++windowed 1 ++screenwidth 1280 ++screenheight 720 ++bitdepth 32 +DisableMovies 1
 
+Loading from a Windows drive (`/mnt/...`) is slower than from a copy inside
+Linux (section 3), which is worth having if you play much.
+
 To start in a level directly, add `+runworld "Worlds\M02S01"`.
 
 Sound goes to the system's usual output (under WSL, to Windows). If there is
