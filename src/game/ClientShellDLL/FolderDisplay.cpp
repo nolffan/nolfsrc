@@ -119,7 +119,13 @@ LTBOOL CFolderDisplay::Build()
 	BuildRendererArray();
 
 	// Add the "renderer" option
+#ifdef NOLFSRC_MODERN
+	// M-P1-22: the value column at 175, as every other row's (retail: 100,
+	// so the renderer's name started 50 units left of the other values)
+    m_pRendererCtrl = AddCycleItem(IDS_DISPLAY_RENDERER,IDS_HELP_RENDERER,150,25,LTNULL);
+#else
     m_pRendererCtrl = AddCycleItem(IDS_DISPLAY_RENDERER,IDS_HELP_RENDERER,100,25,LTNULL);
+#endif
 
 	unsigned int i;
 	for (i=0; i < m_rendererArray.GetSize(); i++)
@@ -145,8 +151,9 @@ LTBOOL CFolderDisplay::Build()
 #ifdef NOLFSRC_MODERN
 	// M-P1-06, M-P1-22: the window mode: full screen, a window, or a
 	// borderless window (at the desktop's resolution, so the resolution
-	// list is greyed out for it)
-	m_pP1WindowModeCtrl = AddCycleItem(IDS_P1_WINDOWMODE,IDS_P1_HELP_WINDOWMODE,175,25,&m_nP1WindowMode);
+	// list is greyed out for it). A cycle control's value is at its header
+	// width plus its spacer: 150+25, the same column as the toggles' 175
+	m_pP1WindowModeCtrl = AddCycleItem(IDS_P1_WINDOWMODE,IDS_P1_HELP_WINDOWMODE,150,25,&m_nP1WindowMode);
 	m_pP1WindowModeCtrl->AddString(IDS_P1_WINDOW_FULLSCREEN);
 	m_pP1WindowModeCtrl->AddString(IDS_P1_WINDOW_WINDOWED);
 	m_pP1WindowModeCtrl->AddString(IDS_P1_WINDOW_BORDERLESS);
