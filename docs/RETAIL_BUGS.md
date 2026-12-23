@@ -99,6 +99,7 @@ in.
 * [With another field of view at the start, the overlays have the wrong size](#with-another-field-of-view-at-the-start-the-overlays-have-the-wrong-size) (M-P1-37)
 * [The bare hands name sound files that are not in the game, and cache "Hands" as a texture](#the-bare-hands-name-sound-files-that-are-not-in-the-game-and-cache-hands-as-a-texture) (M-P5-28)
 * [Data names files that are not in the game, and two names have typing mistakes](#data-names-files-that-are-not-in-the-game-and-two-names-have-typing-mistakes) (M-P5-29)
+* [The mission text stops in the dialogue window](#the-mission-text-stops-in-the-dialogue-window) (M-P5-31)
 * [An attachment whose child is not visible gives an error in each frame](#an-attachment-whose-child-is-not-visible-gives-an-error-in-each-frame) (M-P0-09)
 * [Arrays freed with `delete` or `dfree`](#arrays-freed-with-delete-or-dfree)
 * [Game strings and menu controls that are not freed](#game-strings-and-menu-controls-that-are-not-freed) (M-P5-30)
@@ -1170,6 +1171,41 @@ not update an inactive object, thus its animation time stays at 0. The
 client does not know that the object is inactive and plays `St-Si` to the
 end. This is the design of the engine, and the player does not see it in
 this scene.
+
+### The mission text stops in the dialogue window
+`CInterfaceMgr::PostPlayingState` and `CInterfaceMgr::UpdateDialogueState` (CShell.dll) · `src/game/ClientShellDLL/InterfaceMgr.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, MODERN.md M-P5-31):
+> the mission text goes on in the dialogue window. The release build keeps
+> the retail code.
+
+The mission text (`CMissionText`) is the caption that the game types at
+the start of a level, for example the time and the location. A level
+script starts it with `msg player (MissionText <id>)`. The text shows, then
+fades and goes. `CMissionText::Update` does this, from the frame time.
+
+When the game goes from play to another state, `PostPlayingState` pauses
+the mission text. This is correct for a menu, because the menu pauses the
+game. It is also done for the dialogue window (a question with a list of
+answers, `GS_DIALOGUE`), but this window does not pause the game:
+`PreDialogueState` does not call `PauseGame`. `UpdateDialogueState` does
+not update the mission text, but `CInterfaceMgr::Draw` draws it in all
+states. Thus, when the window opens while the text shows, the text stays
+on the screen and does not fade. It goes on when the window closes.
+
+In M01S01, the first key of the camera `camera1` sends
+`delay 2.0 (msg player (MissionText 6000))` (the time and the location of
+the level). When the player skips the opening cinematic before the text
+has gone, the clean-up message of `camera1` starts `cinema2` at once, and
+`cinema2` asks "Would you like me to call out the targets for you?". The
+text stays with the question until the player selects an answer (issue
+#83). After the answer, the text fades and goes. Without the skip, the
+text has gone before the question.
+
+Seen in the legacy build: the cinematic skipped 3 s after it started,
+while the text typed. The text (complete, at full brightness) stayed with
+the question for more than 20 s, until the answer. The modern build
+without the fix also showed it, with the text half-faded.
 
 ### With another field of view at the start, the overlays have the wrong size
 `CInterfaceMgr::Init` and `CInterfaceMgr::UpdateOverlays` (CShell.dll) · `src/game/ClientShellDLL/InterfaceMgr.cpp`
