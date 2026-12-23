@@ -121,8 +121,9 @@ shipped, so their entries name the function and the source file instead.
 `cs_UpdateAnimations` (lithtech.exe 0x00415d00) · `src/engine/lithtech/clientmgr2.cpp`
 
 > **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, MODERN.md M-P1-36):
-> while the local server is paused, the client does not advance its model
-> animations.
+> while the local server is paused, the client does not advance the
+> animations of its copies of the server's models. The models that the
+> client makes itself (for example, the Cate of the menus) continue.
 
 To pause the game (the menus, the Pause key, a message box), the client
 shell sends `MID_GAME_PAUSE`, and the server shell sets `SS_PAUSED`.

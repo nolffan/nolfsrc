@@ -2320,8 +2320,11 @@ void cs_UpdateAnimations(CClientMgrView* pMgr)
 	// not loop went to its end and stayed there until the server started
 	// the next one, and one that loops came back out of step with the
 	// server.  With a paused local server, the client holds them too.
-	if (P1_IsLocalServerPaused())
-		msDelta = 0;
+	// Only the copies of server objects: an object that the client made
+	// itself (no server id, 0xffff) is not the server's to stop.  The
+	// menus' animated Cate is such an object, and the Escape menu of a
+	// game in progress shows while the server is paused (issue #84).
+	LTBOOL bP1Hold = P1_IsLocalServerPaused();
 #else
 	msDelta = (int)(pMgr->m_fFrameTime * 1000.0f);
 #endif
@@ -2332,6 +2335,10 @@ void cs_UpdateAnimations(CClientMgrView* pMgr)
 		     pCur != &((LTList*)&pMgr->m_Records40c[0x10])->m_Head;
 		     pCur = pCur->m_pNext)
 		{
+#ifdef NOLFSRC_MODERN
+			if (bP1Hold && ((CClientObjIDView*)pCur->m_pData)->m_nServerID != 0xffff)
+				continue;
+#endif
 			for (pTracker = ((CAnimModelView*)pCur->m_pData)->m_pTrackers;
 			     pTracker; pTracker = pTracker->m_pNext)
 			{
@@ -2342,7 +2349,13 @@ void cs_UpdateAnimations(CClientMgrView* pMgr)
 
 		pListHead = &((LTList*)&pMgr->m_Records40c[0x30])->m_Head;
 		for (pCur = pListHead->m_pNext; pCur != pListHead; pCur = pCur->m_pNext)
+		{
+#ifdef NOLFSRC_MODERN
+			if (bP1Hold && ((CClientObjIDView*)pCur->m_pData)->m_nServerID != 0xffff)
+				continue;
+#endif
 			spr_UpdateTrackerQ14(((CAnimSpriteView*)pCur->m_pData)->m_SpriteTracker, msDelta);
+		}
 	}
 }
 
