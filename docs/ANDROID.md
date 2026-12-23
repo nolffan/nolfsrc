@@ -60,8 +60,9 @@ platform changes.
 - **Renderer.** The modern renderer as a library, on `opengl.ren`'s GL
   backend or this port's GLES one (both run on Linux), `mr_window.cpp`
   replaced by the SDL window.
-- **Sound.** OpenMiles (already a submodule, on miniaudio) built
-  natively in place of `mss32.dll`. **Music** starts as silence (see M5).
+- **Sound.** The Miles calls the engine makes, on a small mixer of the
+  platform layer's own over SDL (`native/plat/nolfplat_miles.cpp`), with
+  minimp3 (public domain) for the voices: no Zig, and no GPL in an app. **Music** starts as silence (see M5).
 - **Movies.** The modern build's FFmpeg Bink player (`src/modern/binkw32`)
   built natively.
 
@@ -151,7 +152,7 @@ with the action), and no open-source player plays it correctly. Two ways:
 | OpenGL ES 3 backend for the renderer core (`src/modern/render/gles/gles_device.cpp`) | **done, tested off-device**: all of `rdev.h`. Fixed-function state kept by the backend and drawn with generated shaders, one per combination in use (up to four texture units with modulate/replace/combine, alpha test, linear fog); BGRA/RGBA/RGB/5:6:5 uploads converted to what GLES takes; push/pop of state; matrix stacks; multisampled antialiasing; screen reads from the back or the last presented frame. Depth clamping with `EXT_depth_clamp`, or in the shader without it; `rd_NearDepth` in the vertex shader, exact by 1/w and drawn once (`opengl.ren` draws such batches twice). Draws at the engine's mode and scales to the screen. `gles/run_test.sh`: 24 pixel checks, single-sampled and 4x, with and without the driver's depth clamp, all pass on Mesa's llvmpipe (OpenGL ES 3.2). Builds without warnings for arm64 |
 | `mrplatform.h` on Android (`gles/android_platform.cpp`) | done: the mode list from the screen's size, no mode switching |
 | Renderer core (`src/modern/render/mr_*.cpp`) on 64-bit | blocked on M2: its engine-struct mirrors are 32-bit; otherwise it needs `__stdcall` macros and a non-DirectDraw movie path |
-| M1: native Linux, 32-bit (`native/`) | **plays**: menus, cutscenes, saves, and a short run (load, walk, shoot) of every one of the 65 single-player worlds without a crash; no sound, music, movies or controller yet. The engine, CShell and Object compiled with clang to Microsoft's C++ ABI in ELF objects (class layouts and vtable slots as the reconstruction has them; `native/README.md`), linked by the reconstruction's own lists (`native/tools/mklink.py`); the platform layer on SDL2 (`native/plat/`: files, threads, modules, window and input, DirectInput, silent Miles, no DirectMusic); the renderer on the GLES backend. Next: sound (OpenMiles), then movies; how to try it: `native/TESTING.md` |
+| M1: native Linux, 32-bit (`native/`) | **plays**: menus, cutscenes, saves, and a short run (load, walk, shoot) of every one of the 65 single-player worlds without a crash, with sound; no music, movies or controller yet. The engine, CShell and Object compiled with clang to Microsoft's C++ ABI in ELF objects (class layouts and vtable slots as the reconstruction has them; `native/README.md`), linked by the reconstruction's own lists (`native/tools/mklink.py`); the platform layer on SDL2 (`native/plat/`: files, threads, modules, window and input, DirectInput, Miles' samples, streams and filters on a mixer of its own, no DirectMusic); the renderer on the GLES backend. Next: movies, then M2; how to try it: `native/TESTING.md` |
 | M1: the engine | **compiles**: all 125 of `lithtech.exe`'s sources |
 | Everything else | M1 to M5 above |
 
@@ -175,6 +176,6 @@ the source and requires anything built from it to say it is not made or
 supported by Monolith. A build for your own phone is in the same position
 as the Windows builds this repository already makes. Publishing an APK
 (on a store or elsewhere) distributes compiled Monolith code and is a
-separate question; read that licence first. OpenMiles is GPL-3.0, which
-would apply to an app linking it; SDL2 is zlib; FFmpeg as configured
+separate question; read that licence first. OpenMiles, which the Windows
+build uses, is GPL-3.0 and not part of the native one; minimp3 is CC0; SDL2 is zlib; FFmpeg as configured
 here is LGPL-2.1.

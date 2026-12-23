@@ -5,8 +5,8 @@ directory of the Windows build. On Windows, run it in WSL 2 (Windows 11,
 or Windows 10 with WSLg), which shows Linux windows on the desktop.
 
 What to expect at this stage: the menus, the cutscenes and the levels run,
-with keyboard and mouse. **No sound, music or movies yet** (silent
-stand-ins for now), and no controller.
+with keyboard, mouse and sound. **No music and no movies yet** (the logos
+at the start are movies), and no controller.
 
 ## 1. Linux or WSL 2
 
@@ -68,6 +68,10 @@ window, without mods:
         ++windowed 1 ++screenwidth 1280 ++screenheight 720 ++bitdepth 32 +DisableMovies 1
 
 To start in a level directly, add `+runworld "Worlds\M02S01"`.
+
+Sound goes to the system's usual output (under WSL, to Windows). If there is
+none, `nolf.log` says why; `SDL_AUDIODRIVER=dummy` in front of the command
+runs the game without.
 
 The game writes `autoexec.cfg` (settings and keys) when it ends. The first
 run keeps the file as it was, as `autoexec.cfg.before-native`.
