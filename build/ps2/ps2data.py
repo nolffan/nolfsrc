@@ -9,7 +9,7 @@ so they are applied here rather than by ext/tools/moddata.py: each one on top
 of the file as the modern build leaves it -- the retail file the game loads,
 with src/modern/data/'s own recipe for it, if any, applied first -- and
 written into <dir>, which build/all.sh packs into nolfsrcps2.rez (after
-nolfsrcdisc.rez, whose copy of the file it overrides). The retail file comes
+nolfsrc.rez, whose copy of the file, from assets/modern/rez/, it overrides). The retail file comes
 from the retail archives only, never from our own (nolfsrc*.rez, which hold
 an earlier build's results). Running it again gives the same result.
 """

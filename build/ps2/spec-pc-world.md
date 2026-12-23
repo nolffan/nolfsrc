@@ -2,7 +2,7 @@
 
 Status: derived from the byte-matching reconstruction in this repo (server.dll / lithtech.exe /
 d3d.ren), and validated with `build/ps2/pcworld.py`, which walks **all 71 world
-files in `ext/rez/games/nolf-eu-goty/NOLF.REZ` to the exact last byte** (no gaps, no slack, no
+files in `out/retail/nolf-eu-goty/NOLF.REZ` to the exact last byte** (no gaps, no slack, no
 leftovers). It also checks every cross-reference the engine checks, plus several it doesn't.
 
 Conventions:

@@ -236,7 +236,7 @@ FILTERS=(Autopan Bandpass Capture Chorus Compress Flange Highpass Laginter Lowpa
          Parmeq Phaser Reson Reverb1 Reverb2 Reverb3 Ringmod Sdelay Shelfeq)
 FILTERS=("${FILTERS[@]/%/.flt}")
 
-step "2d. the PS2 levels' text (modern build, make modern PS2=1): the PS2 disc in ext/rez/isos/ps2/ -> src/game/ClientRes/goty/ps2.rc"
+step "2d. the PS2 levels' text (modern build, make modern PS2=1): the PS2 disc in ${NOLFSRC_ISOS:-isos}/ps2/ -> src/game/ClientRes/goty/ps2.rc"
 if [ -n "$MODERN" ]; then bash build/ps2/ps2build.sh strings src/game/ClientRes/goty/ps2.rc
 else rm -f src/game/ClientRes/goty/ps2.rc; fi
 
