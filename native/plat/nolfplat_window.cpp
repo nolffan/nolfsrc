@@ -930,24 +930,14 @@ BOOL GetCursorPos(POINT* p)
     return TRUE;
 }
 
-// In the game's coordinates, scaled back to the window's.
+// The game puts the cursor back in the middle all the time it looks around
+// with the mouse. Here the motion is read as motion (nolfplat_dinput.cpp), and
+// moving the real cursor would only be motion nobody made: some systems (a
+// phone, WSL) do not even move it.
 BOOL SetCursorPos(int x, int y)
 {
     s_LastMouse.x = x;
     s_LastMouse.y = y;
-    if (plat_MouseIsFinger())
-        return TRUE;
-    if (!s_pMain || !s_pMain->pSDL || !(SDL_GetWindowFlags(s_pMain->pSDL) & SDL_WINDOW_INPUT_FOCUS))
-        return TRUE;
-    int ww, wh;
-    SDL_GetWindowSize(s_pMain->pSDL, &ww, &wh);
-    int w = ww, h = (int)((long long)ww * s_nDrawH / s_nDrawW);
-    if (h > wh)
-    {
-        h = wh;
-        w = (int)((long long)wh * s_nDrawW / s_nDrawH);
-    }
-    SDL_WarpMouseInWindow(s_pMain->pSDL, (ww - w) / 2 + x * w / s_nDrawW, (wh - h) / 2 + y * h / s_nDrawH);
     return TRUE;
 }
 

@@ -38,6 +38,10 @@
 extern HWND		g_hMainWnd;		// GameClientShell.cpp
 extern RECT*	g_prcClip;		// GameClientShell.cpp: the retail full-screen clip
 
+#ifdef NOLF_NATIVE
+extern "C" void plat_TakeMouseMotion(int* pX, int* pY);	// native/plat
+#endif
+
 namespace
 {
 	// ------------------------------------------------------------------ //
@@ -293,6 +297,10 @@ void P1Input_UseCursor(bool bUseCursor)
 	}
 
 	ResetMotion();
+#ifdef NOLF_NATIVE
+	int nX, nY;
+	plat_TakeMouseMotion(&nX, &nY);		// what was made in the menu
+#endif
 	s_bCaptured = true;
 }
 
@@ -310,6 +318,16 @@ void P1Input_GetAxisOffsets(float* pOffsets)
 
 	LONG nDX = 0, nDY = 0;
 
+#ifdef NOLF_NATIVE
+	// The platform layer's own count of the motion: nothing to warp back
+	int nMX, nMY;
+	plat_TakeMouseMotion(&nMX, &nMY);
+	if (s_bCaptured)
+	{
+		nDX = nMX;
+		nDY = nMY;
+	}
+#else
 	if (s_bCaptured && s_eMode == MODE_CURSOR)
 	{
 		POINT ptCentre, pt;
@@ -327,6 +345,7 @@ void P1Input_GetAxisOffsets(float* pOffsets)
 		nDX = s_nDX;
 		nDY = s_nDY;
 	}
+#endif
 	s_nDX = s_nDY = 0;
 
 	if (!nDX && !nDY)

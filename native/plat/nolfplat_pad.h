@@ -15,5 +15,9 @@ void plat_FingerMouse(int x, int y, int nButton);
 bool plat_MouseIsFinger();
 // The view turned, as by that much of the mouse (nolfplat_dinput.cpp)
 void plat_MouseLook(int dx, int dy);
+// Whether the mouse can be held in the window, giving motion only. Under
+// WSL it cannot: every move there is measured from where it was held, which
+// drags the view towards the Windows cursor.
+bool plat_CanHoldMouse();
 
 #endif

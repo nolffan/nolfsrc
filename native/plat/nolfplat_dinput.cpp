@@ -23,6 +23,8 @@
 
 #include "nolfplat_diformats.inc"
 
+static int s_nMotionX, s_nMotionY;              // the mouse's, since it was last taken
+
 // ---- the devices --------------------------------------------------------------------------------
 
 struct PlatDIObject {
@@ -267,8 +269,10 @@ struct PlatDIDevice : public IDirectInputDevice2A {
             return S_FALSE;
         bAcquired = true;
         // the game's mouse look: the cursor held in the window, motion only
-        if (bMouse && bExclusive && !plat_MouseIsFinger())
+        if (bMouse && bExclusive && plat_CanHoldMouse())
             SDL_SetRelativeMouseMode(SDL_TRUE);
+        else if (bMouse && bExclusive)
+            SDL_ShowCursor(SDL_DISABLE);
         return DI_OK;
     }
 
@@ -448,6 +452,11 @@ static void plat_DIEvent(const void* p)
     const SDL_Event& e = *(const SDL_Event*)p;
     if (plat_MouseIsFinger() && e.type >= SDL_MOUSEMOTION && e.type <= SDL_MOUSEWHEEL)
         return;
+    if (e.type == SDL_MOUSEMOTION)
+    {
+        s_nMotionX += e.motion.xrel;
+        s_nMotionY += e.motion.yrel;
+    }
     for (size_t i = 0; i < s_Devices.size(); i++)
     {
         PlatDIDevice* d = s_Devices[i];
@@ -495,8 +504,38 @@ static void plat_DIEvent(const void* p)
     }
 }
 
+bool plat_CanHoldMouse()
+{
+    static int s_nCan = -1;
+    if (s_nCan < 0)
+    {
+        s_nCan = !plat_MouseIsFinger();
+        if (const char* p = getenv("NOLF_HOLDMOUSE"))
+            s_nCan = atoi(p) != 0;
+        else if (FILE* f = fopen("/proc/version", "r"))
+        {
+            char b[512] = "";
+            if (fgets(b, sizeof(b), f) && (strstr(b, "icrosoft") || strstr(b, "WSL")))
+                s_nCan = 0;
+            fclose(f);
+        }
+    }
+    return s_nCan != 0;
+}
+
+// The motion since the last time, for the modern build's mouse look
+// (src/modern/cshell/p1_input.cpp).
+extern "C" void plat_TakeMouseMotion(int* pX, int* pY)
+{
+    *pX = s_nMotionX;
+    *pY = s_nMotionY;
+    s_nMotionX = s_nMotionY = 0;
+}
+
 void plat_MouseLook(int dx, int dy)
 {
+    s_nMotionX += dx;
+    s_nMotionY += dy;
     for (PlatDIDevice* d : s_Devices)
         if (d->bMouse)
         {

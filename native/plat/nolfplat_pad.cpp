@@ -36,6 +36,30 @@ static std::vector<SDL_GameController*> s_Pads;    // every one there is: they p
 static bool s_bInPlay;                      // a level, not a menu (the game says)
 static bool s_bTouch;                       // the touch controls show
 
+#ifdef __ANDROID__
+// The sticks and triggers as Android gives them, from NolfActivity: SDL
+// goes by the axes' order, which is wrong where a controller has more of
+// them than it knows what to do with. -1..1 (down positive), 0..1.
+#include <jni.h>
+static std::mutex s_AxesLock;
+static float s_Axes[6];             // lx, ly, rx, ry, lt, rt
+static int   s_nAxesFrom;           // events so far
+extern "C" JNIEXPORT void JNICALL Java_org_nolf_game_NolfActivity_nativeSticks(JNIEnv*, jclass, jfloat lx, jfloat ly,
+    jfloat rx, jfloat ry, jfloat lt, jfloat rt)
+{
+    std::lock_guard<std::mutex> lock(s_AxesLock);
+    const float v[6] = { lx, ly, rx, ry, lt, rt };
+    memcpy(s_Axes, v, sizeof(v));
+    s_nAxesFrom++;
+}
+extern "C" JNIEXPORT void JNICALL Java_org_nolf_game_NolfActivity_nativeLog(JNIEnv* env, jclass, jstring s)
+{
+    const char* p = env->GetStringUTFChars(s, NULL);
+    plat_Log("nolf: %s", p);
+    env->ReleaseStringUTFChars(s, p);
+}
+#endif
+
 // ---- the controller -------------------------------------------------------------------------------
 
 static void OpenPads()
@@ -95,6 +119,24 @@ static bool ReadPad(XPad* p)
     p->ry = Flip(Axis(SDL_CONTROLLER_AXIS_RIGHTY));
     p->bLT = (BYTE)(Axis(SDL_CONTROLLER_AXIS_TRIGGERLEFT) >> 7);
     p->bRT = (BYTE)(Axis(SDL_CONTROLLER_AXIS_TRIGGERRIGHT) >> 7);
+#ifdef __ANDROID__
+    {
+        std::lock_guard<std::mutex> lock(s_AxesLock);
+        auto S = [](float f) { return (SHORT)((f < -1 ? -1 : f > 1 ? 1 : f) * 32767); };
+        auto T = [](float f) { return (BYTE)((f < 0 ? 0 : f > 1 ? 1 : f) * 255); };
+        p->lx = S(s_Axes[0]), p->ly = S(-s_Axes[1]), p->rx = S(s_Axes[2]), p->ry = S(-s_Axes[3]);
+        // a pad with no trigger axes has them as buttons, which SDL reads
+        bool bButtonL = false, bButtonR = false;
+        for (SDL_GameController* o : s_Pads)
+        {
+            SDL_Joystick* j = SDL_GameControllerGetJoystick(o);
+            bButtonL |= SDL_JoystickGetButton(j, 15) != 0;      // KEYCODE_BUTTON_L2, R2 (SDL_sysjoystick.c)
+            bButtonR |= SDL_JoystickGetButton(j, 16) != 0;
+        }
+        p->bLT = bButtonL ? 255 : T(s_Axes[4]);
+        p->bRT = bButtonR ? 255 : T(s_Axes[5]);
+    }
+#endif
     return true;
 }
 
