@@ -2,8 +2,8 @@
 
 A native build of the game for Android 13 and up, on 64-bit ARM
 (arm64-v8a), aimed first at Snapdragon phones with Adreno GPUs. This file
-is the plan and its state. The port is not running yet: the first piece,
-the OpenGL ES renderer backend, is written and tested on its own.
+is the plan and its state. The game runs natively on Linux, in 32 and 64
+bits; the Android app (M3) is next.
 
 ## Why native is hard here
 
@@ -70,34 +70,29 @@ Done when: `make test`'s two levels (`T01S01`, `M03S01`) play through natively o
 
 ### M2. Native Linux, 64-bit
 
-(M1 compiles the game's C++ to Microsoft's ABI in ELF objects. The same
-target exists for 64-bit ARM and x86, and in it `long`, and so the engine's
-`uint32`, stays 32 bits: that part of this milestone goes away. Pointers
-still grow, which is the rest of it.)
+The plan was to change every structure, cast and raw offset that assumes
+32-bit pointers: thousands of places in a reconstruction whose value is
+that its layouts are exact. Instead, **the game keeps its 32-bit pointers
+inside a 64-bit program**:
 
-The layout work, on a desktop where it can be debugged.
+- clang compiles the game's C++ as for the 32-bit build, but only as far
+  as LLVM's intermediate form. `native/tools/ir32.py` rewrites that for a
+  64-bit processor with 32-bit pointers (x86-64's x32, ARM64's ILP32), and
+  LLVM makes ordinary 64-bit machine code of it.
+- The engine, CShell, Object and the renderer's core are linked that way
+  into four files that `native/host/image.cpp` loads below 4 GB, where the
+  game's heap and stacks are too (`native/host/low.cpp`).
+- Everything else (the platform layer, the C library, SDL2, OpenGL ES) is
+  ordinary 64-bit code. `native/host/bridge*.cpp` pass calls between the
+  two.
 
-- **One set of struct definitions.** The renderer core reads the engine's
-  objects through its own mirrors (`ltworld.h`: `LTObject`, `WorldPoly`,
-  `MainWorld`, ...). In a native build the engine and the renderer are one
-  program: both include the same headers, and the size asserts apply only
-  to the 32-bit Windows build (`#if UINTPTR_MAX == 0xffffffff`).
-- **Raw offsets to named fields.** Every `*(T*)((uint8*)p + 0xNN)` becomes
-  a field of the right struct; a padding field that is really a pointer
-  becomes a pointer. The `progress/` tooling that checks the reconstruction
-  against retail still runs on the 32-bit build, so the Windows build stays
-  byte-identical where it is today.
-- **Pointer casts.** Handles stored in `uint32`/`DWORD` become
-  `uintptr_t` or real pointers. clang's `-Wpointer-to-int-cast` and
-  `-Wshorten-64-to-32` list them.
-- **What crosses a file or the network.** Save games and network messages
-  that write structs whole must keep the 32-bit shape on disk and on the
-  wire, so saves move between PC and phone and multiplayer works against PC
-  servers. Each one gets an explicit read/write.
-- Sanitizers (ASan, UBSan) on every playtest run.
+So saves and network messages are the 32-bit game's, and no phone needs to
+be able to run 32-bit code. Calls whose declaration and definition disagree
+work on x86 by accident and not here; a check of every call against its
+definition found two, both fixed.
 
-Done when: all 60 single-player worlds load and the two playtest levels
-play through in the 64-bit build, under ASan.
+Done: all 65 single-player worlds load and run in the x86-64 build, and the
+ARM64 build runs the menus and a mission under emulation.
 
 ### M3. Android, arm64
 
@@ -151,8 +146,8 @@ with the action), and no open-source player plays it correctly. Two ways:
 |---|---|
 | OpenGL ES 3 backend for the renderer core (`src/modern/render/gles/gles_device.cpp`) | **done, tested off-device**: all of `rdev.h`. Fixed-function state kept by the backend and drawn with generated shaders, one per combination in use (up to four texture units with modulate/replace/combine, alpha test, linear fog); BGRA/RGBA/RGB/5:6:5 uploads converted to what GLES takes; push/pop of state; matrix stacks; multisampled antialiasing; screen reads from the back or the last presented frame. Depth clamping with `EXT_depth_clamp`, or in the shader without it; `rd_NearDepth` in the vertex shader, exact by 1/w and drawn once (`opengl.ren` draws such batches twice). Draws at the engine's mode and scales to the screen. `gles/run_test.sh`: 24 pixel checks, single-sampled and 4x, with and without the driver's depth clamp, all pass on Mesa's llvmpipe (OpenGL ES 3.2). Builds without warnings for arm64 |
 | `mrplatform.h` on Android (`gles/android_platform.cpp`) | done: the mode list from the screen's size, no mode switching |
-| Renderer core (`src/modern/render/mr_*.cpp`) on 64-bit | blocked on M2: its engine-struct mirrors are 32-bit; otherwise it needs `__stdcall` macros and a non-DirectDraw movie path |
-| M1: native Linux, 32-bit (`native/`) | **plays**: menus, cutscenes, saves, and a short run (load, walk, shoot) of every one of the 65 single-player worlds without a crash, with sound; no music, movies or controller yet. The engine, CShell and Object compiled with clang to Microsoft's C++ ABI in ELF objects (class layouts and vtable slots as the reconstruction has them; `native/README.md`), linked by the reconstruction's own lists (`native/tools/mklink.py`); the platform layer on SDL2 (`native/plat/`: files, threads, modules, window and input, DirectInput, Miles' samples, streams and filters on a mixer of its own, no DirectMusic); the renderer on the GLES backend. Next: movies, then M2; how to try it: `native/TESTING.md` |
+| M2: 64-bit (`native/host/`, `native/tools/ir32.py`) | **plays** on x86-64: menus, cutscenes, sound, saves (32-bit ones load too), and a short run of every one of the 65 single-player worlds without a crash. **The ARM64 build runs** the menus and mission 2's opening under emulation; not yet on a phone |
+| M1: native Linux, 32-bit (`native/`) | **plays**: menus, cutscenes, saves, and a short run (load, walk, shoot) of every one of the 65 single-player worlds without a crash, with sound; no music, movies or controller yet. The engine, CShell and Object compiled with clang to Microsoft's C++ ABI in ELF objects (class layouts and vtable slots as the reconstruction has them; `native/README.md`), linked by the reconstruction's own lists (`native/tools/mklink.py`); the platform layer on SDL2 (`native/plat/`: files, threads, modules, window and input, DirectInput, Miles' samples, streams and filters on a mixer of its own, no DirectMusic); the renderer on the GLES backend. Next: movies; how to try it: `native/TESTING.md` |
 | M1: the engine | **compiles**: all 125 of `lithtech.exe`'s sources |
 | Everything else | M1 to M5 above |
 

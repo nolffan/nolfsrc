@@ -1,7 +1,9 @@
 # Trying the native build on a PC
 
-The native build runs on 64-bit Linux as a 32-bit program, from the game
-directory of the Windows build. On Windows, run it in WSL 2 (Windows 11,
+The native build runs on 64-bit Linux, from the game directory of the
+Windows build, as a 64-bit program (section 7) or a 32-bit one (sections 1
+to 6). The 64-bit one is what becomes the Android version, and needs no
+32-bit packages. On Windows, run it in WSL 2 (Windows 11,
 or Windows 10 with WSLg), which shows Linux windows on the desktop.
 
 What to expect at this stage: the menus, the cutscenes and the levels run,
@@ -87,3 +89,18 @@ run keeps the file as it was, as `autoexec.cfg.before-native`.
 
       sudo apt install -y gdb
       cd ~/nolf-game && gdb -batch -ex run -ex bt --args ~/nolfsrc-android/out/native/nolf
+
+## 7. The 64-bit version
+
+    sudo apt install -y git clang llvm cmake ninja-build python3 flex bison pkg-config \
+        libsdl2-dev libgles-dev libegl-dev libgl1-mesa-dri libegl-mesa0
+
+Get the source as in section 2, then:
+
+    cmake -S native -B out/native64 -G Ninja -DNOLF_ARCH=x86_64 -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+    cmake --build out/native64
+    python3 native/tools/setupdata.py ~/nolf-game out/native64
+    NOLF_DIR=~/nolf-game ./out/native64/nolf
+
+Saves and settings are shared with the 32-bit version. If it crashes, the
+end of `nolf.log` says where: send that.

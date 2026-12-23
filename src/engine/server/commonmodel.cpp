@@ -7390,7 +7390,13 @@ LTBOOL CServerWorldFull::InheritWorld(CServerWorldFull* pSrc)
 
 	m_n1e8 = 1;
 
+#ifdef NOLF_NATIVE
+	// (the function returns nothing: what %eax held was always taken as success)
+	m_Sub6C.CopyFrom(&pSrc->m_Sub6C);
+	if (
+#else
 	if (!m_Sub6C.CopyFrom(&pSrc->m_Sub6C) ||
+#endif
 		!m_Worlds.SetSizeInit2Inline(pSrc->m_Worlds.m_nWorlds, LTNULL) ||
 		!m_Polies.CopyArray2(pSrc->m_Polies, &g_DefAlloc))
 	{

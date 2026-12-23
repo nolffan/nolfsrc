@@ -994,7 +994,11 @@ class CDMMemStream
 public:
 	CDMMemStream(CDMLoader* pLoader);                               // 0x004435f0
 
+#ifdef NOLF_NATIVE	// one 64-bit argument, as dmloader.cpp defines it: only x86 has it as two
+	long SetBuffer(void* pBuffer, unsigned __int64 cbSize);
+#else
 	long SetBuffer(void* pBuffer, uint32 cbLow, int32 cbHigh);      // 0x00443670
+#endif
 
 	virtual long __stdcall QueryInterface(const DMGUID& riid, void** ppv);
 	virtual uint32 __stdcall AddRef();
@@ -2740,8 +2744,12 @@ long CDMLoader::GetObjectFromMemoryQ440(DMUS_OBJECTDESC* pDesc,
 
 	if (pStream)
 	{
+#ifdef NOLF_NATIVE
+		hr = pStream->SetBuffer(pDesc->pbMemData, ((unsigned __int64)pDesc->llMemLengthHigh << 32) | pDesc->llMemLengthLow);
+#else
 		hr = pStream->SetBuffer(pDesc->pbMemData, pDesc->llMemLengthLow,
 		                        pDesc->llMemLengthHigh);
+#endif
 
 		if (SUCCEEDEDQ440(hr))
 		{

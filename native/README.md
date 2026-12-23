@@ -64,3 +64,19 @@ Two checks to run after changing headers or views:
 It needs `python3`, `clang`, `flex`, `bison`, the 32-bit C++ libraries
 (`g++-multilib`) and the 32-bit SDL2 (`libsdl2-dev:i386`), and the `tools/`
 submodule (`git submodule update --init tools`).
+
+## The 64-bit builds
+
+`-DNOLF_ARCH=x86_64` and `-DNOLF_ARCH=aarch64` make a 64-bit program around
+the same game code, which keeps 32-bit pointers (docs/ANDROID.md, M2):
+
+- `tools/cc64.py` is the compiler launcher; the game's files go through
+  `tools/ir32.py`, which has the rules in its first lines.
+- `tools/mklink.py link64` writes the link's vtables, traps and import jumps
+  in the processor's own assembly.
+- `host/image.cpp` loads the four images and reports crashes; `host/low.*`
+  is memory below 4 GB; `host/bridge.h` turns a function here into one the
+  game can call, and `bridge_*.cpp` list them all. A function the game newly
+  needs is named in the log at start until it is listed.
+- `NOLF_IMAGES=1` logs where the images are; `kill -USR1` logs where the
+  game is.
