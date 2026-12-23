@@ -353,7 +353,7 @@ foreach(f tcpqarray modchunk commonmodel)
 endforeach()
 list(APPEND LITHTECH_SRC ${NATIVE}/emit/engine_emit.cpp ${NATIVE}/emit/jmpbuf.cpp)
 if(NOLF64)
-    list(APPEND LITHTECH_SRC ${NATIVE}/emit/diformats.cpp)
+    list(APPEND LITHTECH_SRC ${NATIVE}/emit/diformats.cpp ${NATIVE}/emit/printviews.cpp)
 endif()
 # The engine's settings.
 add_library(nolf_engine_opts INTERFACE)
