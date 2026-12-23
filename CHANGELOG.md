@@ -29,6 +29,12 @@ Since the first public release:
   are not in the game. Now the data does not name them, and the game does
   not look for a file called `Hands`. The bare hands sound and look the
   same as before. (M-P5-28)
+- **The level caption fades in a dialogue.** At the start of a level the
+  game types the time and the location, then fades the text. When a
+  question with a list of answers came while the text showed, the text
+  stopped and stayed on the screen until the answer. In M01S01 this
+  occurred when the player skipped the opening cinematic (issue #83). Now
+  the text fades and goes as usual while the question shows. (M-P5-29)
 - **No `GetAttachmentObjects` error in each frame.** With `DebugLevel 1`
   or more, `error.log` got `ClientCommonLT::GetAttachmentObjects returned
   73` one or more times in each frame while the player had the bare hands

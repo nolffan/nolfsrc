@@ -1081,6 +1081,11 @@ void CInterfaceMgr::UpdateDialogueState()
 		ChangeState(GS_PLAYING);
 	}
     m_MainWnd.Update(g_pGameClientShell->GetFrameTime());
+#ifdef NOLFSRC_MODERN
+	// M-P5-29 (issue #83): the game does not pause for the dialogue
+	// window, thus the mission text goes on (to its end and fade)
+	m_MissionText.Update();
+#endif
 
 
 }
@@ -3226,7 +3231,16 @@ LTBOOL CInterfaceMgr::PostPlayingState(GameState eNewState)
 	// Disable light scaling when not in the playing state...
 	g_pGameClientShell->GetLightScaleMgr()->Disable();
 
+#ifdef NOLFSRC_MODERN
+	// M-P5-29 (issue #83): not for the dialogue window, which does not
+	// pause the game (UpdateDialogueState updates the mission text)
+	if (eNewState != GS_DIALOGUE)
+	{
+		m_MissionText.Pause(LTTRUE);
+	}
+#else
 	m_MissionText.Pause(LTTRUE);
+#endif
 
     return LTTRUE;
 }
@@ -3248,6 +3262,11 @@ LTBOOL CInterfaceMgr::PreDialogueState(GameState eCurState)
     // g_pGameClientShell->PauseGame(LTTRUE);
     UseCursor(LTTRUE);
 	m_bUseInterfaceCamera = LTFALSE;
+#ifdef NOLFSRC_MODERN
+	// M-P5-29 (issue #83): the mission text goes on in the dialogue
+	// window (also after a menu: then PrePlayingState did not run)
+	m_MissionText.Pause(LTFALSE);
+#endif
 
     return LTTRUE;
 }
@@ -3268,6 +3287,15 @@ LTBOOL CInterfaceMgr::PostDialogueState(GameState eNewState)
 
     // g_pGameClientShell->PauseGame(LTFALSE);
     UseCursor(LTFALSE);
+
+#ifdef NOLFSRC_MODERN
+	// M-P5-29 (issue #83): from the dialogue window to a state other than
+	// play (a menu), pause the mission text as PostPlayingState does
+	if (eNewState != GS_PLAYING)
+	{
+		m_MissionText.Pause(LTTRUE);
+	}
+#endif
 
     return LTTRUE;
 }
