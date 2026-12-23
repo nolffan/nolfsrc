@@ -909,6 +909,10 @@ LTBOOL CInterfaceMgr::Update()
 		UpdateCursor();
 	}
 
+#ifdef NOLFSRC_MODERN
+	// M-P5-33: a level exit that a fade in a menu state asked for
+	P5_ExitLevelIfDue();
+#endif
 
 	return bHandled;
 }
@@ -4887,7 +4891,12 @@ void CInterfaceMgr::UpdateScreenFade()
 			{
                 m_bFadeIn = LTTRUE;
                 m_bExitAfterFade = LTFALSE;
+#ifdef NOLFSRC_MODERN
+				// M-P5-33: exit after the frame's 3D block, not inside it
+				P5_ExitLevelAfterFrame();
+#else
 				g_pGameClientShell->ExitLevel();
+#endif
 			}
 		}
 	}

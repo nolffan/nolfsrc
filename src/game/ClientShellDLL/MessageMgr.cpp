@@ -297,7 +297,16 @@ void CMessageMgr::AddLine( HSTRING hMsg, eMessageType eType, HSURFACE hSurf )
 	pMsg->hForeText = g_pInterfaceResMgr->CreateSurfaceFromString(m_pForeFont,hMsg,kTransBlack,0,0,nWidth);
 	pMsg->nHeight = Max((int)surfHt,txtSize.y);
 
+#ifdef NOLFSRC_MODERN
+	// M-P5-33: this optimizes the slot's old surface, not hSurf, and
+	// DeleteMessageData has always freed that one and set it to null. Thus
+	// the call does nothing but log LT_INVALIDPARAMS; the icon was never
+	// optimized in retail, and it is not here either.
+	if (pMsg->hSurface)
+		g_pLTClient->OptimizeSurface(pMsg->hSurface,kTransBlack);
+#else
     g_pLTClient->OptimizeSurface(pMsg->hSurface,kTransBlack);
+#endif
 	pMsg->hSurface = hSurf;
 }
 
@@ -357,7 +366,12 @@ void CMessageMgr::Draw( void )
 		else if (m_fMessageFade > 0.0f)
 		{
             fAlpha = (pMsg->fExpiration - g_pLTClient->GetTime()) / m_fMessageFade;
+#ifdef NOLFSRC_MODERN
+			// M-P5-33: a message with no icon has no surface
+			if (fAlpha < 1.0f && pMsg->hSurface)
+#else
 			if (fAlpha < 1.0f)
+#endif
                 g_pLTClient->SetSurfaceAlpha(pMsg->hSurface,fAlpha);
 		}
 

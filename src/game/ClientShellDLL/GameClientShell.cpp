@@ -7134,6 +7134,10 @@ void CGameClientShell::RenderCamera(LTBOOL bDrawInterface)
     g_pLTClient->EndOptimized2D();
     g_pLTClient->End3D();
 
+#ifdef NOLFSRC_MODERN
+	// M-P5-33: a level exit that the screen fade asked for in this block
+	P5_ExitLevelIfDue();
+#endif
 }
 
 

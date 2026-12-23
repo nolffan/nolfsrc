@@ -105,6 +105,9 @@ in.
 * [Game strings and menu controls that are not freed](#game-strings-and-menu-controls-that-are-not-freed) (M-P5-30)
 * [A sound that the game killed is reported as unfreed](#a-sound-that-the-game-killed-is-reported-as-unfreed) (M-P5-30)
 * [A light with no light animation gives two errors in each frame](#a-light-with-no-light-animation-gives-two-errors-in-each-frame) (M-P5-32)
+* [A level exit from the screen fade starts the loading screen inside the frame's 3D block](#a-level-exit-from-the-screen-fade-starts-the-loading-screen-inside-the-frames-3d-block) (M-P5-33)
+* [The font sets the 2D blend mode when it draws into a surface that is not the screen](#the-font-sets-the-2d-blend-mode-when-it-draws-into-a-surface-that-is-not-the-screen) (M-P5-33)
+* [HUD and message code uses surfaces that do not exist](#hud-and-message-code-uses-surfaces-that-do-not-exist) (M-P5-33)
 
 Every entry names the retail address it was read from, the binary, and the
 file that reproduces it. An entry is listed only once its function is
@@ -2019,6 +2022,128 @@ LT ERROR: ClientCommonLT::GetAttachmentObjects returned 73 ( )
 In a scripted run of T01S01 and T01S02 (about two minutes), the legacy
 build wrote 4,612 of these lines. A player's log (issue #79) had 184,019
 of them in 189,175 lines.
+
+### A level exit from the screen fade starts the loading screen inside the frame's 3D block
+`CInterfaceMgr::UpdateScreenFade`, `CLoadingScreen::Show` (CShell.dll) · `src/game/ClientShellDLL/InterfaceMgr.cpp`, `src/game/ClientShellDLL/LoadingScreen.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, M-P5-33, refs issue
+> #80): `UpdateScreenFade` asks for the exit, and
+> `CGameClientShell::RenderCamera` does it after its `End3D`
+> (`CInterfaceMgr::Update` does it after the menu states).
+> `CLoadingScreen::Show` does not call `EndOptimized2D`. The release build
+> keeps the retail code.
+
+A level can end with a fade to black (`IC_FADE_SCREEN_ID` with "exit
+after the fade", for example at the end of T01S01). The fade is drawn by
+`UpdateScreenFade`, which `CInterfaceMgr::Draw` calls. In the playing
+state, `CGameClientShell::RenderCamera` calls `Draw` between its
+`Start3D`/`StartOptimized2D` and its `EndOptimized2D`/`End3D`. When the
+fade is complete, `UpdateScreenFade` calls `ExitLevel` immediately. Thus
+the next level loads inside the frame's 3D block:
+
+1. `DoLoadWorld` changes the state to `GS_LOADINGLEVEL`, and
+   `CLoadingScreen::Show` calls `EndOptimized2D`. This ends the optimized
+   2D mode of the frame.
+2. `CLoadingScreen::Update` calls `Start3D`. The engine is still in the
+   frame's 3D block, thus it refuses the call: `Start3D returned 74`
+   (`LT_ALREADYIN3D`). `Update` draws, then calls `End3D`, which ends the
+   frame's block.
+3. `RenderCamera` continues and calls `EndOptimized2D` and `End3D`. The
+   engine is not in a 3D block, thus it refuses the two calls:
+   `EndOptimized2D returned 75` and `End3D returned 75` (`LT_NOTIN3D`).
+
+The `EndOptimized2D` in `Show` has the comment "Make sure we're not in
+optimized 2D mode (happens sometimes...)": it is a work-around for this
+case. At the other loads that we tested (the first level of a run, a
+quick load) `Show` is not in a 3D block, and the engine refuses the call:
+`EndOptimized2D returned 75` one time at each load.
+
+Nothing that the player can see is wrong: the engine refuses the calls and
+does not change its state. With `DebugLevel 1` or more and `ErrorLog 1`,
+`error.log` gets the lines. This does not depend on the renderer.
+
+### The font sets the 2D blend mode when it draws into a surface that is not the screen
+`CLTGUIFont::Draw`, `CLTGUIFont::DrawFormat` (CShell.dll, lithshared `ltguimgr`) · `src/lithshared/ltguimgr/ltguifont.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, M-P5-33, refs issue
+> #80): `Draw` and `DrawFormat` set the blend mode and the colour only when
+> the destination is the screen surface. They draw the same passes as
+> retail. The release build keeps the retail code.
+
+For a bitmap font, `Draw` and `DrawFormat` draw the text in one or two
+passes (a mask pass, then the text in its colour). Before each pass they
+call `SetOptimized2DBlend` and `SetOptimized2DColor`, and after the passes
+they set the blend mode and colour back to `LTSURFACEBLEND_ALPHA` and white.
+They do this for each destination surface.
+
+The game also draws text into surfaces that are not the screen. For
+example, `CInterfaceResMgr::CreateSurfaceFromString` makes the surfaces of
+the HUD messages ("Mission objectives updated", the pick-ups) and of the
+weapon binding numbers. The blend mode and the colour have an effect only
+on a draw to the screen. A draw into a surface that is not the screen is a
+copy that does not use them. These draws are usually not in a
+`Start3D`/`End3D` block (`CMessageMgr::AddLine` runs from a message,
+`CPlayerStats::UpdateWeaponBindings` from `Init`), and outside a 3D block
+the engine refuses the two calls. With `DebugLevel 1` or more and
+`ErrorLog 1`, `error.log` gets these lines for each such text:
+
+```
+LT ERROR: SetOptimized2DBlend returned 75 ( )
+LT ERROR: SetOptimized2DColor returned 75 ( )
+```
+
+Each new HUD message gives more lines. In a scripted run of the menus
+(about 30 s), the legacy build wrote 52 and 26 of these lines.
+
+### HUD and message code uses surfaces that do not exist
+`CPlayerStats::UpdatePlayerAmmo`, `CPopupText::ClearSurfaces`, `CSubtitle::ClearSurfaces`, `CMessageMgr::AddLine`, `CMessageMgr::Draw`, `CInterfaceResMgr::CreateSurfaceFromString` (CShell.dll) · `src/game/ClientShellDLL/PlayerStats.cpp`, `PopupText.cpp`, `Subtitle.cpp`, `MessageMgr.cpp`, `InterfaceResMgr.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, M-P5-33, refs issue
+> #80): each of these functions examines the surface first, and does not
+> make the calls when the surface is null. The release build keeps the
+> retail code.
+
+These functions give a null `HSURFACE` to the engine. The engine refuses
+each call with `LT_INVALIDPARAMS` (60) and does nothing:
+
+* `UpdatePlayerAmmo` draws the ammo bar into `m_hHUDAmmo`.
+  `UpdateAmmoSurfaces` does not make this surface for a melee weapon (the
+  bare hands at the start of a new game). Thus `FillRect` (two times),
+  `ScaleSurfaceToSurfaceTransparent`, `DrawSurfaceToSurfaceTransparent`
+  and `OptimizeSurface` fail each time that the ammo changes.
+* `CPopupText::Clear` and `CSubtitle::Clear` call `ClearSurfaces`. The
+  surface is made with the first text that they show. Before that,
+  `FillRect` and `OptimizeSurface` fail (at each level exit, and when a
+  cinematic starts).
+* `CMessageMgr::Draw` fades a message out with `SetSurfaceAlpha` on its
+  icon. A message without an icon (most messages) has no icon surface.
+  Thus the call fails in each frame of each fade (at debug level 2;
+  retail names the function `ILTClient::GetSurfaceAlpha`, the modern
+  build `ILTClient::SetSurfaceAlpha`: see "Error messages that name the
+  wrong function").
+* `CMessageMgr::AddLine` calls `OptimizeSurface` on the old icon surface
+  of the message slot before it puts the new icon in the slot. The old
+  surface is always null (`DeleteMessageData` frees it and sets it to
+  null), thus the call fails for each message, and the new icon is not
+  optimized. The modern build keeps this: the icon is not optimized.
+* `CreateSurfaceFromString` gets no surface from the engine for an empty
+  string (its size is 0), and then calls `FillRect` and the font's draw
+  with the null surface. In `GOTY\M16S01` the server sends empty
+  `STC_BPRINT` messages, and `CGameClientShell::OnMessage` adds them to
+  the message list.
+
+With `DebugLevel 1` or more and `ErrorLog 1`, `error.log` gets these lines:
+
+```
+LT ERROR: FillRect returned 60 ( )
+LT ERROR: InternalScaleSurfaceToSurface returned 60 ( )
+LT ERROR: cis_DoDrawSurfaceToSurface returned LT_INVALIDPARAMS ( )
+LT ERROR: OptimizeSurface returned 60 ( )
+LT ERROR: ILTClient::GetSurfaceAlpha returned LT_INVALIDPARAMS ( )
+```
+
+(`InternalScaleSurfaceToSurface` only from debug level 4 in retail: see
+"Checks reported at the wrong debug level".)
 
 ### `CMemStream::Read`'s debug line reads a missing argument
 `0x10007854` (server.dll) · `src/engine/server/fsstream.cpp`

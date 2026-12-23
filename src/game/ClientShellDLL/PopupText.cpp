@@ -111,6 +111,11 @@ void CPopupText::Term()
 
 void CPopupText::ClearSurfaces()
 {
+#ifdef NOLFSRC_MODERN
+	// M-P5-33: the surface is made with the first text; until then there
+	// is nothing to clear
+	if (!m_hForeSurf) return;
+#endif
 	uint32 dwWidth  = 0;
 	uint32 dwHeight  = 0;
 	g_pLTClient->GetSurfaceDims(m_hForeSurf,&dwWidth,&dwHeight);
