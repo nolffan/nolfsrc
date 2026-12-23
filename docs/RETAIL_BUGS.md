@@ -145,6 +145,12 @@ sees only the result after the return. Measured in the T01S02 restaurant
 cinematic: after 9.5 s in the Escape menu, a looping 3 s animation was 0.4
 s ahead of the server.
 
+Also seen in the T01S01 opening credits (issue #74). Each credits
+key-framer moves Cate (`credithero`) across the view and gives her an
+animation that does not loop (`ANIM`). After a return from the Escape
+menu, the key-framer continues to move her, but she stays in the last
+frame of the animation until the next credits segment.
+
 ### A prop's `ANIM` does not start the animation that plays
 `Prop::TriggerMsg` · `src/game/ObjectDLL/Prop.cpp`
 
