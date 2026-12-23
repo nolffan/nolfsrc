@@ -12,6 +12,14 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **The settings of the retail `autoexec.cfg`.** A retail install starts
+  with the disc's `autoexec.cfg`, which sets 68 more variables than
+  `defaults.cfg`. A modern install started from `defaults.cfg`, and did
+  not get them. Thus the multiplayer taunt keys did nothing, the crosshair
+  was white and not yellow, model shadows were too dark, and the water
+  did not move. The modern `defaults.cfg` now has these variables (all but
+  the ones for one computer or for the performance level). An older
+  config gets the ones that it does not have, once. (M-P1-38)
 - **The player status page shows "Found N of M items." during a
   mission.** Before, the page (the Score key, Tab) showed only the number
   of intelligence items that the player found; the total was only in the

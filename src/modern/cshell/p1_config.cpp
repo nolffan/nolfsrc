@@ -34,6 +34,8 @@
 #include "InterfaceMgr.h"
 #include "FolderPerformance.h"
 #include <math.h>
+#include <stdio.h>
+#include <string.h>
 
 namespace
 {
@@ -45,7 +47,6 @@ namespace
 	VarTrack	s_vtModPatchNum;
 	VarTrack	s_vtPauseWhenUnfocused;	// M-P1-34: read by the engine (clientwin.cpp)
 	VarTrack	s_vtScreenshotFormat;	// M-P0-08: read by the engine (clientwin.cpp)
-	VarTrack	s_vtPolyGrids;			// issue #74: read by CPolyGridFX (GameSettings.h)
 
 	// A variable read before OnEngineInitialized created it reads as its
 	// default.
@@ -193,16 +194,89 @@ void P1Config_InitVars()
 	s_vtModPatchNum.Init(g_pLTClient, "ModPatchNum", LTNULL, 0.0f);
 	s_vtPauseWhenUnfocused.Init(g_pLTClient, "PauseWhenUnfocused", LTNULL, 0.0f);
 	s_vtScreenshotFormat.Init(g_pLTClient, "ScreenshotFormat", "bmp", 0.0f);
-	// Issue #74: the poly grids (water, the credits' backdrop) move only
-	// while PolyGrids is 1, and no menu sets it. The disc's autoexec.cfg has
-	// "PolyGrids" "1"; the modern build's autoexec.cfg starts as
-	// defaults.cfg, which does not have it. A config without it gets 1.
-	s_vtPolyGrids.Init(g_pLTClient, "PolyGrids", LTNULL, 1.0f);
 	P7Pad_InitVars();
 
 	// M-P1-08: with surface optimisation off, text is drawn in black boxes,
 	// and the setting can end up off in a config.
 	g_pLTClient->RunConsoleString("optimizesurfaces 1");
+}
+
+// M-P1-38: the variables that the disc's autoexec.cfg sets and retail's
+// defaults.cfg does not. A retail install starts with that autoexec.cfg; the
+// modern build's autoexec.cfg starts as its defaults.cfg, which now has these
+// lines too (src/modern/data/gamedir/defaults.cfg.patch: keep the two lists
+// the same). Left out: the machine's (CardDesc, BitDepth, UseJoystick), the
+// performance preset's (PerformanceLevel, GroupOffset*, LightMap,
+// DetailTextures, EnvMapEnable; M-P1-35), the ones the game sets itself
+// (UpdateRateInitted, multiplayer, enabledevice) and ModelAdd, an engine
+// command (three numbers), not a variable.
+static const char* const s_aRetailAutoexecVars[][2] =
+{
+	{ "LodScale", "2.000000" }, { "LodOffset", "-200.000000" },
+	{ "ModelLOD", "2.000000" }, { "TextureDetail", "2.000000" },
+	{ "DetailTextureScale", "1.0" }, { "fixtjunc", "1" },
+	{ "LightModelSprites", "1" }, { "ModelWarble", "0" },
+	{ "ModelFullbrite", "1" }, { "ModelShadowAlpha", "96" },
+	{ "CloudMapLight", "1.000000" }, { "DynamicLight", "1.000000" },
+	{ "FastLight", "0.000000" }, { "DrawSky", "1.000000" },
+	{ "PolyGrids", "1.000000" }, { "PVWeapons", "0.000000" },
+	{ "SpecialFX", "2.000000" }, { "BulletHoles", "300.000000" },
+	{ "Forceclear", "1" }, { "consolealpha", "0.25" },
+	{ "VS_MODELS", "512" }, { "VS_MODELS_TRANSLUCENT", "256" },
+	{ "VS_WORLDMODELS", "512" }, { "VS_WORLDMODELS_TRANSLUCENT", "512" },
+	{ "VS_SPRITES", "512" }, { "VS_SPRITES_NOZ", "128" },
+	{ "VS_PARTICLESYSTEMS", "64" }, { "VS_LINESYSTEMS", "64" },
+	{ "VS_POLYGRIDS", "32" }, { "VS_POLYGRIDS_TRANSLUCENT", "32" },
+	{ "VS_CANVASES", "32" }, { "VS_CANVASES_TRANSLUCENT", "128" },
+	{ "VS_LIGHTS", "64" },
+	{ "CrosshairStyle", "0.000000" }, { "CrosshairColorR", "1.000000" },
+	{ "CrosshairColorG", "1.000000" }, { "CrosshairColorB", "0.121569" },
+	{ "CrosshairAlpha", "0.700000" }, { "EnableRetailLevels", "1" },
+	{ "TauntDM0", "13391" }, { "TauntDM1", "13072" },
+	{ "TauntDM2", "13543" }, { "TauntDM3", "13564" },
+	{ "TauntUnity0", "13388" }, { "TauntUnity1", "13607" },
+	{ "TauntUnity2", "13074" }, { "TauntUnity3", "13608" },
+	{ "TauntHARM0", "13074" }, { "TauntHARM1", "10225" },
+	{ "TauntHARM2", "10217" }, { "TauntHARM3", "10233" },
+};
+
+// M-P1-38: set each of those variables that the player's autoexec.cfg does
+// not name ("Name" at the start of a line). A variable that the engine or
+// the game made only for itself (a VarTrack's default, a renderer's) is not
+// saved, thus a config names only what a config file, a menu or the console
+// set: the player's own choices stay.
+static void AddRetailAutoexecVars()
+{
+	char* pText = LTNULL;
+	FILE* pFile = fopen("autoexec.cfg", "rb");
+	if (pFile)
+	{
+		fseek(pFile, 0, SEEK_END);
+		long nSize = ftell(pFile);
+		fseek(pFile, 0, SEEK_SET);
+		if (nSize > 0)
+		{
+			pText = new char[nSize + 2];
+			pText[0] = '\n';
+			size_t nRead = fread(pText + 1, 1, nSize, pFile);
+			pText[nRead + 1] = '\0';
+			_strlwr(pText);
+		}
+		fclose(pFile);
+	}
+
+	for (int i = 0; i < sizeof(s_aRetailAutoexecVars) / sizeof(s_aRetailAutoexecVars[0]); i++)
+	{
+		char szKey[64], szCmd[128];
+		sprintf(szKey, "\n\"%s\"", s_aRetailAutoexecVars[i][0]);
+		_strlwr(szKey);
+		if (pText && strstr(pText, szKey))
+			continue;
+		sprintf(szCmd, "+%s \"%s\"", s_aRetailAutoexecVars[i][0], s_aRetailAutoexecVars[i][1]);
+		g_pLTClient->RunConsoleString(szCmd);
+	}
+
+	delete[] pText;
 }
 
 // Called at the end of OnEngineInitialized.
@@ -317,6 +391,13 @@ void P1Config_AfterInit()
 			(CFolderPerformance*)g_pInterfaceMgr->GetFolderMgr()->GetFolderFromID(FOLDER_ID_PERFORMANCE) : LTNULL;
 		if ((nLevel == 0 || nLevel == 1) && pFolder)
 			pFolder->SetOverall(P1_DEFAULT_PERFORMANCE);
+	}
+
+	if (fSeen < 2.0f)
+	{
+		// M-P1-38: the variables of the disc's autoexec.cfg that the modern
+		// defaults.cfg did not have, for a config that does not name them.
+		AddRetailAutoexecVars();
 	}
 
 	WriteConsoleFloat("ModPatchNum", P1_CONFIG_VERSION);
