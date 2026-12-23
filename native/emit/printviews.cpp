@@ -16,3 +16,6 @@ void dsi_PrintCount(char* p, int a, char* b) { dsi_ServerError(p, a, b); }
 void dsi_PrintFrameTotals(char* p, int a, int b, int c) { dsi_ServerError(p, a, b, c); }
 void dsi_PrintRemoveClient(char* p, int a, int b) { dsi_ServerError(p, a, b); }
 void dsi_PrintString(char* p) { dsi_ServerError(p); }
+void dsi_PrintFileName(char* p, char* a) { dsi_ServerError(p, a); }
+void dsi_PrintStr(char* p, char* a) { dsi_ServerError(p, a); }
+void dsi_PrintStat(char* p, int a) { dsi_ServerError(p, a); }
