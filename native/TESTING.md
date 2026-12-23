@@ -4,10 +4,9 @@ The native build runs on 64-bit Linux as a 32-bit program, from the game
 directory of the Windows build. On Windows, run it in WSL 2 (Windows 11,
 or Windows 10 with WSLg), which shows Linux windows on the desktop.
 
-What to expect at this stage: **no sound and no music** (silent stand-ins
-for now), keyboard and mouse only (and an Xbox-style controller later,
-through the gamepad code), and the first things to fail are what we are
-looking for.
+What to expect at this stage: the menus, the cutscenes and the levels run,
+with keyboard and mouse. **No sound, music or movies yet** (silent
+stand-ins for now), and no controller.
 
 ## 1. Linux or WSL 2
 
@@ -47,16 +46,33 @@ it from `C:` (Windows paths are under `/mnt/c/`):
 
     cp -r "/mnt/c/path/to/the/game" ~/nolf-game
 
-## 4. Run
+## 4. The project's own data changes (once)
+
+    python3 native/tools/setupdata.py ~/nolf-game
+
+It reads the game's archives and writes the few files this build changes
+(menu layouts, the jukebox list, fonts) to `out/native/nolfdata`, beside the
+program. The game directory is only read. The game runs without this step
+too, with the original menus.
+
+## 5. Run
 
     NOLF_DIR=~/nolf-game ./out/native/nolf
 
-It runs the game's own `nolfcmds.txt` (a 640x480 window, as the Windows
-build's playtests use). To start in a level directly:
+It uses the game's own `nolfcmds.txt`, with its resolution and its mods.
+`NOLF_ARGS` adds to it, and arguments replace it. The plain game in a
+window, without mods:
 
-    NOLF_DIR=~/nolf-game ./out/native/nolf -cmdfile nolfcmds.txt +runworld "Worlds\T01S01"
+    NOLF_DIR=~/nolf-game ./out/native/nolf -rez nolf.rez -rez nolf2.rez -rez nolfu003.rez \
+        -rez nolfcres003.rez -rez nolfgoty.rez \
+        ++windowed 1 ++screenwidth 1280 ++screenheight 720 ++bitdepth 32 +DisableMovies 1
 
-## 5. What to send back
+To start in a level directly, add `+runworld "Worlds\M02S01"`.
+
+The game writes `autoexec.cfg` (settings and keys) when it ends. The first
+run keeps the file as it was, as `autoexec.cfg.before-native`.
+
+## 6. What to send back
 
 - `nolf.log` from the game directory (every run writes a new one), and
   what the terminal printed if it is different
