@@ -3720,6 +3720,9 @@ void CGameServerShell::Load(HMESSAGEREAD hRead, uint32 dwLoadFlags)
 		{
 			LOAD_FLOAT(m_TimeRamps[iTimeRamp].m_Time);
 			LOAD_VECTOR(m_TimeRamps[iTimeRamp].m_Color);
+#ifdef NOLFSRC_MODERN
+			m_TimeRamps[iTimeRamp].FreeStrings();	// fixed: string leak (RETAIL_BUGS.md)
+#endif
 			LOAD_HSTRING(m_TimeRamps[iTimeRamp].m_hTarget);
 			LOAD_HSTRING(m_TimeRamps[iTimeRamp].m_hMessage);
 		}

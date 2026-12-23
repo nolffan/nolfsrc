@@ -2548,6 +2548,9 @@ void KeyFramer::Save(HMESSAGEWRITE hWrite, uint32 dwSaveFlags)
 	// Save m_pCommands
     HSTRING hStr = g_pLTServer->CreateString(m_pCommands);
     g_pLTServer->WriteToMessageHString(hWrite, hStr);
+#ifdef NOLFSRC_MODERN
+	FREE_HSTRING(hStr);	// fixed: the message copies it (RETAIL_BUGS.md)
+#endif
 
 	// Make sure we created the keylist (if Save is called before the first
 	// update, this may not have been created)...

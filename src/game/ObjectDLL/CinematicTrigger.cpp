@@ -179,6 +179,13 @@ CinematicTrigger::~CinematicTrigger()
 
 	for (int i=0; i < MAX_CT_MESSAGES; i++)
 	{
+#ifdef NOLFSRC_MODERN
+		if (m_hstrDialogue[i])
+		{
+            g_pLTServer->FreeString(m_hstrDialogue[i]);	// fixed: string leak (RETAIL_BUGS.md)
+		}
+#endif
+
 		if (m_hstrWhoPlaysDialogue[i])
 		{
             g_pLTServer->FreeString(m_hstrWhoPlaysDialogue[i]);

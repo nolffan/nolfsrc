@@ -101,6 +101,8 @@ in.
 * [Data names files that are not in the game, and two names have typing mistakes](#data-names-files-that-are-not-in-the-game-and-two-names-have-typing-mistakes) (M-P5-29)
 * [An attachment whose child is not visible gives an error in each frame](#an-attachment-whose-child-is-not-visible-gives-an-error-in-each-frame) (M-P0-09)
 * [Arrays freed with `delete` or `dfree`](#arrays-freed-with-delete-or-dfree)
+* [Game strings and menu controls that are not freed](#game-strings-and-menu-controls-that-are-not-freed) (M-P5-30)
+* [A sound that the game killed is reported as unfreed](#a-sound-that-the-game-killed-is-reported-as-unfreed) (M-P5-30)
 
 Every entry names the retail address it was read from, the binary, and the
 file that reproduces it. An entry is listed only once its function is
@@ -1720,6 +1722,48 @@ Not changed: a copy to a new name that succeeds also stays in the temp
 folder after the game stops. The engine makes such a copy when a second
 game runs at the same time, because the first game uses `<temp>\<name>`.
 
+### Game strings and menu controls that are not freed
+Many functions · the files below
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, M-P5-30, refs issue
+> #87): each place frees what it made. The release build keeps the leaks.
+
+An `HSTRING` from `CreateString`, `FormatString`, `CopyString` or
+`ReadFromMessageHString` stays allocated until the code gives it to
+`FreeString`. The functions that take an `HSTRING` and keep the text (a
+menu control's `AddString`, `CMessageMgr::AddLine`, a message's
+`WriteToMessageHString`) make a copy or write the text, thus the caller
+must free its string. At the end of a world and at shutdown, the engine
+writes each string that is not free to the log (`Unfreed string: <text>`,
+with `DebugLevel` 3 or more). StenApp found most of these places in a log
+of the retail game (issue #87).
+
+| File | Function | What is not freed |
+| --- | --- | --- |
+| `src/game/ClientShellDLL/BaseSelectionFolder.cpp` | `CBaseSelectionFolder::ClearSlots` | each slot (a group control with a bitmap and a text control, which holds the item name). It is removed from the folder's control list, but not deleted. `RemoveFromSlot` deletes a slot in the same way that the modern `ClearSlots` does now. The item names in the log of issue #87 (`Sunglasses`, `Code Breaker`) are almost certainly from here |
+| `src/game/ClientShellDLL/FolderSummary.cpp` | `CFolderSummary::UpdateData` (the mission summary) | the "found" line of the intelligence items (`IDS_SUMMARY_FOUND`) |
+| `src/game/ClientShellDLL/FolderStats.cpp` | `CFolderStats::UpdateData` | the "found" line of the intelligence items (`IDS_STAT_FOUND`) |
+| `src/game/ClientShellDLL/FolderMain.cpp` | `CFolderMain::AddLink` | a string that the function makes and does not use. The modern build does not make it |
+| `src/game/ClientShellDLL/GameClientShell.cpp` | `HandleWeaponPickup`, `HandleGearPickup`, `HandleModPickup`, `HandleAmmoPickup` | the pickup message (`IDS_GUNPICKUP` and the others). The functions free the item name, but not the message |
+| `src/game/ClientShellDLL/InterfaceResMgr.cpp` | the two `CInterfaceResMgr::CreateSurfaceFromString` overloads that take a string ID or a `char*` | the temporary string. The `FreeString` call is after the `return`, thus it never runs |
+| `src/game/ClientShellDLL/JoystickAxis.cpp` | `CJoystickAxisBase::BuildAxisOption`, `CreateAxisArray` | the control's label, and the name of the "none" axis (the control and `Init` copy them) |
+| `src/game/ClientShellDLL/BaseFolder.cpp` | `CBaseFolder::CreateContinue` | the label, when the Continue control is there already (the path that makes a new control frees it) |
+| `src/game/ObjectDLL/AIUtils.h` | the constructors of the alignment classes (`AI_BAD_Hero`, `AI_GOOD_Dog`, ...) | the base class's attribute template name. The base constructor makes it (`Hero`, `Dog`), and the alignment constructor puts a new name in its place. This gave the bare names in the log (`Hero`, `Scotsman`, `WinterGuard`) |
+| `src/game/ObjectDLL/AI.cpp` | `CAI::Load` | the attribute template name from the constructor (`Poodle`), which the loaded name replaces |
+| `src/game/ObjectDLL/CinematicTrigger.cpp` | `~CinematicTrigger` | the dialogue IDs (`m_hstrDialogue`). The destructor frees each other string of the trigger. This gave the numbers in the log (`12966` to `12993` in issue #87; `10000` to `10101` in T01S01) |
+| `src/game/ObjectDLL/GameServerShell.h`, `GameServerShell.cpp`, `WorldProperties.cpp` | `~TimeRamp`, `CGameServerShell::Load`, `WorldProperties::ReadProp` | the time ramps' target names (at shutdown), and both strings of each ramp when a new world or a saved game gives new ones. The ramps are in the server shell, which stays from world to world |
+| `src/game/ObjectDLL/KeyPad.cpp` | `~KeyPad` | the pick sound name (`m_hstrPickSound`) |
+| `src/game/ObjectDLL/KeyFramer.cpp` | `KeyFramer::Save` | the copy of the command string that it writes to the save |
+| `src/game/ObjectDLL/Attachments.cpp` | `CAttachmentPosition::Load` | a name that the position has before the load. The player's right hand gets `Fisty Cuffs` in the constructor of `CPlayerAttachments` |
+| `src/lithshared/stdlith/stringholder.cpp` | `CStringHolder::AddString` | a new buffer, when `m_Strings.Append` fails. The line that must free it is `theString.m_pString;`, which does nothing. `Append` fails only when there is no memory |
+
+Not changed: `BaseFolder.cpp` and `FolderJoin.cpp` do not free the demo
+version string (`hDemoBuildVersion`), but only a demo build (`_DEMO`)
+compiles that code, and no build of this project defines `_DEMO`.
+`CMessageMgr::AddLine` does not free the pickup icon when
+`PickupMessageDuration` is 0 or less. That is a surface, not a string,
+and the retail settings do not set it.
+
 ---
 
 ## Memory freed the wrong way
@@ -1756,6 +1800,7 @@ such as AddressSanitizer, reports the mismatch.
 | `src/lithshared/rezmgr/rezmgr2.cpp` | `~CRezMgr` | each chunk of resource items |
 | `src/lithshared/ztools/ptctdt.cpp` | `zPTree::cleanup` | a node's symbol |
 | `src/lithshared/MFCStub/mfcs_string.cpp` | `CString::ExpandBuffer`, `ShrinkBuffer` | the old string buffer |
+| `src/lithshared/stdlith/stringholder.cpp` | `CStringHolder::ClearStrings` | each string bank (M-P5-30, refs issue #87) |
 
 The device's object table (`clientinput.cpp`) is a `DIObjectRow` array
 that the device keeps as `uint8*`. The modern build allocates it as a
@@ -1774,6 +1819,24 @@ must.
 ## Wrong diagnostics
 
 Minor: these change what the engine reports, not what it does.
+
+### A sound that the game killed is reported as unfreed
+`0x100347a4` `sm_EndWorldD` (server.dll) · `src/engine/server/smgr.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, M-P5-30, refs issue
+> #87): a killed sound is freed without the report. The release build
+> keeps the report.
+
+At the end of a world, the server frees each sound that remains. With
+`DebugLevel` 3 or more, it first writes `Unfreed sound file (server)
+<file>` for each sound with a handle (`PLAYSOUND_GETHANDLE`). But
+`KillSound` and `KillSoundLoop` only set the sound's kill flag
+(`m_bKill`). The server's next update frees the sound. The game kills
+many sounds in the destructors of its objects (`KeyPad` and others),
+which run when the world ends, thus no update comes before the report.
+Thus the log names sounds that the game freed correctly. The modern
+build does not report a sound that has the kill flag. A sound that the
+game did not kill is reported as before. Found by StenApp (issue #87).
 
 ### Error messages that name the wrong function
 

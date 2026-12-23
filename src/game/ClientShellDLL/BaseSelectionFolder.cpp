@@ -441,7 +441,14 @@ void CBaseSelectionFolder::ClearSlots()
 	{
 		CLTGUICtrl *pCtrl = GetControl(m_nFirstSlot);
 		if (pCtrl)
+		{
 			RemoveFixedControl(pCtrl);
+#ifdef NOLFSRC_MODERN
+			// fixed: the folder owns the slot; delete it (RETAIL_BUGS.md)
+			if (IsBuilt())
+				debug_delete(pCtrl);
+#endif
+		}
 	}
 	m_nNumSlots = 0;
 	m_nSlotsFilled = 0;

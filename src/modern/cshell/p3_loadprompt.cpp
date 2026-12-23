@@ -108,8 +108,19 @@ namespace
 		s_eState = STATE_WAITING;
 	}
 
+	void FreePrompt()
+	{
+		if (s_hPrompt)
+		{
+			g_pLTClient->FreeString(s_hPrompt);
+			s_hPrompt = LTNULL;
+		}
+	}
+
 	void EndPrompt()
 	{
+		FreePrompt();
+
 		SendToServer(MID_GAME_UNPAUSE);
 
 		// The key that went on is not a command in play.
@@ -127,6 +138,7 @@ void P3LoadPrompt_OnLoadWorld(LTBOOL bNewMissionLevel)
 	// A load that starts while a prompt waits (it cannot, but a failed
 	// load can leave one): the server it paused is gone.
 	s_eState = STATE_NONE;
+	FreePrompt();
 
 	if (bNewMissionLevel && s_vtLoadScreenWait.GetFloat() != 0.0f)
 		s_eState = STATE_WANTED;
@@ -209,4 +221,9 @@ void P3LoadPrompt_Draw(HSURFACE hDest)
 
 	pFont->Draw(s_hPrompt, hDest, x + 1, y + 1, LTF_JUSTIFY_CENTER, hShadow);
 	pFont->Draw(s_hPrompt, hDest, x, y, LTF_JUSTIFY_CENTER, hColor);
+}
+
+void P3LoadPrompt_Term()
+{
+	FreePrompt();
 }

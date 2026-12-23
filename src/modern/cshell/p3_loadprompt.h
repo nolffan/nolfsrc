@@ -47,4 +47,8 @@ LTBOOL	P3LoadPrompt_IsWaiting();
 // CLoadingScreen::Update: the prompt, while it waits.
 void	P3LoadPrompt_Draw(HSURFACE hDest);
 
+// CGameClientShell::OnEngineTerm: free the prompt's string, if the game
+// ends while the prompt waits.
+void	P3LoadPrompt_Term();
+
 #endif // __P3_LOADPROMPT_H__

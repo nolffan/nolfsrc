@@ -57,11 +57,33 @@ class TimeRamp
 
 		~TimeRamp()
 		{
+#ifdef NOLFSRC_MODERN
+			FreeStrings();	// fixed: m_hTarget leaked (RETAIL_BUGS.md)
+#else
 			if(m_hMessage)
 			{
                 g_pLTServer->FreeString(m_hMessage);
 			}
+#endif
 		}
+
+#ifdef NOLFSRC_MODERN
+		// Free the two strings before the ramp gets new ones (a new world, a
+		// load) and at the end.
+		void FreeStrings()
+		{
+			if (m_hTarget)
+			{
+                g_pLTServer->FreeString(m_hTarget);
+				m_hTarget = NULL;
+			}
+			if (m_hMessage)
+			{
+                g_pLTServer->FreeString(m_hMessage);
+				m_hMessage = NULL;
+			}
+		}
+#endif
 
 		void Clear()
 		{

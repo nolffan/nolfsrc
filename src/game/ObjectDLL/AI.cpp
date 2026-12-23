@@ -2503,6 +2503,9 @@ void CAI::Load(HMESSAGEREAD hRead, uint32 dwLoadFlags)
 	LOAD_BOOL(m_bSeeThrough);
 	LOAD_BOOL(m_bShootThrough);
 
+#ifdef NOLFSRC_MODERN
+	FREE_HSTRING(m_hstrAttributeTemplate);	// fixed: the constructor made one (RETAIL_BUGS.md)
+#endif
 	LOAD_HSTRING(m_hstrAttributeTemplate);
 
 	LOAD_HSTRING(m_hstrCmdInitial);

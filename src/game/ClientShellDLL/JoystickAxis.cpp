@@ -229,6 +229,9 @@ CCycleCtrl *CJoystickAxisBase::BuildAxisOption(ILTClient *pClientDE, CBaseFolder
 
 	// Create the control
 	CCycleCtrl *pCtrl=pDestFolder->AddCycleItem(hDisplayString, 0, 75, 25, pnDestValue, LTFALSE, g_pInterfaceResMgr->GetSmallFont());
+#ifdef NOLFSRC_MODERN
+	pClientDE->FreeString(hDisplayString);	// fixed: the control copies it (RETAIL_BUGS.md)
+#endif
 
 	// Add the strings to the control
 	int i;
@@ -319,6 +322,9 @@ void CJoystickAxisBase::CreateAxisArray(ILTClient *pClientDE)
 	m_nNumJoystickAxis = 0;
 	if (hAxisName != NULL) m_aryAxisInfo[m_nNumJoystickAxis].Init(pClientDE->GetStringData(hAxisName), 0, 0.0f, 0.0f);
 	else m_aryAxisInfo[m_nNumJoystickAxis].Init("none", 0, 0.0f, 0.0f);
+#ifdef NOLFSRC_MODERN
+	if (hAxisName) pClientDE->FreeString(hAxisName);	// fixed: Init copies it (RETAIL_BUGS.md)
+#endif
 	m_nNumJoystickAxis++;
 
 	// loop through all joystick objects and store the axis ones with our devicename the aryAxisInfo array

@@ -1394,6 +1394,7 @@ void CGameClientShell::OnEngineTerm()
 #ifdef NOLFSRC_MODERN
 	// M-P2-01: unhook the console from the engine before anything goes
 	P2_OnEngineTerm();
+	P3LoadPrompt_Term();	// M-P3-27's string (M-P5-30)
 #endif
     UnhookWindow();
 
@@ -8767,6 +8768,9 @@ void CGameClientShell::HandleWeaponPickup(uint8 nWeaponID)
 
     HSTRING hMsg = g_pLTClient->FormatString(IDS_GUNPICKUP,pStr);
 	m_InterfaceMgr.GetMessageMgr()->AddLine(hMsg,MMGR_PICKUP,hSurf);
+#ifdef NOLFSRC_MODERN
+    g_pLTClient->FreeString(hMsg);	// fixed: string leak (RETAIL_BUGS.md)
+#endif
     g_pLTClient->FreeString(hStr);
 
     LTVector vTintColor = g_pLayoutMgr->GetWeaponPickupColor();
@@ -8830,6 +8834,9 @@ void CGameClientShell::HandleGearPickup(uint8 nGearId)
 
     HSTRING hMsg = g_pLTClient->FormatString(IDS_GEARPICKUP,pStr);
 	m_InterfaceMgr.GetMessageMgr()->AddLine(hMsg,MMGR_PICKUP, hSurf);
+#ifdef NOLFSRC_MODERN
+    g_pLTClient->FreeString(hMsg);	// fixed: string leak (RETAIL_BUGS.md)
+#endif
     g_pLTClient->FreeString(hStr);
 
     LTVector vTintColor = pGear->vScreenTintColor;
@@ -8892,6 +8899,9 @@ void CGameClientShell::HandleModPickup(uint8 nModId)
 
     HSTRING hMsg = g_pLTClient->FormatString(IDS_MODPICKUP,pStr);
 	m_InterfaceMgr.GetMessageMgr()->AddLine(hMsg, MMGR_PICKUP, hSurf);
+#ifdef NOLFSRC_MODERN
+    g_pLTClient->FreeString(hMsg);	// fixed: string leak (RETAIL_BUGS.md)
+#endif
     g_pLTClient->FreeString(hStr);
 
     LTVector vTintColor = pMod->vScreenTintColor;
@@ -8950,6 +8960,9 @@ void CGameClientShell::HandleAmmoPickup(uint8 nAmmoId, int nAmmoCount)
 
     HSTRING hMsg = g_pLTClient->FormatString(IDS_AMMOPICKUP, nAmmoCount, pStr);
 	m_InterfaceMgr.GetMessageMgr()->AddLine(hMsg,MMGR_PICKUP, hSurf);
+#ifdef NOLFSRC_MODERN
+    g_pLTClient->FreeString(hMsg);	// fixed: string leak (RETAIL_BUGS.md)
+#endif
     g_pLTClient->FreeString(hStr);
 
     LTVector vTintColor = g_pLayoutMgr->GetAmmoPickupColor();

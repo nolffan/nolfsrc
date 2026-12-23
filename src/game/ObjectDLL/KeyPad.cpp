@@ -74,6 +74,9 @@ KeyPad::KeyPad() : Prop()
 KeyPad::~KeyPad()
 {
 	FREE_HSTRING(m_hstrDisabledCmd);
+#ifdef NOLFSRC_MODERN
+	FREE_HSTRING(m_hstrPickSound);	// fixed: string leak (RETAIL_BUGS.md)
+#endif
 
 	if (m_hDeciphererModel)
 	{

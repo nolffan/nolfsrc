@@ -2045,6 +2045,9 @@ void CBaseFolder::CreateContinue(int nStringID, int nHelpID)
 	{
 		m_pContinue->RemoveAll();
 		m_pContinue->AddString(hStr);
+#ifdef NOLFSRC_MODERN
+        g_pLTClient->FreeString(hStr);	// fixed: AddString copies it (RETAIL_BUGS.md)
+#endif
 	}
 	else
 	{

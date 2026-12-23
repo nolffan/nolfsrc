@@ -96,7 +96,11 @@ char *CStringHolder::AddString( const char *pString, BOOL bFindFirst, DWORD len 
 		theString.m_StringSize = 0;
 		if( !m_Strings.Append(theString) )
 		{
+#ifdef NOLFSRC_MODERN
+			delete [] theString.m_pString;	// fixed: buffer leak (RETAIL_BUGS.md)
+#else
 			theString.m_pString;
+#endif
 			return NULL;
 		}
 		
@@ -149,7 +153,11 @@ void CStringHolder::ClearStrings()
 
 	for( i=0; i < m_Strings; i++ )
 	{
+#ifdef NOLFSRC_MODERN
+		delete [] m_Strings[i].m_pString;	// fixed: array delete (RETAIL_BUGS.md)
+#else
 		delete m_Strings[i].m_pString;
+#endif
 	}
 
 	m_Strings.SetSize(0);
