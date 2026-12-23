@@ -934,8 +934,11 @@ static int KeyOf(const StyleNote& n, const Chord& chord, int nLevel)
             tones[nTones++] = i;
     if (nTones && (n.nMode & 8))
     {
-        int nSpan = tones[nTones - 1] >= 12 ? 24 : 12;
-        nKey += tones[nPlace % nTones] + nPlace / nTones * nSpan;
+        // places past the chord's notes go on in thirds of the scale: the
+        // fourth of a triad is its seventh, not the octave
+        int nLast = std::min(nPlace, nTones - 1);
+        nKey += tones[nLast];
+        nSteps += (nPlace - nLast) * 2;
     }
     else
         nSteps += nPlace * 2;
