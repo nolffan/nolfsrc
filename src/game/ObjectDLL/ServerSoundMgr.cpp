@@ -95,7 +95,14 @@ void CServerSoundMgr::CacheSounds(const char* pTag, const char* pAttributeBase)
 	{
 		strRet = m_buteMgr.GetString(pTag, aAttName);
 
+#ifdef NOLFSRC_MODERN
+		// M-P5-29 (issue #88): "x" is the "no sound" entry of ServerSnd.txt
+		// (M-P5-22), not a file. Retail cached it, and the engine logged
+		// "CacheFile returned LT_NOTFOUND (x)".
+		if (strRet.GetLength() > 0 && stricmp(strRet.GetBuffer(0), "x") != 0)
+#else
 		if (strRet.GetLength() > 0)
+#endif
 		{
             g_pLTServer->CacheFile(FT_SOUND, strRet.GetBuffer(0));
 		}

@@ -585,6 +585,17 @@ LTBOOL Door::ReadProp(ObjectCreateStruct *)
 	{
 		if (genProp.m_String[0])
 		{
+#ifdef NOLFSRC_MODERN
+			// M-P5-29 (issue #88): 1201 doors in 75 retail worlds have
+			// CloseSound "Snd\Doors\0wood_c.wav", a typing mistake for the
+			// default "Snd\Doors\01wood_c.wav" (their OpenSound is
+			// "01wood_o.wav"). No release has 0wood_c.wav, so these doors
+			// closed with no sound. Use the file that was meant.
+			if (_stricmp(genProp.m_String, "Snd\\Doors\\0wood_c.wav") == 0)
+			{
+				strcpy(genProp.m_String, "Snd\\Doors\\01wood_c.wav");
+			}
+#endif
             m_hstrCloseSound = g_pLTServer->CreateString(genProp.m_String);
 		}
 	}

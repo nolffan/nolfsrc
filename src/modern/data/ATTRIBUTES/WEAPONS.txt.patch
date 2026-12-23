@@ -1,5 +1,69 @@
 --- a/ATTRIBUTES/WEAPONS.txt
 +++ b/ATTRIBUTES/WEAPONS.txt
+@@ -2827,7 +2827,7 @@
+ SilencedFireSnd     = ""
+ AltFireSnd          = "Guns\Snd\Crossbow\altfire.wav"
+ FireSnd	            = "Guns\Snd\Crossbow\fire.wav"
+-DryFireSnd          = "Guns\Snd\Crossbow\dryfire.wav"
++DryFireSnd          = ""
+ ReloadSnd1          = "Guns\Snd\Crossbow\reload1.wav"
+ ReloadSnd2          = "Guns\Snd\Crossbow\reload2.wav"
+ SelectSnd           = "Guns\Snd\Crossbow\select.wav"
+@@ -3020,8 +3020,8 @@
+ SilencedFireSnd     = "Guns\Snd\Sunglasses\silenced.wav"
+ AltFireSnd          = "Guns\Snd\Sunglasses\altfire.wav"
+ FireSnd				= "Guns\Snd\Sunglasses\fire.wav"
+-DryFireSnd          = "Guns\Snd\Sunglasses\dryfire.wav"
+-ReloadSnd1          = "Guns\Snd\Sunglasses\reload1.wav"
++DryFireSnd          = ""
++ReloadSnd1          = ""
+ SelectSnd           = "Guns\Snd\Sunglasses\select.wav"
+ DeselectSnd         = "Guns\Snd\Sunglasses\deselect.wav"
+ FireSndRadius       = 128
+@@ -3149,10 +3149,10 @@
+ SilencedFireSnd     = ""
+ AltFireSnd          = "Guns\Snd\Speargun\altfire.wav"
+ FireSnd				= "Guns\Snd\Speargun\fire.wav"
+-DryFireSnd          = "Guns\Snd\Speargun\dryfire.wav"
++DryFireSnd          = ""
+ ReloadSnd1          = "Guns\Snd\Speargun\reload1.wav"
+ ReloadSnd2          = "Guns\Snd\Speargun\reload2.wav"
+-ReloadSnd3          = "Guns\Snd\Speargun\reload3.wav"
++ReloadSnd3          = ""
+ SelectSnd           = "Guns\Snd\Speargun\select.wav"
+ DeselectSnd         = "Guns\Snd\Speargun\deselect.wav"
+ FireSndRadius       = 256
+@@ -3336,8 +3336,8 @@
+ SilencedFireSnd     = ""
+ AltFireSnd          = "Guns\Snd\code_dec\altfire.wav"
+ FireSnd	        = ""
+-DryFireSnd          = "Guns\Snd\code_dec\dryfire.wav"
+-ReloadSnd1          = "Guns\Snd\code_dec\reload.wav"
++DryFireSnd          = ""
++ReloadSnd1          = ""
+ SelectSnd           = "Guns\Snd\code_dec\select.wav"
+ DeselectSnd         = "Guns\Snd\code_dec\deselect.wav"
+ FireSndRadius       = 128
+@@ -3398,7 +3398,7 @@
+ SilencedFireSnd     = ""
+ AltFireSnd          = "Guns\Snd\briefcase\altfire.wav"
+ FireSnd	            = "Guns\Snd\briefcase\Fire.wav"
+-DryFireSnd          = "Guns\Snd\briefcase\DryFire.wav"
++DryFireSnd          = ""
+ ReloadSnd1          = "Guns\Snd\briefcase\Reload.wav"
+ SelectSnd           = "Guns\Snd\briefcase\Select.wav"
+ DeselectSnd         = "Guns\Snd\briefcase\Deselect.wav"
+@@ -3458,8 +3458,8 @@
+ SilencedFireSnd     = ""
+ AltFireSnd          = "Guns\Snd\poodle\altfire.wav"
+ FireSnd	            = "Guns\Snd\poodle\Fire.wav"
+-DryFireSnd          = "Guns\Snd\poodle\DryFire.wav"
+-ReloadSnd1          = "Guns\Snd\poodle\Reload.wav"
++DryFireSnd          = ""
++ReloadSnd1          = ""
+ SelectSnd           = "Guns\Snd\poodle\Select.wav"
+ DeselectSnd         = "Guns\Snd\poodle\Deselect.wav"
+ FireSndRadius       = 128
 @@ -3582,12 +3582,12 @@
  InterfaceModelScale = 1.000000
  InterfaceOffset		= <0.000000, 0.000000, 0.000000>
@@ -18,6 +82,121 @@
  FireSndRadius       = 128
  AIFireSndRadius		= 8
  EnvironmentMap      = 0
+@@ -3644,7 +3644,7 @@
+ SilencedFireSnd     = ""
+ AltFireSnd          = "Guns\Snd\Zipcord\altfire.wav"
+ FireSnd				= "Guns\Snd\Zipcord\fire.wav"
+-DryFireSnd          = "Guns\Snd\Zipcord\dryfire.wav"
++DryFireSnd          = ""
+ ReloadSnd1          = "Guns\Snd\Zipcord\reload1.wav"
+ SelectSnd           = "Guns\Snd\Zipcord\select.wav"
+ DeselectSnd         = "Guns\Snd\Zipcord\deselect.wav"
+@@ -3764,7 +3764,7 @@
+ SilencedFireSnd     = ""
+ AltFireSnd          = "Guns\Snd\Barrette\altfire.wav"
+ FireSnd	            = "Guns\Snd\Barrette\fire.wav"
+-DryFireSnd          = "Guns\Snd\Barrette\dryfire.wav"
++DryFireSnd          = ""
+ ReloadSnd1          = "Guns\Snd\Barrette\reload1.wav"
+ ReloadSnd2          = "Guns\Snd\Barrette\reload2.wav"
+ ReloadSnd3          = "Guns\Snd\Barrette\reload3.wav"
+@@ -3827,8 +3827,8 @@
+ SilencedFireSnd     = ""
+ AltFireSnd          = "Guns\Snd\Lighter\altfire.wav"
+ FireSnd	            = "Guns\Snd\Lighter\fire.wav"
+-DryFireSnd          = "Guns\Snd\Lighter\dryfire.wav"
+-ReloadSnd1          = "Guns\Snd\Lighter\reload1.wav"
++DryFireSnd          = ""
++ReloadSnd1          = ""
+ ReloadSnd2          = "Guns\Snd\Lighter\reload2.wav"
+ ReloadSnd3          = "Guns\Snd\Lighter\reload3.wav"
+ SelectSnd           = "Guns\Snd\Lighter\select.wav"
+@@ -3893,8 +3893,8 @@
+ SilencedFireSnd     = ""
+ AltFireSnd          = "Guns\Snd\Lipstick\altfire.wav"
+ FireSnd	            = ""
+-DryFireSnd          = "Guns\Snd\Lipstick\dryfire.wav"
+-ReloadSnd1          = "Guns\Snd\Lipstick\reload1.wav"
++DryFireSnd          = ""
++ReloadSnd1          = ""
+ SelectSnd           = "Guns\Snd\Lipstick\select.wav"
+ DeselectSnd         = "Guns\Snd\Lipstick\deselect.wav"
+ FireSndRadius       = 128
+@@ -3956,8 +3956,8 @@
+ SilencedFireSnd     = ""
+ AltFireSnd          = "Guns\Snd\Lipstick\altfire.wav"
+ FireSnd	            = ""
+-DryFireSnd          = "Guns\Snd\Lipstick\dryfire.wav"
+-ReloadSnd1          = "Guns\Snd\Lipstick\reload1.wav"
++DryFireSnd          = ""
++ReloadSnd1          = ""
+ SelectSnd           = "Guns\Snd\Lipstick\select.wav"
+ DeselectSnd         = "Guns\Snd\Lipstick\deselect.wav"
+ FireSndRadius       = 128
+@@ -4019,8 +4019,8 @@
+ SilencedFireSnd     = ""
+ AltFireSnd          = "Guns\Snd\Lipstick\altfire.wav"
+ FireSnd	            = ""
+-DryFireSnd          = "Guns\Snd\Lipstick\dryfire.wav"
+-ReloadSnd1          = "Guns\Snd\Lipstick\reload1.wav"
++DryFireSnd          = ""
++ReloadSnd1          = ""
+ SelectSnd           = "Guns\Snd\Lipstick\select.wav"
+ DeselectSnd         = "Guns\Snd\Lipstick\deselect.wav"
+ FireSndRadius       = 128
+@@ -4082,8 +4082,8 @@
+ SilencedFireSnd     = ""
+ AltFireSnd          = "Guns\Snd\Perfume\altfire.wav"
+ FireSnd	            = "Guns\Snd\Perfume\fire.wav"
+-DryFireSnd          = "Guns\Snd\Perfume\dryfire.wav"
+-ReloadSnd1          = "Guns\Snd\Perfume\reload1.wav"
++DryFireSnd          = ""
++ReloadSnd1          = ""
+ SelectSnd           = "Guns\Snd\Perfume\select.wav"
+ DeselectSnd         = "Guns\Snd\Perfume\deselect.wav"
+ FireSndRadius       = 128
+@@ -4142,8 +4142,8 @@
+ SilencedFireSnd     = ""
+ AltFireSnd          = "Guns\Snd\Perfume\altfire.wav"
+ FireSnd	            = "Guns\Snd\Perfume\fire.wav"
+-DryFireSnd          = "Guns\Snd\Perfume\dryfire.wav"
+-ReloadSnd1          = "Guns\Snd\Perfume\reload1.wav"
++DryFireSnd          = ""
++ReloadSnd1          = ""
+ SelectSnd           = "Guns\Snd\Perfume\select.wav"
+ DeselectSnd         = "Guns\Snd\Perfume\deselect.wav"
+ FireSndRadius       = 128
+@@ -4202,8 +4202,8 @@
+ SilencedFireSnd     = ""
+ AltFireSnd          = "Guns\Snd\Perfume\altfire.wav"
+ FireSnd	            = "Guns\Snd\Perfume\fire.wav"
+-DryFireSnd          = "Guns\Snd\Perfume\dryfire.wav"
+-ReloadSnd1          = "Guns\Snd\Perfume\reload1.wav"
++DryFireSnd          = ""
++ReloadSnd1          = ""
+ SelectSnd           = "Guns\Snd\Perfume\select.wav"
+ DeselectSnd         = "Guns\Snd\Perfume\deselect.wav"
+ FireSndRadius       = 128
+@@ -4324,7 +4324,7 @@
+ SilencedFireSnd     = ""
+ AltFireSnd          = "Guns\Snd\briefcase\altfire.wav"
+ FireSnd	            = "Guns\Snd\briefcase\Fire.wav"
+-DryFireSnd          = "Guns\Snd\briefcase\DryFire.wav"
++DryFireSnd          = ""
+ ReloadSnd1          = "Guns\Snd\briefcase\Reload.wav"
+ SelectSnd           = "Guns\Snd\briefcase\Select.wav"
+ DeselectSnd         = "Guns\Snd\briefcase\Deselect.wav"
+@@ -4385,8 +4385,8 @@
+ SilencedFireSnd     = ""
+ AltFireSnd          = "Guns\Snd\Decay\altfire.wav"
+ FireSnd	            = "Guns\Snd\Decay\fire.wav"
+-DryFireSnd          = "Guns\Snd\Decay\dryfire.wav"
+-ReloadSnd1          = "Guns\Snd\Decay\reload1.wav"
++DryFireSnd          = ""
++ReloadSnd1          = ""
+ SelectSnd           = "Guns\Snd\Decay\select.wav"
+ DeselectSnd         = "Guns\Snd\Decay\deselect.wav"
+ FireSndRadius       = 128
 @@ -4418,7 +4418,7 @@
  [Weapon32]
  
@@ -81,3 +260,25 @@
  FireSndRadius       = 128
  AIFireSndRadius		= 8
  EnvironmentMap      = 0
+@@ -5056,8 +5056,8 @@
+ SilencedFireSnd     = ""
+ AltFireSnd          = "Guns\Snd\Lipstick\altfire.wav"
+ FireSnd	            = ""
+-DryFireSnd          = "Guns\Snd\Lipstick\dryfire.wav"
+-ReloadSnd1          = "Guns\Snd\Lipstick\reload1.wav"
++DryFireSnd          = ""
++ReloadSnd1          = ""
+ SelectSnd           = "Guns\Snd\Lipstick\select.wav"
+ DeselectSnd         = "Guns\Snd\Lipstick\deselect.wav"
+ FireSndRadius       = 128
+@@ -5119,8 +5119,8 @@
+ SilencedFireSnd     = ""
+ AltFireSnd          = "Guns\Snd\Lipstick\altfire.wav"
+ FireSnd	            = ""
+-DryFireSnd          = "Guns\Snd\Lipstick\dryfire.wav"
+-ReloadSnd1          = "Guns\Snd\Lipstick\reload1.wav"
++DryFireSnd          = ""
++ReloadSnd1          = ""
+ SelectSnd           = "Guns\Snd\Lipstick\select.wav"
+ DeselectSnd         = "Guns\Snd\Lipstick\deselect.wav"
+ FireSndRadius       = 128

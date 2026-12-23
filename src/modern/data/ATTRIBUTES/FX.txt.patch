@@ -1,0 +1,12 @@
+--- a/ATTRIBUTES/FX.txt
++++ b/ATTRIBUTES/FX.txt
+@@ -1419,9 +1419,6 @@
+ ScaleName4		= "SleepGasScaleFX5"
+ ScaleName5		= "SleepGasScaleFX1"
+ ScaleName6		= "SleepGasScaleFX4"
+-ScaleName7		= "PixieDustScaleFX1"
+-ScaleName8		= "PixieDustScaleFX2"
+-ScaleName9		= "PixieDustScaleFX3"
+ 
+ 
+ /*
