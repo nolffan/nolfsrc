@@ -482,7 +482,18 @@ void Prop::TriggerMsg(HOBJECT hSender, const char* szMsg)
 		if ( !_stricmp(s_pTokens[0], "ANIM") )
 		{
             g_pLTServer->SetModelLooping(m_hObject, LTFALSE);
+#ifdef NOLFSRC_MODERN
+			// M-P6-18: ANIM plays the animation once from its start. When it
+			// is the animation that plays now, SetModelAnimation does
+			// nothing, so start it again (RETAIL_BUGS.md).
+			HMODELANIM hAnim = g_pLTServer->GetAnimIndex(m_hObject, s_pTokens[1]);
+			if (hAnim != (HMODELANIM)-1 && hAnim == g_pLTServer->GetModelAnimation(m_hObject))
+				g_pLTServer->ResetModelAnimation(m_hObject);
+			else
+				g_pLTServer->SetModelAnimation(m_hObject, hAnim);
+#else
             g_pLTServer->SetModelAnimation(m_hObject, g_pLTServer->GetAnimIndex(m_hObject, s_pTokens[1]));
+#endif
 		}
 		else if ( !_stricmp(s_pTokens[0], "ANIMLOOP") )
 		{

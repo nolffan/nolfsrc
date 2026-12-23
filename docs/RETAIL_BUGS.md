@@ -91,6 +91,7 @@ in.
 * [The default mouse buttons are bound by names that Windows can change](#the-default-mouse-buttons-are-bound-by-names-that-windows-can-change) (M-P1-33)
 * [The console ends a command at some characters above 127](#the-console-ends-a-command-at-some-characters-above-127) (M-P1-33)
 * [A restarted animation does not restart on the client](#a-restarted-animation-does-not-restart-on-the-client) (M-P6-17)
+* [A prop's `ANIM` does not start the animation that plays](#a-props-anim-does-not-start-the-animation-that-plays) (M-P6-18)
 * [A popup only closes with Escape](#a-popup-only-closes-with-escape) (M-P5-17)
 * [Text-only dialogue lines try to play a voice file](#text-only-dialogue-lines-try-to-play-a-voice-file) (M-P5-25)
 * [After a joystick button is bound, the next mouse click is lost](#after-a-joystick-button-is-bound-the-next-mouse-click-is-lost) (M-P7-11)
@@ -138,6 +139,28 @@ The retail menus and pause screen do not draw the world, so the player
 sees only the result after the return. Measured in the T01S02 restaurant
 cinematic: after 9.5 s in the Escape menu, a looping 3 s animation was 0.4
 s ahead of the server.
+
+### A prop's `ANIM` does not start the animation that plays
+`Prop::TriggerMsg` · `src/game/ObjectDLL/Prop.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, MODERN.md M-P6-18):
+> when the animation is the one that plays, `ANIM` starts it again.
+
+The `ANIM` message of a `Prop` sets the model to not loop and calls
+`SetModelAnimation`. `SetModelAnimation` does nothing when the animation is
+the one that plays. Thus, when a prop gets `ANIM` with its current
+animation, the animation does not start again: it continues from the time
+of its loop and stops at its end.
+
+Seen in the T01S01 opening credits. Cate (`credithero`) loops `dance1`
+(8.3 s), out of view, from the start of the level. The first credits
+key-framer moves her across the view in 8 s and sends
+`msg credithero (anim dance1)`. The animation continues from where the loop
+was, in the test about 2.8 s. From 2.8 s to 4.8 s, `dance1` turns her from
+the side to the front with small movements. At 4:3 she is out of view
+during that time. On a wider display she is in view at the left side, and
+she looks frozen until she gets to where the 4:3 view starts. The other
+credit segments start a different animation, so they start at 0.
 
 ### A restarted animation does not restart on the client
 `sub_478a50` (lithtech.exe 0x00478a50) · `src/engine/lithtech/cchandler.cpp`;
