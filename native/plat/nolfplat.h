@@ -10,6 +10,17 @@
 #include <windows.h>
 #include <string>
 
+// Memory whose contents the game reads or frees.
+#ifdef __LP64__                     // below 4 GB (host/low.h)
+#define plat_Malloc low_malloc
+#define plat_Calloc low_calloc
+#define plat_Free   low_free
+#else
+#define plat_Malloc malloc
+#define plat_Calloc calloc
+#define plat_Free   free
+#endif
+
 // Logging: stderr, and the Android log where there is one.
 void plat_Log(const char* pFormat, ...) __attribute__((format(printf, 1, 2)));
 

@@ -112,7 +112,11 @@ NOLFCRT_EXTERN long  filelength(int fd);
 #define _A_ARCH     0x20
 struct _finddata_t {
     unsigned attrib;
+#ifdef __LP64__                 /* the game's time_t is 32 bits (host/) */
+    int32_t  time_create, time_access, time_write;
+#else
     time_t   time_create, time_access, time_write;
+#endif
     uint32_t size;
     char     name[260];
 };

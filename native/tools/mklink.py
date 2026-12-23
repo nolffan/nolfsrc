@@ -24,10 +24,19 @@ as '.') in copies of the archives. And the lists become a linker script
                               reaches it)
       <out dir>/report.txt    what was generated, and the C names left to
                               the platform layer and the C library
+  mklink.py link64 <arch> <the same>
+      for the builds that keep 32-bit pointers in a 64-bit program
+      (tools/ir32.py; the names are respelled already): the same in <arch>'s
+      assembly, and what native/host/image.cpp fills in when it loads the
+      result: nolf_imports, the functions the C library, the platform layer
+      and the device under the renderer provide, each behind a jump through
+      a 64-bit address; and nolf_spares, jumps for functions of theirs the
+      game is given pointers to
 """
 import collections
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -40,9 +49,14 @@ def esc(n):
 RUNTIME = {"$$2.YAPAXI.Z", "$$3.YAXPAX.Z", "$$_U.YAPAXI.Z", "$$_V.YAXPAX.Z"}
 
 
+ARCH = "x86"
+NM = "nm"
+SPARES = 96
+
+
 def symbols(archive):
     defined, undefined = set(), set()
-    for l in subprocess.run(["nm", archive], capture_output=True, text=True).stdout.splitlines():
+    for l in subprocess.run([NM, archive], capture_output=True, text=True).stdout.splitlines():
         p = l.split()
         if len(p) < 2 or l.endswith(":"):
             continue
@@ -99,6 +113,57 @@ def vc_literal(sym):
             out.append(ord(body[i]))
             i += 1
     return bytes(out)
+
+
+def code64_delete(name, body, own):
+    asm = ["", '    .section .text.nolf_delete,"ax"', "    .p2align 2", '    .globl "%s"' % name,
+           '    .type "%s", %%function' % name, '"%s":' % name]
+    if ARCH == "x86_64":
+        asm += ["    push %rbx", "    push %rsi", "    sub $8, %rsp", "    mov %edi, %ebx"]
+        asm += ['    call "%s"' % body] if body else []
+        return asm + ["    add $8, %rsp", "    pop %rsi", "    testb $1, %sil", "    jz 1f", "    mov %ebx, %edi",
+                      '    call "%s"' % own, "1:  mov %ebx, %eax", "    pop %rbx", "    ret"]
+    asm += ["    stp x29, x30, [sp, #-32]!", "    mov x29, sp", "    stp x19, x20, [sp, #16]", "    mov w19, w0",
+            "    mov w20, w1"]
+    asm += ['    bl "%s"' % body] if body else []
+    return asm + ["    tbz w20, #0, 1f", "    mov w0, w19", '    bl "%s"' % own, "1:  mov w0, w19",
+                  "    ldp x19, x20, [sp, #16]", "    ldp x29, x30, [sp], #32", "    ret"]
+
+
+def code64_traps(traps):
+    asm = []
+    for k, (e, n) in enumerate(sorted(traps.items())):
+        asm += ["    .p2align 2", '    .weak "%s"' % e, '"%s":' % e]
+        if ARCH == "x86_64":
+            asm += ["    lea nolf_trap_name%d(%%rip), %%edi" % k, "    and $-16, %rsp", "    call nolf_unresolved", "    ud2"]
+        else:
+            asm += ["    adrp x0, nolf_trap_name%d" % k, "    add w0, w0, :lo12:nolf_trap_name%d" % k,
+                    "    bl nolf_unresolved", "    brk #1"]
+        asm += ['    .section .rodata', 'nolf_trap_name%d: .asciz "%s"' % (k, n), "    .text"]
+    return asm
+
+
+def code64_jump(table, k):
+    if ARCH == "x86_64":
+        return ["    jmp *%s+%d(%%rip)" % (table, 16 * k + 8)]
+    return ["    adrp x16, %s+%d" % (table, 16 * k + 8), "    ldr x17, [x16, :lo12:%s+%d]" % (table, 16 * k + 8), "    br x17"]
+
+
+def code64_imports(names):
+    if "nolf_unresolved" not in names:
+        names = sorted(names + ["nolf_unresolved"])
+    asm = []
+    for k, n in enumerate(names):
+        asm += ["    .p2align 2", "    .hidden %s" % n, "    .globl %s" % n, "    .type %s, %%function" % n, "%s:" % n]
+        asm += code64_jump("nolf_imports", k)
+    for k in range(SPARES):
+        asm += ["    .p2align 2", "nolf_spare%d:" % k] + code64_jump("nolf_spares", k)
+    asm += ["    .section .rodata"] + ['nolf_import_name%d: .asciz "%s"' % (k, n) for k, n in enumerate(names)]
+    asm += ["    .data", "    .p2align 4", "    .globl nolf_imports", "nolf_imports:"]
+    asm += ["    .long nolf_import_name%d, 0\n    .quad 0" % k for k in range(len(names))] + ["    .long 0, 0\n    .quad 0"]
+    asm += ["    .p2align 4", "    .globl nolf_spares", "nolf_spares:"]
+    asm += ["    .long nolf_spare%d, 0\n    .quad 0" % k for k in range(SPARES)] + ["    .long 0, 0\n    .quad 0"]
+    return asm
 
 
 def link(out, aliases, vtables, archives):
@@ -197,38 +262,52 @@ def link(out, aliases, vtables, archives):
         else:
             left.add(u)
     asm = ["/* tables.S -- written by native/tools/mklink.py */"]
+    ptr = '    .long "%s"'
+    i = 0
+    while i < len(need_vt):                 # a table's slots can want more tables
+        v = need_vt[i]
+        i += 1
+        asm += ["", '    .section .data.rel.ro.nolf_vt%d,"aw"' % i, '    .globl "%s"' % esc(v), "    .p2align 3",
+                "    .long 0", '"%s":' % esc(v)]
+        asm += [ptr % target(s) for s in vt[v]]
     # the deleting destructors clang left out: destroy, delete when asked to
-    deletes = set().union(*(trapped_deletes(a) for a in archives))
+    if ARCH == "x86":
+        deletes = set().union(*(trapped_deletes(a) for a in archives))
+    else:
+        deletes = {t for t in traps if t.startswith("$$_G") and t.endswith("AEPAXI.Z")}
     for d in sorted(deletes):
         cls, how = re.match(r"\$\$_G(.*)\.\.([A-Z]AE)PAXI\.Z$", d).groups()
         dtor = "$$1%s..%s.XZ" % (cls, how)
         n = unesc.get(dtor, "??1%s@@%s@XZ" % (cls.replace(".", "@"), how))
         body = target(n) if dtor in defined or resolve(n)[1] == "defined" else None
         own = "$$3%s..SAXPAX.Z" % cls
+        own = own if own in defined else "$$3.YAXPAX.Z"
+        if ARCH != "x86":
+            asm += code64_delete(d, body, own)
+            continue
         asm += ["", '    .section .text.nolf_delete,"ax"', '    .globl "%s"' % d, '    .type "%s", @function' % d, '"%s":' % d,
                 "    push %esi", "    mov %ecx, %esi"]
         asm += ['    call "%s"' % body] if body else []
         asm += ["    testb $1, 8(%esp)", "    jz 1f", "    push %esi",
-                '    call "%s"' % (own if own in defined else "$$3.YAXPAX.Z"), "    add $4, %esp",
+                '    call "%s"' % own, "    add $4, %esp",
                 "1:  mov %esi, %eax", "    pop %esi", "    ret $4"]
-    ptr = '    .dc.a "%s"'
-    i = 0
-    while i < len(need_vt):                 # a table's slots can want more tables
-        v = need_vt[i]
-        i += 1
-        asm += ["", '    .section .data.rel.ro.nolf_vt%d,"aw"' % i, '    .globl "%s"' % esc(v), "    .p2align 3",
-                "    .dc.a 0", '"%s":' % esc(v)]
-        asm += [ptr % target(s) for s in vt[v]]
+    for d in deletes:
+        traps.pop(d, None)
     for s in sorted(literals):
         asm += ["", '    .section .rodata,"a"', '    .globl "%s"' % esc(s), '"%s":' % esc(s),
                 "    .byte " + ", ".join(str(b) for b in vc_literal(s))]
     asm += ["", "    .text"]
+    ntraps = sorted(traps.values())
+    if ARCH != "x86":
+        asm += code64_traps(traps) + code64_imports(sorted(n for n in left if n not in defined))
+        traps = {}
     for k, (e, n) in enumerate(sorted(traps.items())):
         asm += ['    .weak "%s"' % e, '"%s":' % e, "    call nolf_trap_here%d" % k,
                 "nolf_trap_here%d:" % k, "    pop %eax",
                 "    lea nolf_trap_name%d-nolf_trap_here%d(%%eax), %%eax" % (k, k), "    push %eax",
                 "    call *nolf_p_unresolved", '    .byte 0x0f, 0x0b', 'nolf_trap_name%d: .asciz "%s"' % (k, n)]
-    asm += ["", "    .data", "    .p2align 2", "nolf_p_unresolved: .long nolf_unresolved"]
+    if ARCH == "x86":
+        asm += ["", "    .data", "    .p2align 2", "nolf_p_unresolved: .long nolf_unresolved"]
     asm += ["", '    .section .note.GNU-stack,"",@progbits']
     open(os.path.join(out, "tables.S"), "w").write("\n".join(asm) + "\n")
     with open(os.path.join(out, "aliases.ld"), "w") as f:
@@ -239,14 +318,18 @@ def link(out, aliases, vtables, archives):
         f.writelines("PROVIDE(\"%s\" = \"%s\");\n" % p for p in provides)
     with open(os.path.join(out, "report.txt"), "w") as f:
         f.write("vtables:\n" + "".join("  %s (%d slots)\n" % (v, len(vt[v])) for v in need_vt))
-        f.write("traps:\n" + "".join("  %s\n" % n for n in sorted(traps.values())))
+        f.write("traps:\n" + "".join("  %s\n" % n for n in ntraps))
         f.write("C names left:\n" + "".join("  %s\n" % n for n in sorted(left)))
     print("mklink %s: %d aliases, %d vtables, %d deletes, %d traps" %
-          (os.path.basename(out), len(provides), len(need_vt), len(deletes), len(traps)))
+          (os.path.basename(out), len(provides), len(need_vt), len(deletes), len(ntraps)))
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "escape":
         escape(sys.argv[2], sys.argv[3:])
+    elif sys.argv[1] == "link64":
+        ARCH = sys.argv[2]
+        NM = shutil.which("aarch64-linux-gnu-nm") or "llvm-nm" if ARCH == "aarch64" else "nm"
+        link(sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6:])
     else:
         link(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5:])

@@ -19,6 +19,10 @@
 #endif
 #include <stdint.h>
 
+#ifdef NOLF_NATIVE              // (C names: the 64-bit builds find these by name, native/host)
+extern "C" {
+#endif
+
 // Every display mode at 16 and 32 bits, 640x480 and up, once each.
 typedef void (*PlatModeFn)(uint32_t nWidth, uint32_t nHeight, uint32_t nBitDepth, void* pUser);
 void plat_EnumModes(PlatModeFn fn, void* pUser);
@@ -29,5 +33,9 @@ void plat_EnumModes(PlatModeFn fn, void* pUser);
 // could not be switched. plat_CloseWindow undoes it.
 void plat_OpenWindow(void* hWnd, uint32_t nWidth, uint32_t nHeight, bool* pbWindowed);
 void plat_CloseWindow(void);
+
+#ifdef NOLF_NATIVE
+}
+#endif
 
 #endif

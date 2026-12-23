@@ -190,7 +190,7 @@ char* _fullpath(char* pAbs, const char* pRel, size_t nMax)
     if (!pAbs)
     {
         nMax = s.size() + 1;
-        pAbs = (char*)malloc(nMax);
+        pAbs = (char*)plat_Malloc(nMax);
     }
     if (!pAbs || s.size() >= nMax)
         return NULL;
@@ -381,7 +381,7 @@ static void plat_NewHandler()
     // Microsoft's handler is told the size that failed and returns nonzero
     // to try again; the standard one is told nothing and must free memory
     // or throw. Asking for the retry with size 0 is the closest.
-    if (!s_pNewHandler || !s_pNewHandler(0))
+    if (!s_pNewHandler || !NOLF_CALL(s_pNewHandler, 0))
         throw std::bad_alloc();
 }
 
@@ -419,6 +419,9 @@ extern "C" int nolf_rename(const char* a, const char* b) { return rename(plat_Pa
 extern "C" int nolf_chdir(const char* p) { return chdir(plat_Path(p).c_str()); }
 extern "C" int nolf_stat(const char* p, struct stat* s) { return stat(plat_Path(p).c_str(), s); }
 
+// Memory ran out: whether the game's handler says to try again.
+extern "C" int nolf_NewFailed(size_t n) { return s_pNewHandler ? NOLF_CALL(s_pNewHandler, n) : 0; }
+
 // operator new for the game's code (native/msrt/msrt.c): the memory, or the
 // handler asked for it again (_set_new_handler)
 extern "C" void* nolf_new(size_t n)
@@ -427,7 +430,7 @@ extern "C" void* nolf_new(size_t n)
     {
         if (void* p = malloc(n ? n : 1))
             return p;
-        if (!s_pNewHandler || !s_pNewHandler(n))
+        if (!s_pNewHandler || !NOLF_CALL(s_pNewHandler, n))
             return NULL;
     }
 }

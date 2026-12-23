@@ -19,11 +19,21 @@
 #include <string>
 #include <unistd.h>
 
+#ifdef __LP64__
+#include "host/image.h"
+#include "host/low.h"
+void bridge_Crt();
+void bridge_Plat();
+void bridge_Miles();
+void bridge_Render();
+#endif
+
 // (clang gives WinMain Windows' convention in this target, whatever it says)
 extern "C" __attribute__((stdcall)) int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, char* pCmdLine, int nShowCmd);
 
 // the platform layer's (native/plat): a game-directory path in any case
 std::string plat_Path(const char* pWin);
+std::string plat_ExeDir();                      // the program's
 
 // nolfcmds.txt as one line, without the program's name it may start with.
 static std::string ReadCmdFile()
@@ -79,6 +89,32 @@ static std::string DataDir()
     return access(d.c_str(), R_OK) == 0 ? d : "";
 }
 
+// The game, on its own thread in the 64-bit builds: they keep 32-bit
+// pointers in it (native/tools/ir32.py), to its stack as well.
+#ifdef __LP64__
+static int RunGame(void* pCmd)
+{
+    std::string exe = plat_ExeDir() + "/libnolf_engine.so";
+    Image* pEngine = image_Open(exe.c_str());
+    if (!pEngine)
+        return 1;
+    int (*pWinMain)(uint64_t, uint64_t, uint64_t, uint64_t) =
+        (int (*)(uint64_t, uint64_t, uint64_t, uint64_t))image_Symbol(pEngine, "WinMain");
+    return pWinMain(low_To(GetModuleHandle(NULL)), 0, (uintptr_t)low_strdup((const char*)pCmd), SW_SHOWNORMAL);
+}
+static int Run(const char* pCmd)
+{
+    image_CatchCrashes();
+    bridge_Crt();
+    bridge_Plat();
+    bridge_Miles();
+    bridge_Render();
+    return image_RunLow(RunGame, (void*)pCmd);
+}
+#else
+static int Run(const char* pCmd) { return WinMain(GetModuleHandle(NULL), NULL, (char*)pCmd, SW_SHOWNORMAL); }
+#endif
+
 int main(int argc, char** argv)
 {
     if (const char* dir = getenv("NOLF_DIR"))
@@ -115,5 +151,5 @@ int main(int argc, char** argv)
         cmd += " -rez \"" + data + "\"";
     if (const char* more = getenv("NOLF_ARGS"))
         cmd += std::string(" ") + more;
-    return WinMain(GetModuleHandle(NULL), NULL, (char*)cmd.c_str(), SW_SHOWNORMAL);
+    return Run(cmd.c_str());
 }

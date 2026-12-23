@@ -22,7 +22,16 @@
 
 #include "nolfplat.h"
 
+#ifdef __LP64__
+// the game's modules have 32-bit pointers: the system's loader cannot open them
+#include "../host/image.h"
+#define dlopen(name, mode)  image_Open(name)
+#define dlsym(h, name)      image_Symbol((Image*)(h), name)
+#define dlclose(h)          image_Close((Image*)(h))
+#define dlerror()           "see above"
+#else
 #include <dlfcn.h>
+#endif
 #include <map>
 #include <mutex>
 #include <vector>
@@ -46,13 +55,27 @@ void plat_RegisterModule(const char* pName, void* (*pLookup)(const char* pProc))
     plat_Builtins().push_back(b);
 }
 
+// A file's bytes, which the game reads its resources from.
+#ifdef __LP64__
+template<class T> struct LowAllocator {
+    typedef T value_type;
+    T*   allocate(size_t n) { return (T*)low_malloc(n * sizeof(T)); }
+    void deallocate(T* p, size_t) { low_free(p); }
+    bool operator==(const LowAllocator&) const { return true; }
+    bool operator!=(const LowAllocator&) const { return false; }
+};
+typedef std::vector<uint8_t, LowAllocator<uint8_t> > PlatBytes;
+#else
+typedef std::vector<uint8_t> PlatBytes;
+#endif
+
 // ---- PE resources ---------------------------------------------------------------------------
 
 struct PlatModule : PlatHandle {
     std::string           sName;     // file name, lower case
     const PlatBuiltin*    pBuiltin;
     void*                 pDL;       // dlopen's handle
-    std::vector<uint8_t>  pe;        // a PE file's bytes
+    PlatBytes             pe;        // a PE file's bytes
     uint32_t              nRsrcRVA, nRsrcOff;   // the resource directory
     int                   nRef;      // LoadLibrary less FreeLibrary
     struct Section { uint32_t va, size, off; };
@@ -65,15 +88,15 @@ struct PlatResource {
     uint32_t    nOff, nSize;        // the data, in pe
 };
 
-static uint16_t rd16(const std::vector<uint8_t>& b, size_t o) { return o + 2 <= b.size() ? (uint16_t)(b[o] | b[o + 1] << 8) : 0; }
-static uint32_t rd32(const std::vector<uint8_t>& b, size_t o)
+static uint16_t rd16(const PlatBytes& b, size_t o) { return o + 2 <= b.size() ? (uint16_t)(b[o] | b[o + 1] << 8) : 0; }
+static uint32_t rd32(const PlatBytes& b, size_t o)
 {
     return o + 4 <= b.size() ? (uint32_t)(b[o] | b[o + 1] << 8 | b[o + 2] << 16 | (uint32_t)b[o + 3] << 24) : 0;
 }
 
 static bool plat_ParsePE(PlatModule* m)
 {
-    const std::vector<uint8_t>& b = m->pe;
+    const PlatBytes& b = m->pe;
     if (b.size() < 0x40 || b[0] != 'M' || b[1] != 'Z')
         return false;
     uint32_t pe = rd32(b, 0x3c);
@@ -110,7 +133,7 @@ static uint32_t plat_RvaToOff(PlatModule* m, uint32_t rva)
 // A resource directory entry by id, or by name (compared without case).
 static uint32_t plat_ResDirFind(PlatModule* m, uint32_t dir, uintptr_t id, const char* pName)
 {
-    const std::vector<uint8_t>& b = m->pe;
+    const PlatBytes& b = m->pe;
     uint32_t base = m->nRsrcOff;
     uint16_t nNamed = rd16(b, base + dir + 12), nIds = rd16(b, base + dir + 14);
     uint32_t e = base + dir + 16;
@@ -201,7 +224,7 @@ static std::string plat_BaseLower(const char* pName)
     return s;
 }
 
-static std::string plat_ExeDir()
+std::string plat_ExeDir()
 {
     char buf[1024];
     ssize_t n = readlink("/proc/self/exe", buf, sizeof(buf) - 1);

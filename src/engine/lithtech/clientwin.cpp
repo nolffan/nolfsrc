@@ -907,12 +907,14 @@ LTBOOL clu_dsi_InitGame(CluClientGlob* pGlob, CluCommandLineArgs* pArgs)
 	uint32 nStartTime;
 	short  nControlWord;
 
+#ifndef NOLF_NATIVE	// (native code does no arithmetic on the FPU this sets)
 	__asm
 	{
 		fstcw nControlWord
 		and   nControlWord, 0fcffh
 		fldcw nControlWord
 	}
+#endif
 
 	pGlob->m_bHost =
 		(clu_sub_402ec0("host", pArgs->m_nArgs, pArgs->m_pArgs) != NULL);

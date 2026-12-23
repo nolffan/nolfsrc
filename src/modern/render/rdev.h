@@ -21,6 +21,10 @@
 
 // ---- the device --------------------------------------------------------------
 
+#ifdef NOLF_NATIVE              // (C names: the 64-bit builds find these by name, native/host)
+extern "C" {
+#endif
+
 // Who the backend is: the DLL's file name ("opengl.ren"), its log file
 // ("opengl.log") and the card name the mode list shows ("OpenGL"; no
 // spaces).
@@ -203,5 +207,9 @@ void rd_Clear(uint32_t nWhat);                      // within the scissor rect w
 // Pixels from the back buffer (or the front, for screenshots), top-down
 // and tightly packed: RD_PIX_BGRA or RD_PIX_565.
 void rd_ReadPixels(int x, int y, int w, int h, RDPixels ePixels, void* pDest, bool bFront = false);
+
+#ifdef NOLF_NATIVE
+}
+#endif
 
 #endif

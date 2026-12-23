@@ -7,6 +7,7 @@
 #include <condition_variable>
 #include <mutex>
 #include <pthread.h>
+#include <setjmp.h>
 #include <thread>
 
 // ---- critical sections: recursive, as Windows' are --------------------------------------
@@ -18,7 +19,7 @@ void InitializeCriticalSection(CRITICAL_SECTION* p)
 
 void DeleteCriticalSection(CRITICAL_SECTION* p)
 {
-    delete (std::recursive_mutex*)p->pImpl;
+    delete (std::recursive_mutex*)(void*)p->pImpl;
     p->pImpl = NULL;
 }
 
@@ -26,13 +27,13 @@ void EnterCriticalSection(CRITICAL_SECTION* p)
 {
     if (!p->pImpl)                  // used before Initialize (a static the game zeroed)
         p->pImpl = new std::recursive_mutex;
-    ((std::recursive_mutex*)p->pImpl)->lock();
+    ((std::recursive_mutex*)(void*)p->pImpl)->lock();
 }
 
 void LeaveCriticalSection(CRITICAL_SECTION* p)
 {
     if (p->pImpl)
-        ((std::recursive_mutex*)p->pImpl)->unlock();
+        ((std::recursive_mutex*)(void*)p->pImpl)->unlock();
 }
 
 LONG InterlockedIncrement(LONG volatile* p)   { return __sync_add_and_fetch(p, 1); }
@@ -110,6 +111,10 @@ struct PlatThread : PlatHandle {
 static thread_local DWORD s_nThreadId;
 static DWORD s_nNextThreadId = 1;
 
+// where _endthread goes: pthread_exit would look for the way out through the
+// game's frames, which have nothing to tell it
+static thread_local jmp_buf s_EndThread;
+
 static void* plat_ThreadMain(void* p)
 {
     PlatThread* t = (PlatThread*)p;
@@ -118,7 +123,9 @@ static void* plat_ThreadMain(void* p)
         t->cv.wait(lock, [t] { return !t->bSuspended; });
     }
     s_nThreadId = __sync_add_and_fetch(&s_nNextThreadId, 1);
-    DWORD r = t->pStart(t->pParam);
+    DWORD r = 0;
+    if (!setjmp(s_EndThread))
+        r = NOLF_CALL(t->pStart, t->pParam);
     std::lock_guard<std::mutex> lock(t->m);
     t->nExit = r;
     t->bDone = true;
@@ -135,7 +142,15 @@ HANDLE CreateThread(void*, size_t nStack, LPTHREAD_START_ROUTINE pStart, LPVOID 
     pthread_attr_t attr;
     pthread_attr_init(&attr);
     // Windows' default stack is 1 MB; the loaders recurse
-    pthread_attr_setstacksize(&attr, nStack > 0x100000 ? nStack : 0x100000);
+    if (nStack < 0x100000)
+        nStack = 0x100000;
+#ifdef __LP64__
+    // the game's pointers reach its stack too (kept: threads are few)
+    if (void* pStack = low_Map(nStack))
+        pthread_attr_setstack(&attr, pStack, nStack);
+#else
+    pthread_attr_setstacksize(&attr, nStack);
+#endif
     if (pthread_create(&t->thread, &attr, plat_ThreadMain, t))
     {
         pthread_attr_destroy(&attr);
@@ -191,7 +206,7 @@ static DWORD plat_BeginThreadMain(void* p)
 {
     PlatBeginThread b = *(PlatBeginThread*)p;
     delete (PlatBeginThread*)p;
-    b.pStart(b.pParam);
+    NOLF_CALL(b.pStart, b.pParam);
     return 0;
 }
 
@@ -204,7 +219,7 @@ extern "C" uintptr_t _beginthread(void (*pStart)(void*), unsigned nStack, void* 
     return h ? (uintptr_t)h : (uintptr_t)-1;
 }
 
-extern "C" void _endthread(void) { pthread_exit(NULL); }
+extern "C" void _endthread(void) { longjmp(s_EndThread, 1); }
 
 // ---- waiting and closing ----------------------------------------------------------------------
 

@@ -54,8 +54,8 @@ void plat_EnumModes(PlatModeFn fn, void* pUser)
     }
     for (int i = 0; i < nModes; i++)
     {
-        fn(modes[i][0], modes[i][1], 16, pUser);
-        fn(modes[i][0], modes[i][1], 32, pUser);
+        NOLF_CALL(fn, modes[i][0], modes[i][1], 16, pUser);
+        NOLF_CALL(fn, modes[i][0], modes[i][1], 32, pUser);
     }
 }
 

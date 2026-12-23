@@ -96,7 +96,7 @@ static void plat_ToDraw(int wx, int wy, int* px, int* py)
 
 ATOM RegisterClass(const WNDCLASS* pClass)
 {
-    std::string name = pClass->lpszClassName ? pClass->lpszClassName : "";
+    std::string name = pClass->lpszClassName ? (LPCSTR)pClass->lpszClassName : "";
     for (size_t i = 0; i < name.size(); i++)
         name[i] = (char)tolower((unsigned char)name[i]);
     s_Classes[name] = *pClass;
@@ -113,7 +113,7 @@ HWND CreateWindowEx(DWORD, LPCSTR pClass, LPCSTR pTitle, DWORD dwStyle, int x, i
     for (size_t i = 0; i < name.size(); i++)
         name[i] = (char)tolower((unsigned char)name[i]);
     PlatWindow* pw = new PlatWindow;
-    pw->pProc = s_Classes.count(name) ? s_Classes[name].lpfnWndProc : DefWindowProc;
+    pw->pProc = s_Classes.count(name) ? (WNDPROC)s_Classes[name].lpfnWndProc : DefWindowProc;
     pw->sTitle = pTitle ? pTitle : "";
     pw->nStyle = (LONG)dwStyle;
     pw->nUserData = 0;
@@ -259,7 +259,7 @@ BOOL SetWindowPos(HWND hWnd, HWND, int x, int y, int w, int h, UINT nFlags)
 BOOL MoveWindow(HWND hWnd, int x, int y, int w, int h, BOOL) { return SetWindowPos(hWnd, NULL, x, y, w, h, 0); }
 
 LONG GetWindowLong(HWND hWnd, int nIndex) { return (LONG)GetWindowLongPtr(hWnd, nIndex); }
-LONG SetWindowLong(HWND hWnd, int nIndex, LONG nValue) { return (LONG)SetWindowLongPtr(hWnd, nIndex, nValue); }
+LONG SetWindowLong(HWND hWnd, int nIndex, LONG nValue) { return (LONG)SetWindowLongPtr(hWnd, nIndex, (LONG_PTR)(uintptr_t)(DWORD)nValue); }
 
 LONG_PTR GetWindowLongPtr(HWND hWnd, int nIndex)
 {
@@ -325,7 +325,7 @@ DWORD SetClassLong(HWND, int, LONG) { return 0; }
 
 LRESULT CallWindowProc(FARPROC pProc, HWND hWnd, UINT nMsg, WPARAM wParam, LPARAM lParam)
 {
-    return pProc ? ((WNDPROC)pProc)(hWnd, nMsg, wParam, lParam) : 0;
+    return pProc ? NOLF_CALL((WNDPROC)pProc, hWnd, nMsg, wParam, lParam) : 0;
 }
 
 LRESULT DefWindowProc(HWND hWnd, UINT nMsg, WPARAM, LPARAM)
@@ -563,7 +563,7 @@ BOOL TranslateMessage(const MSG*) { return TRUE; }
 
 LRESULT DispatchMessage(const MSG* pMsg)
 {
-    PlatWindow* pw = (PlatWindow*)pMsg->hwnd;
+    PlatWindow* pw = (PlatWindow*)(HWND)pMsg->hwnd;
     if (!pw || (HWND)pw == DESKTOP_HWND)
         return 0;
     return CallWindowProc(pw->pProc, pMsg->hwnd, pMsg->message, pMsg->wParam, pMsg->lParam);
@@ -1056,7 +1056,7 @@ static bool plat_DeleteGdi(void* h)
     }
     PlatGdiObj* o = (PlatGdiObj*)h;
     if (o->eKind == PlatGdiObj::BITMAP)
-        free(o->pBits);
+        plat_Free(o->pBits);
     delete o;
     return true;
 }
@@ -1099,7 +1099,7 @@ HBITMAP CreateDIBSection(HDC, const BITMAPINFO* pInfo, UINT, void** ppBits, HAND
     b->h = pInfo->bmiHeader.biHeight < 0 ? -pInfo->bmiHeader.biHeight : pInfo->bmiHeader.biHeight;
     b->bpp = pInfo->bmiHeader.biBitCount;
     size_t pitch = ((size_t)b->w * b->bpp / 8 + 3) & ~(size_t)3;
-    b->pBits = calloc(1, pitch * (size_t)b->h);
+    b->pBits = plat_Calloc(1, pitch * (size_t)b->h);
     if (ppBits)
         *ppBits = b->pBits;
     return (HBITMAP)b;

@@ -97,7 +97,7 @@
 #define DIGDD_PEEK              0x00000001
 
 typedef struct _DIOBJECTDATAFORMAT {
-    const GUID* pguid;
+    NOLF_PTR(const GUID) pguid;
     DWORD       dwOfs;
     DWORD       dwType;
     DWORD       dwFlags;
@@ -110,7 +110,7 @@ typedef struct _DIDATAFORMAT {
     DWORD                dwFlags;
     DWORD                dwDataSize;
     DWORD                dwNumObjs;
-    LPDIOBJECTDATAFORMAT rgodf;
+    NOLF_PTR(DIOBJECTDATAFORMAT) rgodf;
 } DIDATAFORMAT, *LPDIDATAFORMAT;
 typedef const DIDATAFORMAT* LPCDIDATAFORMAT;
 

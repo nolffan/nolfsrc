@@ -7,13 +7,7 @@
 
 #include <stdlib.h>
 
-#define NOLF_GUID(name, l, w1, w2, b1, b2, b3, b4, b5, b6, b7, b8) \
-    extern "C" const GUID name = { l, w1, w2, { b1, b2, b3, b4, b5, b6, b7, b8 } }
-
-NOLF_GUID(GUID_NULL,          0x00000000, 0x0000, 0x0000, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00);
-NOLF_GUID(IID_IUnknown,       0x00000000, 0x0000, 0x0000, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46);
-NOLF_GUID(IID_IStream,        0x0000000C, 0x0000, 0x0000, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46);
-NOLF_GUID(IID_IPersistStream, 0x00000109, 0x0000, 0x0000, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46);
+#include "nolfplat_guids.inc"
 
 extern "C" HRESULT CoInitialize(LPVOID) { return S_OK; }
 extern "C" HRESULT CoInitializeEx(LPVOID, DWORD) { return S_OK; }
@@ -26,5 +20,5 @@ extern "C" HRESULT CoCreateInstance(REFCLSID, LPUNKNOWN, DWORD, REFIID, LPVOID* 
     return REGDB_E_CLASSNOTREG;
 }
 
-extern "C" void* CoTaskMemAlloc(size_t n) { return malloc(n); }
-extern "C" void  CoTaskMemFree(void* p) { free(p); }
+extern "C" void* CoTaskMemAlloc(size_t n) { return plat_Malloc(n); }
+extern "C" void  CoTaskMemFree(void* p) { plat_Free(p); }

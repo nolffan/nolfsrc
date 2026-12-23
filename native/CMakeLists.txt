@@ -6,8 +6,9 @@
 # Windows headers) and native/plat/ (what those declare: the platform layer
 # on SDL2). docs/ANDROID.md has the plan this is milestone 1 of.
 #
-#   cmake -S native -B out/native -G Ninja -DNOLF_ARCH=x86   (32-bit, the default)
-#   cmake --build out/native
+#   cmake -S native -B out/native -G Ninja -DNOLF_ARCH=x86        (32-bit, the default)
+#   cmake -S native -B out/native64 -G Ninja -DNOLF_ARCH=x86_64   (64-bit)
+#   cmake --build out/native64
 #
 # The source compiles unchanged: it includes headers in any case and with
 # backslashes, which a clang overlay (tools/mkoverlay.py) maps onto the real
@@ -25,7 +26,10 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-set(NOLF_ARCH "x86" CACHE STRING "x86 (32-bit, retail layouts) or native (the host's own)")
+# x86: a 32-bit program. x86_64 and aarch64: a 64-bit one, around the game's
+# code compiled for that processor with 32-bit pointers (tools/ir32.py),
+# which keeps every class and structure as the 32-bit game's.
+set(NOLF_ARCH "x86" CACHE STRING "x86, x86_64 or aarch64")
 set(SRC ${CMAKE_CURRENT_SOURCE_DIR}/../src)
 get_filename_component(SRC ${SRC} ABSOLUTE)
 set(NATIVE ${CMAKE_CURRENT_SOURCE_DIR})
@@ -63,8 +67,21 @@ endif()
 # The platform layer and the renderer, new code, are today's C++ for this
 # system: NOLF_PLAT.
 set(VC6_CXX "$<AND:$<COMPILE_LANGUAGE:CXX>,$<NOT:$<BOOL:$<TARGET_PROPERTY:NOLF_PLAT>>>>")
-if(NOT NOLF_ARCH STREQUAL "x86")
-    message(FATAL_ERROR "only NOLF_ARCH=x86 so far (docs/ANDROID.md, M2)")
+if(NOLF_ARCH STREQUAL "x86")
+    set(NOLF64 OFF)
+    set(M32 -m32 -msse2 -mfpmath=sse)
+elseif(NOLF_ARCH STREQUAL "x86_64" OR NOLF_ARCH STREQUAL "aarch64")
+    set(NOLF64 ON)
+    # -m32 tells tools/cc64.py that a file is the game's: this side's has none
+    set(M32)
+    foreach(f -m32 -msse2 -mfpmath=sse)
+        list(APPEND M32 "$<$<NOT:$<BOOL:$<TARGET_PROPERTY:NOLF_PLAT>>>:${f}>")
+    endforeach()
+    set(CC64 ${Python3_EXECUTABLE} ${NATIVE}/tools/cc64.py ${NOLF_ARCH})
+    set(CMAKE_C_COMPILER_LAUNCHER ${CC64})
+    set(CMAKE_CXX_COMPILER_LAUNCHER ${CC64})
+else()
+    message(FATAL_ERROR "NOLF_ARCH is x86, x86_64 or aarch64")
 endif()
 execute_process(COMMAND ${CMAKE_CXX_COMPILER} -m32 -E -x c++ -v /dev/null
     ERROR_VARIABLE cxxv OUTPUT_QUIET)
@@ -106,7 +123,7 @@ list(APPEND NOLF_COMMON
     $<$<NOT:${VC6_CXX}>:-D__stdcall=>
     $<$<NOT:${VC6_CXX}>:-D__cdecl=>
     $<$<NOT:${VC6_CXX}>:-D__fastcall=>
-    "$<$<NOT:${VC6_CXX}>:-D__thiscall=__attribute__((thiscall))>"
+    "$<$<NOT:${VC6_CXX}>:-D__thiscall=$<$<NOT:$<BOOL:${NOLF64}>>:__attribute__((thiscall))>>"
     $<$<NOT:${VC6_CXX}>:-fPIC>
     -Dexport=nolf_export
     # VC's token pasting: '##' that forms no single token pastes nothing
@@ -118,10 +135,14 @@ list(APPEND NOLF_COMMON
     "SHELL:-ivfsoverlay ${OVERLAY}"
     # what Microsoft's stdlib.h and string.h declare (stricmp, _MAX_PATH, ...)
     "$<$<COMPILE_LANGUAGE:C,CXX>:SHELL:-include ${NATIVE}/include/nolfcrt.h>"
-    -m32 -msse2 -mfpmath=sse
+    ${M32}
+    # (for host/image.cpp's crash reports)
+    $<$<BOOL:${NOLF64}>:-fno-omit-frame-pointer>
     -w)
-set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -m32")
-set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -m32")
+if(NOT NOLF64)
+    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -m32")
+    set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -m32")
+endif()
 set(CMAKE_CXX_STANDARD 98)
 set(CMAKE_CXX_EXTENSIONS ON)
 add_compile_options(${NOLF_COMMON})
@@ -308,6 +329,9 @@ foreach(f tcpqarray modchunk commonmodel)
     list(APPEND LITHTECH_SRC ${NATIVE}/emit/${f}.cpp)
 endforeach()
 list(APPEND LITHTECH_SRC ${NATIVE}/emit/engine_emit.cpp ${NATIVE}/emit/jmpbuf.cpp)
+if(NOLF64)
+    list(APPEND LITHTECH_SRC ${NATIVE}/emit/diformats.cpp)
+endif()
 # The engine's settings.
 add_library(nolf_engine_opts INTERFACE)
 target_include_directories(nolf_engine_opts INTERFACE ${SRC}/LT2/sdk/inc ${SV} ${LT} ${SRC}/modern ${SRC}/nolfsrc)
@@ -339,7 +363,11 @@ add_custom_command(OUTPUT ${MODSTR}
     COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/gen/plat
     COMMAND python3 ${NATIVE}/tools/mkstrings.py ${SRC}/modern/cres ${MODSTR}
     DEPENDS ${MODCRES} ${NATIVE}/tools/mkstrings.py)
-add_library(nolfplat SHARED ${PLAT_SRC} ${MODSTR})
+if(NOLF64)
+    add_library(nolfplat STATIC ${PLAT_SRC} ${MODSTR})
+else()
+    add_library(nolfplat SHARED ${PLAT_SRC} ${MODSTR})
+endif()
 target_include_directories(nolfplat PRIVATE ${NATIVE}/plat ${CMAKE_BINARY_DIR}/gen/plat)
 target_link_libraries(nolfplat PRIVATE PkgConfig::SDL2 pthread dl)
 # the platform layer is new code: today's C++
@@ -355,7 +383,17 @@ pkg_check_modules(GLES REQUIRED IMPORTED_TARGET glesv2 egl)
 set(MR ${SRC}/modern/render)
 file(GLOB MR_SRC ${MR}/mr_*.cpp)
 list(FILTER MR_SRC EXCLUDE REGEX "/mr_window\\.cpp$")
-add_library(nolf_render SHARED ${MR_SRC} ${MR}/gles/gles_device.cpp ${MR}/gles/sdl_platform.cpp)
+if(NOLF64)
+    # the core reads the engine's structures, so it is with the game's code;
+    # the device and the window are on this side
+    add_library(nolf_rendercore STATIC ${MR_SRC} ${NATIVE}/emit/rdcaps.cpp)
+    set_target_properties(nolf_rendercore PROPERTIES CXX_STANDARD 17)
+    target_compile_definitions(nolf_rendercore PRIVATE NOLF_SDL NOLF_REALPATHS)
+    target_include_directories(nolf_rendercore PRIVATE ${MR})
+    add_library(nolf_render STATIC ${MR}/gles/gles_device.cpp ${MR}/gles/sdl_platform.cpp)
+else()
+    add_library(nolf_render SHARED ${MR_SRC} ${MR}/gles/gles_device.cpp ${MR}/gles/sdl_platform.cpp)
+endif()
 set_target_properties(nolf_render PROPERTIES NOLF_PLAT ON CXX_STANDARD 17)
 target_compile_definitions(nolf_render PRIVATE NOLF_SDL NOLF_REALPATHS)
 target_include_directories(nolf_render PRIVATE ${MR})
@@ -371,6 +409,66 @@ set(MKLINK ${Python3_EXECUTABLE} ${NATIVE}/tools/mklink.py)
 set(GAME_LIBS nolf_ltguimgr nolf_lithfontmgr nolf_butemgr nolf_cryptmgr nolf_regmgr nolf_mfcstub
     nolf_gamespy nolf_rezmgr nolf_stdlith nolf_lith nolf_zlib)
 set(ENGINE_LIBS nolf_rezmgr nolf_stdlith_engine nolf_lith nolf_zlib)
+
+if(NOLF64)
+# The game's code: four ELF files of 32-bit pointers, which the program
+# (native/host/image.cpp) loads itself. What they need of the C library and
+# the platform goes through jumps mklink.py makes.
+if(NOLF_ARCH STREQUAL "x86_64")
+    set(TRIPLE32 x86_64-unknown-linux-gnux32)
+    find_program(LD32 NAMES ld REQUIRED)
+    set(LD32_FLAGS -m elf32_x86_64)
+else()
+    set(TRIPLE32 aarch64-unknown-linux-gnu_ilp32)
+    find_program(LD32 NAMES aarch64-linux-gnu-ld REQUIRED)
+    set(LD32_FLAGS -m aarch64linux32)
+endif()
+add_library(nolf_msrt64 STATIC ${NATIVE}/msrt/msrt.c ${NATIVE}/msrt/msrt64.c)
+set(MSRT64S ${CMAKE_BINARY_DIR}/msrt64.o)
+add_custom_command(OUTPUT ${MSRT64S}
+    COMMAND ${CMAKE_C_COMPILER} --target=${TRIPLE32} -c ${NATIVE}/msrt/msrt64.S -o ${MSRT64S}
+    DEPENDS ${NATIVE}/msrt/msrt64.S)
+
+function(nolf_image name main aliases vtables)
+    set(libs)
+    foreach(l ${ARGN})
+        list(APPEND libs $<TARGET_FILE:${l}>)
+    endforeach()
+    set(d ${LINK}/${name})
+    set(aliasarg ${aliases})
+    if(NOT aliases STREQUAL "-")
+        set(aliasarg ${aliases},${NATIVE}/emit/aliases.rsp)
+        set(deps ${aliases} ${NATIVE}/emit/aliases.rsp ${vtables})
+    endif()
+    set(out ${CMAKE_BINARY_DIR}/libnolf_${name}.so)
+    add_custom_command(OUTPUT ${out}
+        COMMAND ${Python3_EXECUTABLE} ${NATIVE}/tools/mklink.py link64 ${NOLF_ARCH} ${d} "${aliasarg}" ${vtables}
+            $<TARGET_FILE:${main}> ${libs} $<TARGET_FILE:nolf_msrt64> ${MSRT64S}
+        COMMAND ${CMAKE_C_COMPILER} --target=${TRIPLE32} -c ${d}/tables.S -o ${d}/tables.o
+        COMMAND ${LD32} ${LD32_FLAGS} -shared -Bsymbolic --no-undefined --hash-style=sysv --build-id=none
+            -z max-page-size=0x4000 -z noexecstack -soname libnolf_${name}.so -o ${out}
+            ${d}/aliases.ld ${d}/tables.o ${MSRT64S}
+            --whole-archive $<TARGET_FILE:${main}> --no-whole-archive
+            --start-group ${libs} $<TARGET_FILE:nolf_msrt64> --end-group
+        DEPENDS ${main} ${ARGN} nolf_msrt64 ${MSRT64S} ${NATIVE}/tools/mklink.py ${deps}
+        VERBATIM)
+    add_custom_target(image_${name} ALL DEPENDS ${out})
+endfunction()
+nolf_image(engine nolf_engine ${LT}/link/aliases.rsp ${LT}/link/vtables.txt ${ENGINE_LIBS})
+nolf_image(cshell nolf_cshell - - ${GAME_LIBS})
+nolf_image(object nolf_object - - ${GAME_LIBS})
+nolf_image(render nolf_rendercore - -)
+
+file(GLOB HOST_SRC ${NATIVE}/host/*.cpp)
+add_executable(nolf ${NATIVE}/main.cpp ${HOST_SRC})
+set_target_properties(nolf PROPERTIES NOLF_PLAT ON CXX_STANDARD 17)
+target_compile_definitions(nolf PRIVATE NOLF_REALPATHS NOLF_SDL)
+target_link_libraries(nolf PRIVATE -Wl,--start-group nolfplat nolf_render -Wl,--end-group PkgConfig::SDL2
+    PkgConfig::GLES pthread)
+add_dependencies(nolf image_engine image_cshell image_object image_render)
+return()
+endif()
+
 foreach(l nolf_engine nolf_cshell nolf_object nolf_stdlith_engine ${GAME_LIBS})
     add_custom_command(OUTPUT ${LINK}/lib${l}.a
         COMMAND ${MKLINK} escape ${LINK} $<TARGET_FILE:${l}>

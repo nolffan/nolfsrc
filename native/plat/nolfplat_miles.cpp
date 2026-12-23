@@ -772,7 +772,7 @@ API int AIL_get_preference(unsigned int n)
 
 API void* AIL_mem_alloc_lock(unsigned int nSize)
 {
-    void* p = malloc(nSize ? nSize : 1);
+    void* p = plat_Malloc(nSize ? nSize : 1);
     LOCK;
     s_Mem[p] = nSize;
     return p;
@@ -794,7 +794,7 @@ API void AIL_mem_free_lock(void* p)
             s_Mem.erase(it);
         }
     }
-    free(p);
+    plat_Free(p);
 }
 
 // 0 is success
@@ -859,14 +859,14 @@ API int AIL_digital_master_volume(void*) { return s_nMaster; }
 
 struct AILSOUNDINFO {
     int32_t     format;
-    const void* data_ptr;
+    NOLF_PTR(const void) data_ptr;
     uint32_t    data_len;
     uint32_t    rate;
     int32_t     bits;
     int32_t     channels;
     uint32_t    samples;
     uint32_t    block_size;
-    const void* initial_ptr;
+    NOLF_PTR(const void) initial_ptr;
 };
 
 // 16-bit samples as a .wav in Miles' memory, for the engine to free
@@ -892,7 +892,7 @@ API int AIL_decompress_ADPCM(const AILSOUNDINFO* i, void** ppOut, uint32_t* pnOu
     if (!i || i->channels < 1 || i->channels > 2 || i->block_size <= (uint32_t)(4 * i->channels))
         return 0;
     for (uint32_t at = 0; at < i->data_len; at += i->block_size)
-        ImaBlock((const uint8_t*)i->data_ptr + at, std::min(i->block_size, i->data_len - at), i->channels, pcm);
+        ImaBlock((const uint8_t*)(const void*)i->data_ptr + at, std::min(i->block_size, i->data_len - at), i->channels, pcm);
     return ToWave(pcm, i->channels, i->rate, ppOut, pnOut);
 }
 
@@ -999,7 +999,7 @@ API int AIL_enumerate_filters(uint32_t* pNext, const FilterType** ppDest, const 
     return 1;
 }
 
-struct RIBENTRY { int nType; const char* pName; uint32_t nToken; int nSubType; };
+struct RIBENTRY { int nType; NOLF_PTR(const char) pName; uint32_t nToken; int nSubType; };
 API int AIL_enumerate_filter_sample_attributes(const FilterType* t, uint32_t* pNext, RIBENTRY* pDest)
 {
     if (!t || *pNext >= 8 || !t->params[*pNext].pName)
@@ -1046,7 +1046,11 @@ API void* AIL_open_stream(void*, const char* pName, int)
 {
     HANDLE h = NULL;
     if (pName && pName[0] == '\\' && pName[1] == '\\')
-        h = (HANDLE)(intptr_t)strtol(pName + 2, NULL, 10);
+    {
+        NOLF_PTR(void) p;                   // (as the game has it, 32 bits)
+        *(uint32_t*)&p = (uint32_t)strtoll(pName + 2, NULL, 10);
+        h = p;
+    }
     if (!h)
         return NULL;
     LOCK;
@@ -1169,7 +1173,7 @@ API int AIL_set_3D_sample_info(void* h, const AILSOUNDINFO* i)
         s.Clear();
         return 0;
     }
-    s.pMem = (const uint8_t*)i->data_ptr;
+    s.pMem = (const uint8_t*)(const void*)i->data_ptr;
     v->nRate = (int)i->rate;
     return 1;
 }
@@ -1191,3 +1195,7 @@ API void AIL_set_3D_sample_effects_level(void*, float) {}
 API void AIL_set_3D_sample_preference(void*, const char*, const void*) {}
 API void AIL_set_3D_user_data(void* h, unsigned int i, uint32_t n) { AIL_set_sample_user_data(h, i, n); }
 API unsigned int AIL_3D_user_data(void* h, unsigned int i) { return AIL_sample_user_data(h, i); }
+
+#ifdef __LP64__
+#include "../host/bridge_miles.inc"
+#endif

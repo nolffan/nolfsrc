@@ -112,7 +112,7 @@ void  SetLastError(DWORD n) { s_nLastError = n; }
 // has them), %n a line break, %% %! %. %0. Every argument is one 32-bit
 // word, as the caller's va_list (or array, FORMAT_MESSAGE_ARGUMENT_ARRAY)
 // has them; "*" widths are not used by the game.
-static std::string plat_ExpandMessage(const char* p, const DWORD_PTR* pArgs)
+static std::string plat_ExpandMessage(const char* p, const uint32_t* pArgs)
 {
     std::string out;
     for (; *p; p++)
@@ -141,7 +141,7 @@ static std::string plat_ExpandMessage(const char* p, const DWORD_PTR* pArgs)
                 }
             if (!pArgs || fmt.empty())
                 continue;
-            DWORD_PTR v = pArgs[n - 1];
+            uintptr_t v = pArgs[n - 1];
             char tmp[2048];
             char c = fmt[fmt.size() - 1];
             // Windows' size prefixes mean nothing for one word
@@ -183,15 +183,13 @@ DWORD FormatMessage(DWORD nFlags, LPCVOID pSource, DWORD nId, DWORD, char* pBuf,
     if (nFlags & FORMAT_MESSAGE_FROM_STRING)
     {
         const char* src = pSource ? (const char*)pSource : "";
-        const DWORD_PTR* args = NULL;
+        const uint32_t* args = NULL;
         if (pArgs && !(nFlags & FORMAT_MESSAGE_IGNORE_INSERTS))
         {
             if (nFlags & FORMAT_MESSAGE_ARGUMENT_ARRAY)
-                args = (const DWORD_PTR*)pArgs;
-#if defined(__i386__)
-            else
-                args = *(const DWORD_PTR**)pArgs;   // i386's va_list points at the words
-#endif
+                args = (const uint32_t*)pArgs;
+            else                                    // i386's va_list points at the words
+                args = (const uint32_t*)(uintptr_t)*(const uint32_t*)pArgs;
         }
         tmp = plat_ExpandMessage(src, args);
     }
@@ -202,9 +200,9 @@ DWORD FormatMessage(DWORD nFlags, LPCVOID pSource, DWORD nId, DWORD, char* pBuf,
     size_t n = tmp.size();
     if (nFlags & FORMAT_MESSAGE_ALLOCATE_BUFFER)
     {
-        char* p = (char*)malloc(n + 1);
+        char* p = (char*)plat_Malloc(n + 1);
         memcpy(p, tmp.c_str(), n + 1);
-        *(char**)pBuf = p;
+        *(NOLF_PTR(char)*)pBuf = p;
         return (DWORD)n;
     }
     if (!pBuf || !nSize)
@@ -213,10 +211,10 @@ DWORD FormatMessage(DWORD nFlags, LPCVOID pSource, DWORD nId, DWORD, char* pBuf,
     return (DWORD)strlen(pBuf);
 }
 
-HLOCAL  LocalAlloc(UINT nFlags, size_t n) { return (nFlags & LMEM_ZEROINIT) ? calloc(1, n) : malloc(n); }
-HLOCAL  LocalFree(HLOCAL h) { free(h); return NULL; }
-HGLOBAL GlobalAlloc(UINT nFlags, size_t n) { return (nFlags & GMEM_ZEROINIT) ? calloc(1, n) : malloc(n); }
-HGLOBAL GlobalFree(HGLOBAL h) { free(h); return NULL; }
+HLOCAL  LocalAlloc(UINT nFlags, size_t n) { return (nFlags & LMEM_ZEROINIT) ? plat_Calloc(1, n) : plat_Malloc(n); }
+HLOCAL  LocalFree(HLOCAL h) { plat_Free(h); return NULL; }
+HGLOBAL GlobalAlloc(UINT nFlags, size_t n) { return (nFlags & GMEM_ZEROINIT) ? plat_Calloc(1, n) : plat_Malloc(n); }
+HGLOBAL GlobalFree(HGLOBAL h) { plat_Free(h); return NULL; }
 LPVOID  GlobalLock(HGLOBAL h) { return h; }
 BOOL    GlobalUnlock(HGLOBAL) { return TRUE; }
 

@@ -40,6 +40,18 @@
 
 /* ---- types ---------------------------------------------------------------- */
 
+/* The 64-bit builds: the game's own code still has 32-bit pointers
+   (tools/ir32.py), so where the platform layer, which has 64-bit ones,
+   shares a structure with it, the pointers in it are 32 bits. */
+#if defined(__LP64__) && defined(__cplusplus)
+#include "../host/low.h"
+#define NOLF_PTR(T) Ptr32<T>
+#define NOLF_CALL(fn, ...) low_Call(fn, __VA_ARGS__)    /* a function the game gave */
+#else
+#define NOLF_PTR(T) T*
+#define NOLF_CALL(fn, ...) (fn)(__VA_ARGS__)
+#endif
+
 typedef int                 BOOL;
 typedef unsigned char       BYTE;
 typedef unsigned short      WORD;
@@ -95,9 +107,16 @@ typedef BOOL*               LPBOOL;
 typedef int*                LPINT;
 typedef UINT*               LPUINT;
 typedef LONG                HRESULT;
+/* 32 bits everywhere, as the game has them */
+#ifdef __LP64__
+typedef int32_t             LPARAM;
+typedef uint32_t            WPARAM;
+typedef int32_t             LRESULT;
+#else
 typedef intptr_t            LPARAM;
 typedef uintptr_t           WPARAM;
 typedef intptr_t            LRESULT;
+#endif
 typedef DWORD               COLORREF;
 typedef WORD                ATOM;
 typedef unsigned short      WCHAR;
@@ -395,8 +414,9 @@ NOLFWIN_EXTERN LONG RegEnumValue(HKEY hKey, DWORD nIndex, char* pName, LPDWORD p
  * launcher hand-off, the cursor clip, listbox messages in its Windows-only
  * dialogs) find no window natively and do nothing. */
 
-typedef struct tagMSG { HWND hwnd; UINT message; WPARAM wParam; LPARAM lParam; DWORD time; POINT pt; } MSG, *LPMSG;
-typedef LRESULT (*WNDPROC)(HWND, UINT, WPARAM, LPARAM);
+typedef struct tagMSG { NOLF_PTR(struct HWND__) hwnd; UINT message; WPARAM wParam; LPARAM lParam; DWORD time; POINT pt; } MSG, *LPMSG;
+typedef LRESULT WNDPROC_(HWND, UINT, WPARAM, LPARAM);
+typedef WNDPROC_* WNDPROC;
 typedef struct _devicemode { char dmDeviceName[32]; WORD dmSpecVersion, dmDriverVersion, dmSize, dmDriverExtra;
                              DWORD dmFields, dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags,
                              dmDisplayFrequency; } DEVMODE, *LPDEVMODE;
@@ -583,16 +603,16 @@ NOLFWIN_EXTERN int     LoadString(HINSTANCE hInstance, UINT nID, char* pBuf, int
  * DispatchMessage calls the procedure (the engine's, or the game's hook). */
 typedef struct tagWNDCLASS {
     UINT      style;
-    WNDPROC   lpfnWndProc;
+    NOLF_PTR(WNDPROC_) lpfnWndProc;
     int       cbClsExtra, cbWndExtra;
-    HINSTANCE hInstance;
-    HICON     hIcon;
-    HCURSOR   hCursor;
-    HBRUSH    hbrBackground;
-    LPCSTR    lpszMenuName;
-    LPCSTR    lpszClassName;
+    NOLF_PTR(struct HINSTANCE__) hInstance;
+    NOLF_PTR(struct HICON__)     hIcon;
+    NOLF_PTR(struct HICON__)     hCursor;
+    NOLF_PTR(struct HBRUSH__)    hbrBackground;
+    NOLF_PTR(const char) lpszMenuName;
+    NOLF_PTR(const char) lpszClassName;
 } WNDCLASS, WNDCLASSA, *LPWNDCLASS;
-typedef struct tagPAINTSTRUCT { HDC hdc; BOOL fErase; RECT rcPaint; BOOL fRestore, fIncUpdate; BYTE rgbReserved[32]; } PAINTSTRUCT, *LPPAINTSTRUCT;
+typedef struct tagPAINTSTRUCT { NOLF_PTR(struct HDC__) hdc; BOOL fErase; RECT rcPaint; BOOL fRestore, fIncUpdate; BYTE rgbReserved[32]; } PAINTSTRUCT, *LPPAINTSTRUCT;
 #define CS_VREDRAW          0x0001
 #define CS_HREDRAW          0x0002
 #define CS_DBLCLKS          0x0008
@@ -846,7 +866,7 @@ NOLFWIN_EXTERN BOOL    GetUserName(char* pBuf, LPDWORD pSize);
 /* ---- threads and synchronisation (nolfplat_thread.cpp) ------------------------------------- */
 
 /* Windows' size (24 bytes on x86): the engine's objects embed it */
-typedef struct _CRITICAL_SECTION { void* pImpl; void* nPad[5]; } CRITICAL_SECTION, *LPCRITICAL_SECTION;
+typedef struct _CRITICAL_SECTION { NOLF_PTR(void) pImpl; int nPad[5]; } CRITICAL_SECTION, *LPCRITICAL_SECTION;
 NOLFWIN_EXTERN void  InitializeCriticalSection(CRITICAL_SECTION* p);
 NOLFWIN_EXTERN void  DeleteCriticalSection(CRITICAL_SECTION* p);
 NOLFWIN_EXTERN void  EnterCriticalSection(CRITICAL_SECTION* p);
