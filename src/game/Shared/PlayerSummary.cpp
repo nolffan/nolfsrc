@@ -617,6 +617,31 @@ void CPlayerSummaryMgr::SendDataToClient(HCLIENT hClient)
 	if (hWrite)
 	{
         pMissionSummary->WriteClientData(g_pLTServer, hWrite);
+#ifdef NOLFSRC_MODERN
+		// M-P3-28: the statistics folder shows "found N of M" during the
+		// mission.  The mission total is the sum of the level totals, and a
+		// level's total is known only after the player first enters that
+		// level (HandleLevelStart counts its Intelligence objects and keeps
+		// the count in the summary file).  Tell the client if every level's
+		// total is known, and send the current level's own counts.
+		{
+			int nLevelNum = pMissionData->GetLevelNum();
+			uint8 nLevelCur = 0, nLevelTotal = 0, bKnown = 1;
+			if (nLevelNum >= 0 && nLevelNum < pMissionSummary->nNumLevels)
+			{
+				LEVELSUMMARY & level = pMissionSummary->Levels[nLevelNum];
+				nLevelCur   = (uint8)(level.nCurNumIntel > 0 ? level.nCurNumIntel : 0);
+				nLevelTotal = (uint8)(level.nTotalIntel  > 0 ? level.nTotalIntel  : 0);
+			}
+			for (int i = 0; i < pMissionSummary->nNumLevels; i++)
+			{
+				if (pMissionSummary->Levels[i].nTotalIntel < 0) bKnown = 0;
+			}
+			g_pLTServer->WriteToMessageByte(hWrite, nLevelCur);
+			g_pLTServer->WriteToMessageByte(hWrite, nLevelTotal);
+			g_pLTServer->WriteToMessageByte(hWrite, bKnown);
+		}
+#endif
         g_pLTServer->EndMessage(hWrite);
 	}
 }
@@ -711,6 +736,12 @@ void CPlayerSummaryMgr::ReadClientData(HMESSAGEREAD hRead)
 
 
     pMissionSummary->ReadClientData(g_pLTClient, hRead);
+#ifdef NOLFSRC_MODERN
+	// M-P3-28: the bytes that SendDataToClient adds
+	pMissionSummary->m_nLevelCurNumIntel = g_pLTClient->ReadFromMessageByte(hRead);
+	pMissionSummary->m_nLevelTotalIntel = g_pLTClient->ReadFromMessageByte(hRead);
+	pMissionSummary->m_bMissionTotalIntelKnown = g_pLTClient->ReadFromMessageByte(hRead);
+#endif
 }
 
 
