@@ -9,6 +9,9 @@
 #   cmake -S native -B out/native -G Ninja -DNOLF_ARCH=x86        (32-bit, the default)
 #   cmake -S native -B out/native64 -G Ninja -DNOLF_ARCH=x86_64   (64-bit)
 #   cmake --build out/native64
+#   cmake -S native -B out/arm64 -G Ninja -DNOLF_ARCH=aarch64 -DCMAKE_SYSTEM_NAME=Linux
+#         -DCMAKE_SYSTEM_PROCESSOR=aarch64 -DCMAKE_C_COMPILER_TARGET=aarch64-linux-gnu
+#         -DCMAKE_CXX_COMPILER_TARGET=aarch64-linux-gnu   (64-bit ARM, built on a PC)
 #
 # The source compiles unchanged: it includes headers in any case and with
 # backslashes, which a clang overlay (tools/mkoverlay.py) maps onto the real
@@ -78,6 +81,12 @@ elseif(NOLF_ARCH STREQUAL "x86_64" OR NOLF_ARCH STREQUAL "aarch64")
         list(APPEND M32 "$<$<NOT:$<BOOL:$<TARGET_PROPERTY:NOLF_PLAT>>>:${f}>")
     endforeach()
     set(CC64 ${Python3_EXECUTABLE} ${NATIVE}/tools/cc64.py ${NOLF_ARCH})
+    # a change to the tools recompiles what they made
+    set(TOOLS64 ${NATIVE}/tools/cc64.py ${NATIVE}/tools/ir32.py)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${TOOLS64})
+    file(MD5 ${NATIVE}/tools/cc64.py h1)
+    file(MD5 ${NATIVE}/tools/ir32.py h2)
+    list(APPEND M32 "$<$<NOT:$<BOOL:$<TARGET_PROPERTY:NOLF_PLAT>>>:-DNOLF_TOOLS=${h1}${h2}>")
     set(CMAKE_C_COMPILER_LAUNCHER ${CC64})
     set(CMAKE_CXX_COMPILER_LAUNCHER ${CC64})
 else()

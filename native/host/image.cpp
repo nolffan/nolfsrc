@@ -264,6 +264,8 @@ void* image_Symbol(Image* m, const char* pName)
 
 // ---- threads --------------------------------------------------------------------------------------
 
+static pthread_t s_GameThread;
+
 struct RunLow { int (*pFn)(void*); void* pArg; int nResult; };
 static void* RunLowMain(void* p)
 {
@@ -285,6 +287,7 @@ int image_RunLow(int (*pFn)(void*), void* pArg)
         plat_Log("nolf: no stack for the game below 4 GB");
         return 1;
     }
+    s_GameThread = t;
     pthread_attr_destroy(&attr);
     pthread_join(t, NULL);
     return r.nResult;
@@ -345,9 +348,16 @@ bool image_Describe(uintptr_t n, char* pBuf, int nBuf)
     return false;
 }
 
+// SIGUSR1 only asks where the game is.
 static void OnCrash(int nSig, siginfo_t* si, void* pv)
 {
-    signal(nSig, SIG_DFL);
+    if (nSig == SIGUSR1 && !pthread_equal(pthread_self(), s_GameThread))
+    {
+        pthread_kill(s_GameThread, nSig);
+        return;
+    }
+    if (nSig != SIGUSR1)
+        signal(nSig, SIG_DFL);
     const ucontext_t* u = (const ucontext_t*)pv;
 #if defined(__x86_64__)
     uintptr_t pc = (uintptr_t)u->uc_mcontext.gregs[REG_RIP], fp = (uintptr_t)u->uc_mcontext.gregs[REG_RBP],
@@ -355,7 +365,10 @@ static void OnCrash(int nSig, siginfo_t* si, void* pv)
 #else
     uintptr_t pc = u->uc_mcontext.pc, fp = u->uc_mcontext.regs[29], sp = u->uc_mcontext.sp;
 #endif
-    plat_Log("nolf: crashed: %s at address %p", strsignal(nSig), si->si_addr);
+    if (nSig == SIGUSR1)
+        plat_Log("nolf: is at");
+    else
+        plat_Log("nolf: crashed: %s at address %p", strsignal(nSig), si->si_addr);
     char buf[512];
     for (int i = 0; i < 24; i++)
     {
@@ -376,7 +389,8 @@ static void OnCrash(int nSig, siginfo_t* si, void* pv)
         sp = fp;
         fp = ((uintptr_t*)fp)[0];
     }
-    raise(nSig);
+    if (nSig != SIGUSR1)
+        raise(nSig);
 }
 
 void image_CatchCrashes()
@@ -384,8 +398,8 @@ void image_CatchCrashes()
     struct sigaction sa;
     memset(&sa, 0, sizeof(sa));
     sa.sa_sigaction = OnCrash;
-    sa.sa_flags = SA_SIGINFO;
-    static const int s_Sigs[] = { SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT, SIGTRAP };
+    sa.sa_flags = SA_SIGINFO | SA_RESTART;
+    static const int s_Sigs[] = { SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT, SIGTRAP, SIGUSR1 };
     for (int n : s_Sigs)
         sigaction(n, &sa, NULL);
 }

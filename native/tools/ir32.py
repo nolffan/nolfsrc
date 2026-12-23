@@ -52,7 +52,9 @@ SIZES = {"i32": 4, "ptr": 4, "double": 8, "i64": 8, "float": 4}
 
 
 def esc(n):
-    return n.replace("?", "$").replace("@", ".")
+    # as mklink.py's ("$d..." and "$x..." are marks of the linker's own on ARM)
+    m = "v" if n[:2] in ("?d", "?x") else ""
+    return m + n.replace("?", "$").replace("@", ".")
 
 
 def closing(s, i):

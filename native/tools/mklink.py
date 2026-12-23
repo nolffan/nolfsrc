@@ -42,7 +42,9 @@ import sys
 
 
 def esc(n):
-    return n.replace("?", "$").replace("@", ".")
+    # ("$d..." and "$x..." are marks of the linker's own on ARM)
+    m = "v" if n[:2] in ("?d", "?x") else ""
+    return m + n.replace("?", "$").replace("@", ".")
 
 
 # operator new and delete: native/msrt/msrt.c
@@ -251,8 +253,8 @@ def link(out, aliases, vtables, archives):
                 provides.append((u, t))
         elif u in RUNTIME:
             continue
-        elif u.startswith("$"):
-            m = re.match(r"\$(\w+)(\..*)$", u)
+        elif u.startswith(("$", "v$")):
+            m = re.match(r"v?\$(\w+)(\..*)$", u)
             hits = [d for d in templates.get(m.group(1), []) if d.endswith(m.group(2))] if m else []
             if len(hits) == 1:
                 externs.add(hits[0])

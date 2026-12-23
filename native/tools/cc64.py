@@ -26,7 +26,11 @@ def main():
         os.execvp(args[0], args)
     out = args[args.index("-o") + 1]
     skip = {"-c", "-fPIC", "-g", "-gdwarf-4"}
-    cmd = [a for a in args if a not in skip]
+    # (a cross compiler's target is this side's; the game's files name their own)
+    ms = [a for a in args if a.startswith("--target=i686")]
+    cmd = [a for a in args if a not in skip and not (a.startswith("--target=") and a not in ms)]
+    if not ms:
+        cmd.insert(1, "--target=i686-linux-gnu")
     cmd[cmd.index("-o") + 1] = "-"
     if "-O2" not in cmd:
         cmd.append("-O2")
