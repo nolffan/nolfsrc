@@ -164,7 +164,12 @@ int    LoadStringA(HINSTANCE h, UINT nID, char* pBuf, int nMax);
 DWORD  FormatMessageA(DWORD nFlags, LPCVOID pSource, DWORD nId, DWORD nLang, char* pBuf, DWORD nSize, va_list* pArgs);
 }
 
+extern "C" DWORD plat_XInputGetState(DWORD nUser, void* pState);
+extern "C" void  plat_SetInPlay(int bInPlay);
+uint32_t bridge_XInput() { return image_LowFunction((void*)Thunk<&plat_XInputGetState>::Call); }
+
 static const Import s_List[] = {
+    IMPORT(plat_SetInPlay),
     IMPORT(AdjustWindowRect), IMPORT(BeginPaint), IMPORT(ClipCursor), IMPORT(CloseHandle), IMPORT(CoCreateInstance),
     IMPORT(CoInitialize), IMPORT(CoUninitialize), IMPORT(CreateCompatibleDC), IMPORT(CreateDIBSection),
     IMPORT(CreateDirectory), IMPORT(CreateEvent), IMPORT(CreateEventA), IMPORT(CreateFileA), IMPORT(CreateFont),

@@ -13,6 +13,7 @@
 // at the row's offset.
 
 #include "nolfplat.h"
+#include "nolfplat_pad.h"
 #include <dinput.h>
 
 #include <SDL.h>
@@ -266,7 +267,7 @@ struct PlatDIDevice : public IDirectInputDevice2A {
             return S_FALSE;
         bAcquired = true;
         // the game's mouse look: the cursor held in the window, motion only
-        if (bMouse && bExclusive)
+        if (bMouse && bExclusive && !plat_MouseIsFinger())
             SDL_SetRelativeMouseMode(SDL_TRUE);
         return DI_OK;
     }
@@ -445,6 +446,8 @@ static const char* plat_KeyName(int dik, char* buf, size_t n)
 static void plat_DIEvent(const void* p)
 {
     const SDL_Event& e = *(const SDL_Event*)p;
+    if (plat_MouseIsFinger() && e.type >= SDL_MOUSEMOTION && e.type <= SDL_MOUSEWHEEL)
+        return;
     for (size_t i = 0; i < s_Devices.size(); i++)
     {
         PlatDIDevice* d = s_Devices[i];
@@ -490,6 +493,18 @@ static void plat_DIEvent(const void* p)
             }
         }
     }
+}
+
+void plat_MouseLook(int dx, int dy)
+{
+    for (PlatDIDevice* d : s_Devices)
+        if (d->bMouse)
+        {
+            if (dx)
+                d->Input(0, (DWORD)dx, true);
+            if (dy)
+                d->Input(4, (DWORD)dy, true);
+        }
 }
 
 // ---- IDirectInputA --------------------------------------------------------------------------

@@ -57,6 +57,10 @@
 extern CGameClientShell*	g_pGameClientShell;
 extern HWND					g_hMainWnd;			// GameClientShell.cpp
 
+#ifdef NOLF_NATIVE
+extern "C" void plat_SetInPlay(int bInPlay);	// native/plat: for the touch controls
+#endif
+
 namespace
 {
 	VarTrack	s_vtLookSpeed;
@@ -219,6 +223,28 @@ void P7Pad_ApplyDefaultBindings()
 {
 	FILE* pFile = fopen("defctrls.cfg", "r");
 	char  szLine[256];
+#ifdef NOLF_NATIVE
+	// The game directory may be an original one, whose defctrls.cfg knows no
+	// controller: these are what gamedir/defctrls.cfg.patch adds.
+	static const char* const s_Defaults[][2] =
+	{
+		{ "Right Trigger", "Fire" }, { "Left Trigger", "ToggleZoom" }, { "A Button", "Jump" },
+		{ "B Button", "Duck" }, { "X Button", "Activate" }, { "Y Button", "Reload" },
+		{ "Right Bumper", "NextWeapon" }, { "Left Bumper", "PrevWeapon" }, { "Back", "Mission" },
+		{ "Left Stick Click", "Speed" }, { "Right Stick Click", "CenterView" }, { "D-Pad Up", "NextAmmo" },
+		{ "D-Pad Down", "HolsterWeapon" }, { "D-Pad Left", "FlashLight" }, { "D-Pad Right", "Score" }
+	};
+	int i;
+
+	g_pLTClient->RunConsoleString("AddAction ToggleZoom 81");
+	g_pLTClient->RunConsoleString("enabledevice \"##gamepad\"");
+	for (i = 0; i < (int)(sizeof(s_Defaults) / sizeof(s_Defaults[0])); i++)
+	{
+		_snprintf(szLine, sizeof(szLine), "rangebind \"##gamepad\" \"%s\" 0.000000 0.000000 \"%s\"",
+			s_Defaults[i][0], s_Defaults[i][1]);
+		g_pLTClient->RunConsoleString(szLine);
+	}
+#endif
 
 	if (!pFile)
 		return;
@@ -261,6 +287,35 @@ void P7Pad_RestoreDefaultBindings()
 	P7Pad_ApplyDefaultBindings();
 }
 
+#ifdef NOLF_NATIVE
+// The config may be one from before there was a controller: its first use
+// with nothing bound to it binds the defaults.
+static void P7Pad_FirstUse()
+{
+	static bool s_bDone;
+	DeviceBinding *pBindings, *pBinding;
+	bool bBound = false;
+
+	if (s_bDone)
+		return;
+
+	s_bDone   = true;
+	pBindings = g_pLTClient->GetDeviceBindings(DEVICETYPE_JOYSTICK);
+
+	for (pBinding = pBindings; pBinding; pBinding = pBinding->pNext)
+	{
+		if (!_stricmp(pBinding->strDeviceName, "##gamepad") && pBinding->pActionHead)
+			bBound = true;
+	}
+
+	if (pBindings)
+		g_pLTClient->FreeDeviceBindings(pBindings);
+
+	if (!bBound)
+		P7Pad_ApplyDefaultBindings();
+}
+#endif
+
 void P7Pad_Update(float fFrameTime)
 {
 	WORD wPressed;
@@ -272,6 +327,12 @@ void P7Pad_Update(float fFrameTime)
 
 	if (!s_bPad)
 		memset(&s_Pad, 0, sizeof(s_Pad));
+
+#ifdef NOLF_NATIVE
+	plat_SetInPlay(InPlay());
+	if (s_bPad)
+		P7Pad_FirstUse();
+#endif
 
 	wPressed       = s_Pad.wButtons & ~s_wPrevButtons;
 	s_wPrevButtons = s_Pad.wButtons;

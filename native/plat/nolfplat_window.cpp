@@ -11,6 +11,7 @@
 // at (plat_SetDrawSize).
 
 #include "nolfplat.h"
+#include "nolfplat_pad.h"
 
 #include <SDL.h>
 #include <SDL_syswm.h>
@@ -70,8 +71,12 @@ static void plat_InitSDL()
     // calls GLES functions directly)
     SDL_SetHint(SDL_HINT_OPENGL_ES_DRIVER, "1");
     SDL_SetHint(SDL_HINT_VIDEO_X11_FORCE_EGL, "1");
+    // fingers come as themselves (nolfplat_pad.cpp), not as a mouse
+    SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
+    SDL_SetHint(SDL_HINT_ANDROID_TRAP_BACK_BUTTON, "1");
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_GAMECONTROLLER | SDL_INIT_TIMER) < 0)
         plat_Log("nolf: SDL_Init: %s", SDL_GetError());
+    plat_InitPad();
 }
 
 // SDL's window coordinates to the game's (the frame is drawn at the draw
@@ -135,7 +140,9 @@ HWND CreateWindowEx(DWORD, LPCSTR pClass, LPCSTR pTitle, DWORD dwStyle, int x, i
     }
     if (!s_pMain)
         s_pMain = pw;
+#ifndef __ANDROID__                     // (it brings up the keyboard)
     SDL_StartTextInput();
+#endif
     return (HWND)pw;
 }
 
@@ -387,9 +394,24 @@ static WPARAM plat_MouseKeys()
     return k;
 }
 
+void plat_FingerMouse(int wx, int wy, int nButton)
+{
+    int x, y;
+    plat_ToDraw(wx, wy, &x, &y);
+    s_LastMouse.x = x;
+    s_LastMouse.y = y;
+    if (nButton)
+        s_nButtons = nButton > 0 ? SDL_BUTTON_LMASK : 0;
+    plat_Post(WM_MOUSEMOVE, plat_MouseKeys(), plat_MouseLParam(x, y));
+    if (nButton)
+        plat_Post(nButton > 0 ? WM_LBUTTONDOWN : WM_LBUTTONUP, plat_MouseKeys(), plat_MouseLParam(x, y));
+}
+
 // One SDL event as the messages Windows would have sent.
 static void plat_Translate(const SDL_Event& e)
 {
+    if (plat_MouseIsFinger() && e.type >= SDL_MOUSEMOTION && e.type <= SDL_MOUSEWHEEL)
+        return;
     switch (e.type)
     {
     case SDL_QUIT:
@@ -913,6 +935,8 @@ BOOL SetCursorPos(int x, int y)
 {
     s_LastMouse.x = x;
     s_LastMouse.y = y;
+    if (plat_MouseIsFinger())
+        return TRUE;
     if (!s_pMain || !s_pMain->pSDL || !(SDL_GetWindowFlags(s_pMain->pSDL) & SDL_WINDOW_INPUT_FOCUS))
         return TRUE;
     int ww, wh;

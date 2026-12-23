@@ -260,8 +260,24 @@ static const char* plat_NativeModule(const std::string& base)
     return NULL;
 }
 
+// The controller (nolfplat_pad.cpp)
+extern "C" DWORD plat_XInputGetState(DWORD nUser, void* pState);
+static void* plat_XInput(const char* pProc)
+{
+    if (strcmp(pProc, "XInputGetState"))
+        return NULL;
+#ifdef __LP64__
+    extern uint32_t bridge_XInput();
+    return (void*)(uintptr_t)bridge_XInput();
+#else
+    return (void*)plat_XInputGetState;
+#endif
+}
+
 static PlatModule* plat_Load(const char* pName)
 {
+    if (plat_Builtins().empty())
+        plat_RegisterModule("xinput1_4.dll", plat_XInput);
     std::string base = plat_BaseLower(pName);
     std::lock_guard<std::mutex> lock(s_ModLock);
     std::map<std::string, PlatModule*>::iterator it = s_Modules.find(base);

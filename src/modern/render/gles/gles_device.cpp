@@ -40,6 +40,7 @@
 #ifdef NOLF_SDL
 #include <SDL.h>
 SDL_Window* plat_SDLWindow();           // native/plat
+#include "../../../../native/plat/nolfplat_pad.h"
 static SDL_GLContext s_SDLContext;
 #endif
 #include <math.h>
@@ -194,8 +195,14 @@ static bool gu_CreateTargets(int nSamples)
     return true;
 }
 
+#ifdef NOLF_SDL
+static GLuint s_nOverlayProgram;
+#endif
 static void gu_DestroyContext(void)
 {
+#ifdef NOLF_SDL
+    s_nOverlayProgram = 0;              // goes with the context
+#endif
 #ifdef NOLF_SDL
     if (s_SDLContext)
     {
@@ -989,6 +996,64 @@ void rd_DestroyDevice(void)
 }
 
 // The front copy onto the window, scaled to fit with its proportions kept.
+#ifdef NOLF_SDL
+// The platform layer's touch controls, straight onto the window. What the
+// rest of this file believes is set is put back.
+static void gu_DrawOverlay(int w, int h)
+{
+    const PlatOverlayVertex* v;
+    int n = plat_TouchOverlay(w, h, &v);
+    if (!n)
+        return;
+    GLint nProgram, nVAO, nVBO, vp[4], bs, bd, as, ad;
+    glGetIntegerv(GL_CURRENT_PROGRAM, &nProgram);
+    glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &nVAO);
+    glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &nVBO);
+    glGetIntegerv(GL_VIEWPORT, vp);
+    glGetIntegerv(GL_BLEND_SRC_RGB, &bs), glGetIntegerv(GL_BLEND_DST_RGB, &bd);
+    glGetIntegerv(GL_BLEND_SRC_ALPHA, &as), glGetIntegerv(GL_BLEND_DST_ALPHA, &ad);
+    GLboolean bBlend = glIsEnabled(GL_BLEND), bDepth = glIsEnabled(GL_DEPTH_TEST), bCull = glIsEnabled(GL_CULL_FACE);
+    static GLuint s_nVAO2, s_nVBO2;
+    if (!s_nOverlayProgram)
+    {
+        GLuint vs = gu_Compile(GL_VERTEX_SHADER, "#version 300 es\nlayout(location=0) in vec3 p; out float a;\n"
+                               "void main() { gl_Position = vec4(p.xy, 0.0, 1.0); a = p.z; }\n");
+        GLuint fs = gu_Compile(GL_FRAGMENT_SHADER, "#version 300 es\nprecision mediump float; in float a;\n"
+                               "out vec4 c; void main() { c = vec4(1.0, 1.0, 1.0, a); }\n");
+        s_nOverlayProgram = glCreateProgram();
+        glAttachShader(s_nOverlayProgram, vs);
+        glAttachShader(s_nOverlayProgram, fs);
+        glLinkProgram(s_nOverlayProgram);
+        glDeleteShader(vs);
+        glDeleteShader(fs);
+        glGenVertexArrays(1, &s_nVAO2);
+        glGenBuffers(1, &s_nVBO2);
+        glBindVertexArray(s_nVAO2);
+        glBindBuffer(GL_ARRAY_BUFFER, s_nVBO2);
+        glEnableVertexAttribArray(0);
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(PlatOverlayVertex), NULL);
+    }
+    glUseProgram(s_nOverlayProgram);
+    glBindVertexArray(s_nVAO2);
+    glBindBuffer(GL_ARRAY_BUFFER, s_nVBO2);
+    glBufferData(GL_ARRAY_BUFFER, n * sizeof(*v), v, GL_STREAM_DRAW);
+    glViewport(0, 0, w, h);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_CULL_FACE);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDrawArrays(GL_TRIANGLES, 0, n);
+    if (!bBlend) glDisable(GL_BLEND);
+    if (bDepth) glEnable(GL_DEPTH_TEST);
+    if (bCull) glEnable(GL_CULL_FACE);
+    glBlendFuncSeparate(bs, bd, as, ad);
+    glViewport(vp[0], vp[1], vp[2], vp[3]);
+    glUseProgram(nProgram);
+    glBindVertexArray(nVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, nVBO);
+}
+#endif
+
 void rd_Present(void)
 {
     if (s_eglContext == EGL_NO_CONTEXT)
@@ -1023,6 +1088,7 @@ void rd_Present(void)
     glBlitFramebuffer(0, 0, s_nWidth, s_nHeight, x, y, x + nW, y + nH, GL_COLOR_BUFFER_BIT,
                       nW == s_nWidth && nH == s_nHeight ? GL_NEAREST : GL_LINEAR);
 #ifdef NOLF_SDL
+    gu_DrawOverlay(nWinW, nWinH);
     SDL_GL_SwapWindow(plat_SDLWindow());
 #else
     eglSwapBuffers(s_eglDisplay, s_eglSurface);
