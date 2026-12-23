@@ -125,6 +125,9 @@ set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -m32")
 set(CMAKE_CXX_STANDARD 98)
 set(CMAKE_CXX_EXTENSIONS ON)
 add_compile_options(${NOLF_COMMON})
+# (a Windows drive under WSL, and Android's storage, have files whose numbers
+# do not fit the narrow stat and readdir, which fail with EOVERFLOW)
+add_compile_definitions(_FILE_OFFSET_BITS=64)
 add_compile_definitions(NOLF_NATIVE NDEBUG NO_PRAGMA_LIBS NOLFSRC_MODERN)
 include_directories(BEFORE SYSTEM ${NATIVE}/include)
 
