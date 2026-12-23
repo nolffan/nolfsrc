@@ -1059,6 +1059,12 @@ __declspec(dllimport) void* __stdcall CreateEventA(void* lpEventAttributes, int 
 unsigned long __cdecl _beginthread(void (__cdecl* pStartAddress)(void*),
                                    unsigned int nStackSize, void* pArgList);
 }
+#ifdef NOLF_NATIVE
+// native/emit/dmusic.cpp: DirectMusic, where there is no Windows to have it
+extern "C" long __stdcall dm_CoCreateInstance(const DMGUID& rclsid, void* pUnkOuter, uint32 dwClsContext, const DMGUID& riid,
+                                   void** ppv);
+#define CoCreateInstance dm_CoCreateInstance
+#endif
 
 // 0x0043f520, clientmusic.cpp: the notification thread Init starts.
 void __cdecl dm_NotificationThread(void* pParam);

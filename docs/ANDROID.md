@@ -62,7 +62,7 @@ platform changes.
   replaced by the SDL window.
 - **Sound.** The Miles calls the engine makes, on a small mixer of the
   platform layer's own over SDL (`native/plat/nolfplat_miles.cpp`), with
-  minimp3 (public domain) for the voices: no Zig, and no GPL in an app. **Music** starts as silence (see M5).
+  minimp3 (public domain) for the voices: no Zig, and no GPL in an app. **Music**: see M5.
 - **Movies.** The modern build's FFmpeg Bink player (`src/modern/binkw32`)
   built natively.
 
@@ -130,16 +130,21 @@ phone.
 
 ### M5. Music
 
-The game's music is DirectMusic (styles, bands and segments that change
-with the action), and no open-source player plays it correctly. Two ways:
+The game's music is DirectMusic: no recordings, but segments, styles, bands
+and DLS instruments that DirectMusic composes and plays as the action
+changes. No open-source player plays that, so there is one here:
 
-1. **Pre-rendered** (first): render each mood of each music set to Ogg on
-   a PC with Microsoft's DirectMusic (the modern build already carries it
-   for Wine), and switch between them on the game's mood changes with
-   crossfades. Loses DirectMusic's composed transitions.
-2. **A DirectMusic player**: segments, styles, patterns, bands and the DLS
-   instruments, on TinySoundFont (already in OpenMiles). Faithful, and a
-   large project of its own.
+* `native/plat/nolfplat_music.cpp` reads the files and is the composer (the
+  patterns of a groove level, a variation of each part picked by chance,
+  chords, mutes, tempo, motifs over the music, changes on the beat or the
+  measure), the DLS level 1 synthesizer and the reverb.
+* `native/emit/dmusic.cpp` stands in for DirectMusic's objects, so the
+  engine's music manager runs as it is.
+
+What the game's files do not use is left out (embellishments, inversions,
+sequence tracks). `NOLF_MUSICLOG=1` tells what is played and when;
+`native/tests/music.cpp` plays a theme to a .wav file without the game. It
+was checked by its files' own rules, not yet side by side with Microsoft's.
 
 ## State
 
@@ -148,10 +153,11 @@ with the action), and no open-source player plays it correctly. Two ways:
 | OpenGL ES 3 backend for the renderer core (`src/modern/render/gles/gles_device.cpp`) | **done, tested off-device**: all of `rdev.h`. Fixed-function state kept by the backend and drawn with generated shaders, one per combination in use (up to four texture units with modulate/replace/combine, alpha test, linear fog); BGRA/RGBA/RGB/5:6:5 uploads converted to what GLES takes; push/pop of state; matrix stacks; multisampled antialiasing; screen reads from the back or the last presented frame. Depth clamping with `EXT_depth_clamp`, or in the shader without it; `rd_NearDepth` in the vertex shader, exact by 1/w and drawn once (`opengl.ren` draws such batches twice). Draws at the engine's mode and scales to the screen. `gles/run_test.sh`: 24 pixel checks, single-sampled and 4x, with and without the driver's depth clamp, all pass on Mesa's llvmpipe (OpenGL ES 3.2). Builds without warnings for arm64 |
 | `mrplatform.h` on Android (`gles/android_platform.cpp`) | done: the mode list from the screen's size, no mode switching |
 | M2: 64-bit (`native/host/`, `native/tools/ir32.py`) | **plays** on x86-64: menus, cutscenes, sound, saves (32-bit ones load too), and a short run of every one of the 65 single-player worlds without a crash. **The ARM64 build runs** the menus and mission 2's opening under emulation; not yet on a phone |
-| M1: native Linux, 32-bit (`native/`) | **plays**: menus, cutscenes, saves, and a short run (load, walk, shoot) of every one of the 65 single-player worlds without a crash, with sound; no music, movies or controller yet. The engine, CShell and Object compiled with clang to Microsoft's C++ ABI in ELF objects (class layouts and vtable slots as the reconstruction has them; `native/README.md`), linked by the reconstruction's own lists (`native/tools/mklink.py`); the platform layer on SDL2 (`native/plat/`: files, threads, modules, window and input, DirectInput, Miles' samples, streams and filters on a mixer of its own, no DirectMusic); the renderer on the GLES backend. Next: movies; how to try it: `native/TESTING.md` |
+| M1: native Linux, 32-bit (`native/`) | **plays**: menus, cutscenes, saves, and a short run (load, walk, shoot) of every one of the 65 single-player worlds without a crash, with sound, music and controllers; no movies yet. The engine, CShell and Object compiled with clang to Microsoft's C++ ABI in ELF objects (class layouts and vtable slots as the reconstruction has them; `native/README.md`), linked by the reconstruction's own lists (`native/tools/mklink.py`); the platform layer on SDL2 (`native/plat/`: files, threads, modules, window and input, DirectInput, Miles' samples, streams and filters on a mixer of its own, the music: M5); the renderer on the GLES backend. Next: movies; how to try it: `native/TESTING.md` |
 | M1: the engine | **compiles**: all 125 of `lithtech.exe`'s sources |
-| M3: the Android app (`native/android/`) | **runs in Android 13's emulator** (x86-64, no acceleration): the start screen that finds the game's folder, the menus, a mission's opening, touch controls, sound, leaving and coming back. The arm64 app is built from the same sources; not yet run on a device. Controllers go through SDL into the game's own controller support (`native/plat/nolfplat_pad.cpp`), and so do the touch controls. First devices: AYN Thor (Snapdragon 8 Gen 2, Android 13), AYN Odin 3 (8 Elite, Android 15) |
-| Everything else | M1 to M5 above |
+| M3: the Android app (`native/android/`) | **runs in Android 13's emulator** (x86-64, no acceleration): the start screen that finds the game's folder, the menus, a mission's opening, touch controls, sound, leaving and coming back. The arm64 app is built from the same sources; **launches and plays on an AYN Thor**. Controllers go through SDL into the game's own controller support (`native/plat/nolfplat_pad.cpp`), and so do the touch controls. First devices: AYN Thor (Snapdragon 8 Gen 2, Android 13), AYN Odin 3 (8 Elite, Android 15) |
+| M5: music (`native/plat/nolfplat_music.cpp`) | **plays**: all six themes, every intensity, transitions and motifs, the jukebox |
+| Everything else | M1 to M4 above |
 
 ## Building and testing what exists
 

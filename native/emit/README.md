@@ -11,6 +11,8 @@ under its own name, and here nothing does, so these files make it emit them:
 - `<source>.cpp`: a translation unit compiled in place of the engine source
   of that name, which includes it and then instantiates what needs a type
   defined only in that file.
+- `dmusic.cpp`: not for the aliases: DirectMusic's objects, over the
+  platform layer's music player (`plat/nolfplat_music.cpp`).
 
 `native/tools/mklink.py` lists anything still left over in
 `out/native/link/engine/report.txt`.

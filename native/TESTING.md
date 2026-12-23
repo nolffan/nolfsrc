@@ -7,8 +7,8 @@ to 6). The 64-bit one is what becomes the Android version, and needs no
 or Windows 10 with WSLg), which shows Linux windows on the desktop.
 
 What to expect at this stage: the menus, the cutscenes and the levels run,
-with keyboard, mouse and sound. **No music and no movies yet** (the logos
-at the start are movies), and no controller.
+with keyboard, mouse, controllers, sound and music. **No movies yet** (the
+logos at the start are movies).
 
 ## 1. Linux or WSL 2
 

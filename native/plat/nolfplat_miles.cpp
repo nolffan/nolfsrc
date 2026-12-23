@@ -15,6 +15,7 @@
 // a lock in some of its error paths.
 
 #include "nolfplat.h"
+#include "nolfplat_music.h"
 
 #include <SDL.h>
 
@@ -727,12 +728,15 @@ static void SDLCALL Mix(void*, Uint8* pOut, int nBytes)
         for (std::set<Voice*>::iterator it = s_Voices.begin(); it != s_Voices.end(); ++it)
             if ((*it)->nStatus == SMP_PLAYING)
                 MixVoice(*it, &mix[0], &tmp[0], nFrames);
-        g = s_nMaster / 127.0f * 32767;
+        g = s_nMaster / 127.0f;
     }
+    for (int i = 0; i < nFrames * 2; i++)
+        mix[i] *= g;
+    mus_Mix(&mix[0], nFrames, s_nOutRate);  // (the sounds' volume is not the music's)
     int16_t* p = (int16_t*)pOut;
     for (int i = 0; i < nFrames * 2; i++)
     {
-        float x = mix[i] * g;
+        float x = mix[i] * 32767;
         p[i] = (int16_t)(x > 32767 ? 32767 : x < -32768 ? -32768 : x);
     }
 }
