@@ -768,6 +768,11 @@ HSURFACE CInterfaceResMgr::CreateSurfaceFromString(CLTGUIFont *pFont, HSTRING hS
 	rect.bottom = sz.y+extraPixelsY;
 
     HSURFACE hSurf  = g_pLTClient->CreateSurface(sz.x+extraPixelsX,sz.y+extraPixelsY);
+#ifdef NOLFSRC_MODERN
+	// M-P5-33: an empty string has no size, and the engine makes no
+	// surface for it; there is then nothing to fill or draw
+	if (!hSurf) return LTNULL;
+#endif
     g_pLTClient->FillRect(hSurf,&rect,hBackColor);
 	if (nWidth > 0)
 		pFont->DrawFormat(hString, hSurf,extraPixelsX/2,extraPixelsY/2,nWidth,kWhite);

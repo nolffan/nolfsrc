@@ -37,6 +37,59 @@ LTBOOL CLTGUIFont::Init(ILTClient *pClientDE, LITHFONTCREATESTRUCT *lfCS)
 	return (m_pLithFont != LTNULL);
 }
 
+#ifdef NOLFSRC_MODERN
+// M-P5-33: the retail two-pass draw (a mask pass, then the text added in its
+// colour), but the optimized-2D blend and colour are set only when the text
+// goes to the screen. They have an effect only on a blit to the screen; a
+// draw into an off-screen surface (CInterfaceResMgr::CreateSurfaceFromString,
+// the HUD's text surfaces) is a copy that does not use them. Such a draw is
+// mostly done outside a Start3D/End3D block, where the engine refuses the
+// two calls and logs "SetOptimized2DBlend returned 75" (LT_NOTIN3D) for each.
+static void P5DrawBlended(ILTClient *pClient, LithFont *pFont, HSURFACE hDest, char *szString,
+						  LITHFONTDRAWDATA *pDD, int x, int y, HLTCOLOR color)
+{
+	if (pFont->IsChromaKeyed() || pFont->IsSystemFont())
+	{
+		pFont->Draw(hDest, szString, pDD, x, y);
+		return;
+	}
+
+	LTBOOL bScreen = (hDest == pClient->GetScreenSurface());
+
+	if (color == SETRGB(255, 255, 255))
+	{
+		if (bScreen)
+			pClient->SetOptimized2DBlend(LTSURFACEBLEND_ADD);
+		pFont->Draw(hDest, szString, pDD, x, y);
+	}
+	else if (color == LTNULL)
+	{
+		if (bScreen)
+			pClient->SetOptimized2DBlend(LTSURFACEBLEND_MASK);
+		pFont->Draw(hDest, szString, pDD, x, y);
+	}
+	else
+	{
+		if (bScreen)
+			pClient->SetOptimized2DBlend(LTSURFACEBLEND_MASK);
+		pFont->Draw(hDest, szString, pDD, x, y);
+
+		if (bScreen)
+		{
+			pClient->SetOptimized2DBlend(LTSURFACEBLEND_ADD);
+			pClient->SetOptimized2DColor(color);
+		}
+		pFont->Draw(hDest, szString, pDD, x, y, LTNULL);
+	}
+
+	if (bScreen)
+	{
+		pClient->SetOptimized2DBlend(LTSURFACEBLEND_ALPHA);
+		pClient->SetOptimized2DColor(SETRGB(255, 255, 255));
+	}
+}
+#endif
+
 // Termination
 void CLTGUIFont::Term()
 {
@@ -70,6 +123,9 @@ void CLTGUIFont::Draw(char *szString, HSURFACE hDest, int x, int y, int justify,
 		break;
 	}
 
+#ifdef NOLFSRC_MODERN
+	P5DrawBlended(m_pClientDE, m_pLithFont, hDest, szString, &dd, x, y, color);
+#else
 	if (!m_pLithFont->IsChromaKeyed() && !m_pLithFont->IsSystemFont())
 	{
 		if (color == SETRGB(255, 255, 255))
@@ -99,6 +155,7 @@ void CLTGUIFont::Draw(char *szString, HSURFACE hDest, int x, int y, int justify,
 	{
 		m_pLithFont->Draw(hDest, szString, &dd, x, y);
 	}
+#endif
 }
 
 void CLTGUIFont::Draw(HSTRING hString, HSURFACE hDest, int x, int y, int justify, HLTCOLOR color)
@@ -122,6 +179,9 @@ void CLTGUIFont::DrawFormat(char *szString, HSURFACE hDest, int x, int y, int nW
 	dd.bForceFormat = LTTRUE;
 	dd.hColor = color;
 
+#ifdef NOLFSRC_MODERN
+	P5DrawBlended(m_pClientDE, m_pLithFont, hDest, szString, &dd, x, y, color);
+#else
 	if (!m_pLithFont->IsChromaKeyed() && !m_pLithFont->IsSystemFont())
 	{
 		if (color == SETRGB(255, 255, 255))
@@ -151,6 +211,7 @@ void CLTGUIFont::DrawFormat(char *szString, HSURFACE hDest, int x, int y, int nW
 	{
 		m_pLithFont->Draw(hDest, szString, &dd, x, y);
 	}
+#endif
 }
 
 void CLTGUIFont::DrawFormat(HSTRING hString, HSURFACE hDest, int x, int y, int nWidth, HLTCOLOR color)

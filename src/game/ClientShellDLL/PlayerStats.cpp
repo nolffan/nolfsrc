@@ -1685,6 +1685,12 @@ void CPlayerStats::UpdatePlayerAmmo()
         m_bAmmoTypeChanged = LTFALSE;
 	}
 
+#ifdef NOLFSRC_MODERN
+	// M-P5-33: a melee weapon (the bare hands) gets no ammo surface
+	// (UpdateAmmoSurfaces), so there is none to draw the ammo into
+	if (!m_hHUDAmmo) return;
+#endif
+
 	// Clear the surfaces...
 
     HLTCOLOR hTransColor = kTransBlack;

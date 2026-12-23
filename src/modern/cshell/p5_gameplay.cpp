@@ -290,6 +290,23 @@ void P5_OnWorldStarted()
 	P5_SetCrouchToggle(s_bCrouchToggled);
 }
 
+// M-P5-33
+static LTBOOL s_bExitLevelDue = LTFALSE;
+
+void P5_ExitLevelAfterFrame()
+{
+	s_bExitLevelDue = LTTRUE;
+}
+
+void P5_ExitLevelIfDue()
+{
+	if (!s_bExitLevelDue)
+		return;
+
+	s_bExitLevelDue = LTFALSE;
+	g_pGameClientShell->ExitLevel();
+}
+
 void P5_UpdateCrouchToggle()
 {
 	CMoveMgr* pMove;

@@ -575,8 +575,14 @@ LTBOOL CLoadingScreen::Show(LTBOOL bRun)
 	g_pGameClientShell->SetFarZ(10000);
 	WriteConsoleInt("FogEnable", 0);
 
+#ifdef NOLFSRC_MODERN
+	// M-P5-33: no EndOptimized2D here. It was for a level exit from inside
+	// the frame's 3D block (the screen fade), which the modern build does
+	// after the block; outside a block the call only logs LT_NOTIN3D.
+#else
 	// Make sure we're not in optimized 2D mode (happens sometimes...)
 	g_pLTClient->EndOptimized2D();
+#endif
 
 	
 	// Go into the right state..

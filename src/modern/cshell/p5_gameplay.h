@@ -55,4 +55,12 @@ int			P5_RememberedAmmo(uint8 nWeaponId);
 // down a ladder, a vehicle's brake) or the player is dead.
 void		P5_UpdateCrouchToggle();
 
+// M-P5-33: the level exit at the end of a screen fade. The fade ends in
+// CInterfaceMgr::Draw, inside the frame's Start3D/End3D block, and the exit
+// loads the next level (and shows the loading screen, which starts its own
+// block). P5_ExitLevelAfterFrame asks for the exit; P5_ExitLevelIfDue does
+// it, and is called where no block is open.
+void		P5_ExitLevelAfterFrame();
+void		P5_ExitLevelIfDue();
+
 #endif // __P5_GAMEPLAY_H__
