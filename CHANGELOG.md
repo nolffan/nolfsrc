@@ -12,6 +12,12 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **Cate moves again in the main menu after a game.** When the player
+  went back to the main menu from a game (the Escape menu, then Main
+  menu), Cate stood still (issue #84). The game is paused in the menus,
+  and a change for characters after a pause (M-P1-36) also stopped the
+  menu's own models. Now it stops only the characters and objects of the
+  game world. (M-P1-36)
 - **Fixes for some crashes and incorrect values in the game code.**
   StenApp gave a list of these bugs (issue #77). Now: a plasma surface
   (PolyGrid) that is wider than it is high does not write past its memory;
