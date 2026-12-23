@@ -104,6 +104,7 @@ in.
 * [Arrays freed with `delete` or `dfree`](#arrays-freed-with-delete-or-dfree)
 * [Game strings and menu controls that are not freed](#game-strings-and-menu-controls-that-are-not-freed) (M-P5-30)
 * [A sound that the game killed is reported as unfreed](#a-sound-that-the-game-killed-is-reported-as-unfreed) (M-P5-30)
+* [A light with no light animation gives two errors in each frame](#a-light-with-no-light-animation-gives-two-errors-in-each-frame) (M-P5-32)
 
 Every entry names the retail address it was read from, the binary, and the
 file that reproduces it. An entry is listed only once its function is
@@ -1930,6 +1931,45 @@ void or a value passes the engine's pending shutdown-message buffer (the one
 `ci_Shutdown` hands to `ci_ShutdownWithMessage`). It is empty in practice; if
 a shutdown message were ever pending, all twenty-nine of those errors would
 quote it.
+
+### A light with no light animation gives two errors in each frame
+`CLightFX::CreateObject`, `CLightFX::Update` (CShell.dll) · `src/game/ClientShellDLL/LightFX.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, M-P5-32, refs issue
+> #81): `CLightFX` does not call `GetLightAnimInfo` and
+> `SetLightAnimInfo` when its handle is `INVALID_LIGHT_ANIM`. The release
+> build keeps the retail calls.
+
+`CLightFX` is the client's dynamic light. A light can have a light
+animation (a lightmap animation that the preprocessor made), and then
+`CLightFX` sends its radius and colour to the animation through the
+engine's `ILTLightAnim`. A light with no animation has the handle
+`INVALID_LIGHT_ANIM` (0xFFFFFFFF). The fire effect (`CFireFX`, the light
+of a `Fire` object with `CreateLight`) always makes its light with this
+handle. A `ClientLightFX` whose animation the server does not find also
+gets it.
+
+`CreateObject` (one time) and `Update` (in each frame) call
+`GetLightAnimInfo` and `SetLightAnimInfo` with the handle and do not
+examine it first. The engine (`ClientLightAnimLT`, `lithtech.exe`
+`0x00406580` and `0x00404af0`) refuses the handle, which is not less than
+the number of light animations, and with `DebugLevel` 2 or more writes
+these two lines to `error.log`:
+
+```
+LT ERROR: ClientLightAnimLT::GetLightAnimInfo returned LT_INVALIDPARAMS ( )
+LT ERROR: ClientLightAnimLT::SetLightAnimInfo returned LT_INVALIDPARAMS ( )
+```
+
+Thus each fire with a light gives two lines in each frame. Nothing else
+occurs: the engine changes nothing, and `CLightFX` sets the radius and
+the colour of its light object itself. The destructor of `CLightFX`
+already examines the handle before it makes the same two calls. This does
+not depend on the renderer. Fires with a light are in seven
+single-player worlds (M01S04, M05S01, M05S02, M05S05, M07S01, M08S02,
+M09S03) and in two multiplayer worlds (Treetop Assault, Ruins). In
+M07S01, with the opening cinematic skipped and 30 s of play, the legacy
+build wrote about 1,580 of each line. Reported by StenApp (issue #81).
 
 ### An attachment whose child is not visible gives an error in each frame
 `0x00462080` `rs_ProcessAttachment`, `0x00434cd0` `SharedCommonLT::GetAttachments`, `0x00405cf0` `ClientCommonLT::GetAttachmentObjects` (lithtech.exe) · `src/engine/lithtech/clientrender.cpp`, `src/engine/server/sharedcommon.cpp`, `src/engine/lithtech/cltapi.cpp`

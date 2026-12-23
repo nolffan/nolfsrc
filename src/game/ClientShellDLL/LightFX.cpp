@@ -300,10 +300,24 @@ LTBOOL CLightFX::CreateObject(ILTClient *pClientDE)
 
 	if (m_hObject)
 	{
+#ifdef NOLFSRC_MODERN
+		// M-P5-32: a light with no light animation (INVALID_LIGHT_ANIM) has
+		// nothing to get or set. Retail called the engine anyway, which
+		// writes "ClientLightAnimLT::...Info returned LT_INVALIDPARAMS" to
+		// the log (DebugLevel 2 or more) and changes nothing. The radius
+		// and the colour of the light object are set as before.
+		if (m_hLightAnim != INVALID_LIGHT_ANIM)
+			m_pClientDE->GetLightAnimLT()->GetLightAnimInfo(m_hLightAnim, info);
+		UpdateLightRadius(info);
+		UpdateLightIntensity(info);
+		if (m_hLightAnim != INVALID_LIGHT_ANIM)
+			m_pClientDE->GetLightAnimLT()->SetLightAnimInfo(m_hLightAnim, info);
+#else
 		m_pClientDE->GetLightAnimLT()->GetLightAnimInfo(m_hLightAnim, info);
 		UpdateLightRadius(info);
 		UpdateLightIntensity(info);
 		m_pClientDE->GetLightAnimLT()->SetLightAnimInfo(m_hLightAnim, info);
+#endif
 	}
 
     return LTTRUE;
@@ -344,7 +358,14 @@ LTBOOL CLightFX::Update()
 
 	// Setup LightAnim info..
 	pLightAnimLT = m_pClientDE->GetLightAnimLT();
+#ifdef NOLFSRC_MODERN
+	// M-P5-32: see CreateObject. Retail did this for each light with no
+	// light animation in each frame.
+	if (m_hLightAnim != INVALID_LIGHT_ANIM)
+		pLightAnimLT->GetLightAnimInfo(m_hLightAnim, info);
+#else
 	pLightAnimLT->GetLightAnimInfo(m_hLightAnim, info);
+#endif
 
 	// Use our object's position.
 	m_pClientDE->GetObjectPos(m_hObject, &info.m_vLightPos);
@@ -375,7 +396,12 @@ LTBOOL CLightFX::Update()
 		dwFlags &= ~FLAG_VISIBLE;
 	}
 
+#ifdef NOLFSRC_MODERN
+	if (m_hLightAnim != INVALID_LIGHT_ANIM)
+		pLightAnimLT->SetLightAnimInfo(m_hLightAnim, info);
+#else
 	pLightAnimLT->SetLightAnimInfo(m_hLightAnim, info);
+#endif
 
 	m_pClientDE->SetObjectFlags(m_hObject, dwFlags);
     return LTTRUE;
