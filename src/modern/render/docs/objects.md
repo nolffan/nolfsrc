@@ -1499,6 +1499,12 @@ The layout comes from `__ct__8PolyGridFv` (Mac 0xca270), `pg_Init` (Mac 0x620),
 * `FLAG_ENVIRONMENTMAPONLY` (0x20) draws only the env-map pass. **INFERRED** from the
   flag's SDK comment and the two-pass shape; not traced instruction by instruction.
 * The radius for culling is `|(w/2*scale.x, 128*scale.y, h/2*scale.z)| + 1` (GetRadius).
+* A grid that passes the sphere test gets `FLAG_INTERNAL1` (0x40000000; PC d3d.ren
+  0x1005acfa), as a particle system does (2.2). The engine's next update clears it and
+  sets `FLAG_WASDRAWN` (0x10) (`src/engine/lithtech/csvis.cpp`). The game moves the grid's
+  heights only when `FLAG_WASDRAWN` is set (`CPolyGridFX::Update`).
+* The colours go through the second set of colour ramps (PC 0x1008d1bc..0x1008d3bc).
+  These are always 1:1: `Saturate` doubles only the first set (PC 0x1002d3f7).
 
 **Solid or translucent** (`r_DrawSolidPolyGrids` Mac 0x191080):
 * `objA == 255`: drawn immediately (solid pass).

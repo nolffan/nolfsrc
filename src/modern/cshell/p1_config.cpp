@@ -45,6 +45,7 @@ namespace
 	VarTrack	s_vtModPatchNum;
 	VarTrack	s_vtPauseWhenUnfocused;	// M-P1-34: read by the engine (clientwin.cpp)
 	VarTrack	s_vtScreenshotFormat;	// M-P0-08: read by the engine (clientwin.cpp)
+	VarTrack	s_vtPolyGrids;			// issue #74: read by CPolyGridFX (GameSettings.h)
 
 	// A variable read before OnEngineInitialized created it reads as its
 	// default.
@@ -192,6 +193,11 @@ void P1Config_InitVars()
 	s_vtModPatchNum.Init(g_pLTClient, "ModPatchNum", LTNULL, 0.0f);
 	s_vtPauseWhenUnfocused.Init(g_pLTClient, "PauseWhenUnfocused", LTNULL, 0.0f);
 	s_vtScreenshotFormat.Init(g_pLTClient, "ScreenshotFormat", "bmp", 0.0f);
+	// Issue #74: the poly grids (water, the credits' backdrop) move only
+	// while PolyGrids is 1, and no menu sets it. The disc's autoexec.cfg has
+	// "PolyGrids" "1"; the modern build's autoexec.cfg starts as
+	// defaults.cfg, which does not have it. A config without it gets 1.
+	s_vtPolyGrids.Init(g_pLTClient, "PolyGrids", LTNULL, 1.0f);
 	P7Pad_InitVars();
 
 	// M-P1-08: with surface optimisation off, text is drawn in black boxes,
