@@ -98,6 +98,7 @@ in.
 * [A teleported AI is at the teleport point's height for one tick, then at the floor](#a-teleported-ai-is-at-the-teleport-points-height-for-one-tick-then-at-the-floor) (M-P5-26)
 * [With another field of view at the start, the overlays have the wrong size](#with-another-field-of-view-at-the-start-the-overlays-have-the-wrong-size) (M-P1-37)
 * [The bare hands name sound files that are not in the game, and cache "Hands" as a texture](#the-bare-hands-name-sound-files-that-are-not-in-the-game-and-cache-hands-as-a-texture) (M-P5-28)
+* [Data names files that are not in the game, and two names have typing mistakes](#data-names-files-that-are-not-in-the-game-and-two-names-have-typing-mistakes) (M-P5-29)
 * [An attachment whose child is not visible gives an error in each frame](#an-attachment-whose-child-is-not-visible-gives-an-error-in-each-frame) (M-P0-09)
 * [Arrays freed with `delete` or `dfree`](#arrays-freed-with-delete-or-dfree)
 
@@ -857,11 +858,89 @@ place. But `WEAPON::Cache`, on the server, does not know it, and caches
 
 Other weapons also name sound files that are not in the game (for
 example `Guns\Snd\Lighter\dryfire.wav`). These are not part of this
-entry, and the modern build does not change them.
+entry. The next entry (M-P5-29) fixes them.
 
 Tested: a new game with `ErrorLog 1` and `DebugLevel 1`. The legacy
 build gives the five lines in T01S01. The modern build gives none of
 them.
+
+### Data names files that are not in the game, and two names have typing mistakes
+`WORLDS/*.dat` (level data), `ATTRIBUTES/WEAPONS.txt`, `SURFACE.txt`, `SERVERSND.txt`, `FX.txt` (attribute data) · `src/game/ObjectDLL/CachedFiles.cpp`, `ServerSoundMgr.cpp` (`CacheSounds`), `RotatingWorldModel.cpp` (`CacheFiles`)
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, MODERN.md M-P5-29,
+> refs issue #88): a door with `CloseSound` `Snd\Doors\0wood_c.wav` uses
+> `Snd\Doors\01wood_c.wav` (`Door.cpp`). Data recipes give the snow
+> surface's melee sounds the snow impact sounds, give the wood surface's
+> second motorcycle sound the first one, remove the German `Backup9`
+> entry and the sleep gas impact's three pixie dust effects, and set the
+> missing dry-fire and reload sounds to `""`. The pre-load list does not
+> have `electro1.wav`. The engine does not log an empty name
+> (`smgr.cpp`), and `CacheSounds` does not cache `"x"`. The release build
+> keeps the retail code and data.
+
+When a level starts, the server caches the files that the level and the
+game will use (`ILTServer::CacheFile`). For each name that it does not
+find, the engine writes `LT ERROR: ILTServer::CacheFile returned
+LT_NOTFOUND (<name>)` to `error.log` (with `ErrorLog 1` and `DebugLevel 1`
+or more). A player reported about 30 such names (issue #88). We examined
+each name against all the archives of the EU Game of the Year release
+(NOLF.REZ, NOLF2.REZ, NOLFGOTY.REZ, NOLFU003.REZ and the `*CRES*`
+archives), with no difference in case.
+
+Two names are typing mistakes. The correct file is in the game, but the
+game does not play it:
+
+* 1201 doors in 75 worlds (most of the single-player levels, the
+  training levels and some multiplayer maps; NOLF.REZ, NOLF2.REZ,
+  NOLFGOTY.REZ and NOLFU003.REZ) have `CloseSound` =
+  `Snd\Doors\0wood_c.wav`. The default of the property is
+  `Snd\Doors\01wood_c.wav` (`Door.cpp`), and the `OpenSound` of the same
+  doors is `Snd\Doors\01wood_o.wav`. `SND\DOORS\01WOOD_C.wav` is in
+  NOLF2.REZ; `0WOOD_C.wav` is not in any release. Thus these doors open
+  with a sound and close with no sound.
+* The snow surface (`[Surface16]`) gives `MeleeImpactSnd1` and `2` as
+  `Guns\Snd\impacts\hand\snow\impact1.wav` and `impact2.wav`. The
+  `IMPACTS\HAND` folder has only `FENCE`, `GEN`, `GLASS`, `METAL` and
+  `WOOD`. The snow impact sounds are in `GUNS\SND\IMPACTS\SNOW\` (the
+  bullet impact sounds of the same surface). Thus a melee hit on snow has
+  no sound.
+
+Other names are files that no release has. The data names a file that
+was not made, and the game plays or shows nothing in its place:
+
+* The wood surface's `MotorcycleSnd2` is `crosswood2.wav`. Only
+  `CROSSWOOD1.wav` is in the game. The game picks one of the two sounds
+  at random for each step of the motorcycle, thus half of the steps on
+  wood have no sound. The metal surfaces give `crossmetal1.wav` for the
+  two sounds.
+* `[Germanic]` `Backup9` in `SERVERSND.txt` is `Backup10.wav`. The game
+  has `BACKUP1` to `BACKUP9` for the German voice. The game picks one of
+  the ten entries at random, thus one call in ten has no sound.
+* The sleep gas impact (`ImpactFX31` in `FX.txt`) shows three pixie dust
+  effects (`ScaleName7` to `ScaleName9`). Their sprites,
+  `SFX\Particle\Spr\PixieDust1.spr` to `3`, are not in the game, thus
+  these effects show nothing.
+* `WEAPONS.txt` gives dry-fire and reload sounds that are not in the game
+  to 19 weapons and gadgets: the crossbow, the speargun, the sunglasses,
+  the code decoder, the briefcases, the poodle, the zipcord, the barrette,
+  the lighter, the lipsticks, the perfumes and the decay. The bare hands
+  are the same type of mistake (see the previous entry).
+* `CachedFiles.cpp` (the pre-load list) has `Interfce\Snd\electro1.wav`.
+  The folder name has a typing mistake, but `Interface\Snd\electro1.wav`
+  is not in the game either.
+
+Two more names are not files at all:
+
+* An empty name. `RotatingWorldModel::ReadProp` makes a string from an
+  empty sound property, and `CacheFiles` caches it (see "Empty and
+  placeholder sound names fill the console with errors"). Other level
+  objects (`Trigger`, `SoundFX`, `Lock`, `KeyData`, `Spawner`,
+  `ScreenShake`, `ScaleSprite`) also do not check for an empty name.
+  M07S01 gives 8 of these lines.
+* `x`, the "no sound" entry of `SERVERSND.txt`. `CacheSounds` caches it.
+
+Tested: M07S01 in the modern build with `ErrorLog 1` and `DebugLevel 3`.
+Without the fix, `error.log` has 16 `CacheFile` lines; with it, none.
 
 ### Twelve worlds use a music theme that is not in the game
 `WORLDS/T01S03.dat` and 11 other worlds (NOLF.REZ, NOLFGOTY.REZ, level data) · `0x0043fcd0` (lithtech.exe) · `src/engine/lithtech/clientmusic.cpp` (`CLTDirectMusicMgr::InitLevel`)

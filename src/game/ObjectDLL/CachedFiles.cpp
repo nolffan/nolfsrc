@@ -40,7 +40,11 @@ char* g_pCachedSoundLocal[] =
 	"Interface\\Snd\\sleeploop1.wav",
 	"Interface\\Snd\\gasp1.wav",
 	"Interface\\Snd\\gasp1.wav",
+#ifndef NOLFSRC_MODERN
+	// M-P5-29 (issue #88): no release has electro1.wav, with this spelling
+	// of the folder or with "Interface". The modern build does not cache it.
 	"Interfce\\Snd\\electro1.wav",
+#endif
 	LTNULL, // Make sure last element is null
 };
 

@@ -5098,6 +5098,16 @@ LTRESULT sm_CacheFile(CServerMgr* pMgr, uint32 fileType, char* pFilename)
 	if (!pFilename)
 		RETURN_ERROR(1, "ILTServer::CacheFile", LT_ERROR);
 
+#ifdef NOLFSRC_MODERN
+	// M-P5-29 (issue #88): an empty name is "no file". Level objects make a
+	// string from an empty property (RotatingWorldModel's sounds, for
+	// example) and cache it without a check, and retail logged
+	// "CacheFile returned LT_NOTFOUND ()" for each. Give the same result
+	// without the log line.
+	if (!pFilename[0])
+		return LT_NOTFOUND;
+#endif
+
 	switch (fileType)
 	{
 		case FT_MODEL:
