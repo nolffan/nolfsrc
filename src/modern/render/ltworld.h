@@ -281,6 +281,12 @@ enum {
 #define FLAG_ENVIRONMENTMAP  0x20    // a model's: chrome
 #define FLAG_NOLIGHT         0x200
 #define FLAG_PORTALVISIBLE   0x400
+// "The renderer saw it": d3d.ren sets it on a particle system or a poly
+// grid that it draws. The engine's next update clears it and, if it was
+// set, sets FLAG_WASDRAWN (0x10) and moves the object on: the particles,
+// the sprite frame. The game updates a poly grid's heights only when
+// FLAG_WASDRAWN is set (PolyGridFX.cpp).
+#define FLAG_INTERNAL1       0x40000000
 
 // A light's own meanings of the same bits (OT_LIGHT).
 #define FLAG_SOLIDLIGHT          0x10   // unattenuated: the light's colour over its radius (FastLight)

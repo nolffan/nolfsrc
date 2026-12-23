@@ -103,6 +103,9 @@ void mr_DrawParticleSystem(LTObject* pObj)
 {
     if (!cvi(CV_DrawParticles))
         return;
+    // Seen (r_TestAndDrawPS, d3d.ren 0x10050900): the engine then moves
+    // the particles and the sprite frame at its next update.
+    pObj->m_Flags |= FLAG_INTERNAL1;
     const uint8_t* p = (const uint8_t*)pObj;
     const uint8_t* pHead = p + 0x1a8;
     const uint8_t* pFirst = rd<const uint8_t*>(p, 0x1a8 + 0x20);
@@ -179,6 +182,10 @@ void mr_DrawPolyGrid(LTObject* pObj)
     uint32_t w = rd<uint32_t>(p, 0x1f0), h = rd<uint32_t>(p, 0x1f4);
     if (!pData || !pIndices || w < 2 || h < 2 || w * h > 65000)
         return;
+    // Seen (d3d.ren 0x1005acfa): without it the game never moves the
+    // grid's heights (CPolyGridFX::Update), and the sprite stays on its
+    // first frame.
+    pObj->m_Flags |= FLAG_INTERNAL1;
 
     bool bTranslucent = pObj->m_ColorA != 255;
     MREffectState state(pObj, bTranslucent);
@@ -210,8 +217,10 @@ void mr_DrawPolyGrid(LTObject* pObj)
     const float* pColors = (const float*)(p + 0x1f8);
     bool bUnsigned = (pObj->m_Flags & FLAG_UNSIGNED) != 0;
     float fA = pObj->m_ColorA / 255.0f;
-    // The colours go through d3d.ren's colour ramps, which Saturate doubles.
-    float fRamp = cvi(CV_Saturate) ? 2.0f : 1.0f;
+    // The colours go through d3d.ren's second set of colour ramps
+    // (0x1008d1bc..0x1008d3bc), which are always 1:1. Saturate doubles only
+    // the first set (0x1008cebc), which the grids do not use (d3d.ren
+    // 0x1002d3f7): doubled, the grids were twice as bright.
 
     // The grid spans its scale times w by h, not w - 1 by h - 1: d3d.ren
     // scales the cell axes by Scale.x / (w - 1) * w and Scale.z / (h - 1) * h
@@ -248,7 +257,7 @@ void mr_DrawPolyGrid(LTObject* pObj)
         int nValue = bUnsigned ? (int)(uint8_t)pData[idx] - 128 : (int)pData[idx];
         int nColor = bUnsigned ? (int)(uint8_t)pData[idx] : (int)pData[idx] + 128;
         const float* c = &pColors[nColor * 4];
-        float a = c[3] * fA, r = c[0] * fRamp, gg = c[1] * fRamp, b = c[2] * fRamp;
+        float a = c[3] * fA, r = c[0], gg = c[1], b = c[2];
         rd_Color4ub((uint8_t)(r > 255 ? 255 : r < 0 ? 0 : r), (uint8_t)(gg > 255 ? 255 : gg < 0 ? 0 : gg),
                    (uint8_t)(b > 255 ? 255 : b < 0 ? 0 : b), (uint8_t)(a > 255 ? 255 : a < 0 ? 0 : a));
         float s = 0.0f, t = 0.0f;
