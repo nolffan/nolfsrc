@@ -256,6 +256,9 @@ void CFolderSummary::UpdateData()
     hTxt=g_pLTClient->FormatString(IDS_SUMMARY_FOUND,cur,total);
     pCtrl= AddTextItem(hTxt,LTNULL,0, LTTRUE, GetSmallFont());
     pCtrl->Enable(LTFALSE);
+#ifdef NOLFSRC_MODERN
+    g_pLTClient->FreeString(hTxt);	// fixed: string leak (RETAIL_BUGS.md)
+#endif
 
 
 

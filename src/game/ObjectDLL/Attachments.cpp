@@ -1620,6 +1620,9 @@ void CAttachmentPosition::Load(HMESSAGEREAD hRead)
 		m_pAttachment->Load(hRead);
 	}
 
+#ifdef NOLFSRC_MODERN
+	FREE_HSTRING(m_hstrAttachmentName);	// fixed: the constructor can make one (RETAIL_BUGS.md)
+#endif
 	LOAD_HSTRING(m_hstrAttachmentName);
 }
 

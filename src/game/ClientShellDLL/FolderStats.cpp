@@ -237,6 +237,9 @@ void CFolderStats::UpdateData()
         hTxt=g_pLTClient->FormatString(IDS_STAT_FOUND,cur);
         pCtrl= AddTextItem(hTxt,LTNULL,0, LTTRUE, GetSmallFont());
         pCtrl->Enable(LTFALSE);
+#ifdef NOLFSRC_MODERN
+        g_pLTClient->FreeString(hTxt);	// fixed: string leak (RETAIL_BUGS.md)
+#endif
 	}
 	if (cur || pMSummary->m_nMissionMaxIntel)
 		AddTextItem(IDS_VIEW_GALLERY,CMD_INTEL,IDS_HELP_VIEW_GALLERY, LTFALSE, GetSmallFont());

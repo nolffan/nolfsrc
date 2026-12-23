@@ -6480,8 +6480,15 @@ void sm_EndWorldD(CServerMgr* pMgr)
 		SoundInstance* pSound = (SoundInstance*)pCur->m_pData;
 		pCur = pCur->m_pNext;
 
+#ifdef NOLFSRC_MODERN
+		// fixed: a sound the game killed is not one it forgot to free; the
+		// next update would have freed it (RETAIL_BUGS.md)
+		if ((pSound->m_PlaySoundFlags & 0x10) && g_DebugLevel >= 3 &&
+			!pSound->m_bKill && ((CSoundFileView*)pSound)->m_pFile)
+#else
 		if ((pSound->m_PlaySoundFlags & 0x10) && g_DebugLevel >= 3 &&
 			((CSoundFileView*)pSound)->m_pFile)
+#endif
 		{
 			dsi_PrintFileName("Unfreed sound file (server) %s",
 				fs_GetFilename(&pMgr->m_FileMgr,

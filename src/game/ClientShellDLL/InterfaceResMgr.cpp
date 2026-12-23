@@ -782,16 +782,30 @@ HSURFACE CInterfaceResMgr::CreateSurfaceFromString(CLTGUIFont *pFont, int nStrin
 												int extraPixelsX, int extraPixelsY, int nWidth)
 {
     HSTRING hString = g_pLTClient->FormatString(nStringId);
+#ifdef NOLFSRC_MODERN
+	// fixed: free the string before the return, not after it (RETAIL_BUGS.md)
+	HSURFACE hSurf = CreateSurfaceFromString(pFont, hString, hBackColor, extraPixelsX, extraPixelsY, nWidth);
+    g_pLTClient->FreeString(hString);
+	return hSurf;
+#else
 	return CreateSurfaceFromString(pFont, hString, hBackColor, extraPixelsX, extraPixelsY, nWidth);
     g_pLTClient->FreeString(hString);
+#endif
 }
 
 HSURFACE CInterfaceResMgr::CreateSurfaceFromString(CLTGUIFont *pFont, char *lpszString, HLTCOLOR hBackColor,
 												int extraPixelsX, int extraPixelsY, int nWidth)
 {
     HSTRING hString = g_pLTClient->CreateString(lpszString);
+#ifdef NOLFSRC_MODERN
+	// fixed: free the string before the return, not after it (RETAIL_BUGS.md)
+	HSURFACE hSurf = CreateSurfaceFromString(pFont, hString, hBackColor, extraPixelsX, extraPixelsY, nWidth);
+    g_pLTClient->FreeString(hString);
+	return hSurf;
+#else
 	return CreateSurfaceFromString(pFont, hString, hBackColor, extraPixelsX, extraPixelsY, nWidth);
     g_pLTClient->FreeString(hString);
+#endif
 }
 
 

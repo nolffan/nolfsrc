@@ -110,7 +110,10 @@ void CFolderMain::OnFocus(LTBOOL bFocus)
 
 CLTGUITextItemCtrl* CFolderMain::AddLink(int stringID, uint32 commandID, int helpID, int xpos, int ypos)
 {
+#ifndef NOLFSRC_MODERN
+	// fixed: the modern build does not make this unused string (RETAIL_BUGS.md)
     HSTRING hTxt=g_pLTClient->FormatString(stringID);
+#endif
 	CLTGUITextItemCtrl* pCtrl= CreateTextItem(stringID,commandID,helpID);
 
     LTIntPt pos(xpos ,ypos);

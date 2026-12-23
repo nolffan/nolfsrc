@@ -448,6 +448,9 @@ void WorldProperties::ReadProps()
         for(uint32 i=0; i < MAX_TIME_RAMPS; i++)
 		{
 			pRamp = g_pGameServerShell->GetTimeRamp(i);
+#ifdef NOLFSRC_MODERN
+			pRamp->FreeStrings();	// fixed: the last world's strings leaked (RETAIL_BUGS.md)
+#endif
 
 			sprintf(buf, "RampTime%d", i);
             if (g_pLTServer->GetPropGeneric(buf, &genProp) == LT_OK)

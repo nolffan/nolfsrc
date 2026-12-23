@@ -122,6 +122,15 @@ extern char c_szNoReaction[];
 
 //#define NUKE_REACTIONS 1
 
+// The alignment classes' constructors replace the template name that the
+// base class's constructor made (AI_Hero makes "Hero", AI_BAD_Hero then makes
+// "AI_BAD_Hero"). Retail does not free the first string.
+#ifdef NOLFSRC_MODERN
+#define FREE_BASE_ATTRIBUTE_TEMPLATE() FREE_HSTRING(m_hstrAttributeTemplate)	// fixed: string leak (RETAIL_BUGS.md)
+#else
+#define FREE_BASE_ATTRIBUTE_TEMPLATE()
+#endif
+
 #define IMPLEMENT_ALIGNMENTS(ai) \
 	IMPLEMENT_ALIGNMENT(ai, BAD) \
 	IMPLEMENT_ALIGNMENT(ai, GOOD) \
@@ -136,6 +145,7 @@ AI_##alignment##_##ai##::AI_##alignment##_##ai##() : AI_##ai##() \
 { \
 	m_cc = ##alignment##; \
 	m_fSenseUpdateRate = 0.10f; \
+	FREE_BASE_ATTRIBUTE_TEMPLATE(); \
     m_hstrAttributeTemplate = g_pLTServer->CreateString("AI_" #alignment "_" #ai ); \
 } \
 
@@ -149,6 +159,7 @@ AI_##alignment##_##ai##::AI_##alignment##_##ai##() : AI_##ai##() \
 	{ \
 		m_cc = NEUTRAL; \
 		m_fSenseUpdateRate = 0.25f; \
+		FREE_BASE_ATTRIBUTE_TEMPLATE(); \
 		m_hstrAttributeTemplate = g_pLTServer->CreateString("AI_NEUTRAL_" #ai ); \
 	} \
 
@@ -229,6 +240,7 @@ AI_##alignment##_##ai##::AI_##alignment##_##ai##() : AI_##ai##() \
 	{ \
 		m_cc = NEUTRAL; \
 		m_fSenseUpdateRate = 1.0f; \
+		FREE_BASE_ATTRIBUTE_TEMPLATE(); \
 		m_hstrAttributeTemplate = g_pLTServer->CreateString("AI_NEUTRAL_" #ai ); \
 	} \
 
