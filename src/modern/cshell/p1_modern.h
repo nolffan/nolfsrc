@@ -27,7 +27,7 @@
 // The config version this build upgrades autoexec.cfg to (ModPatchNum,
 // M-P1-12).  Raise it, and add a step to P1Config_AfterInit, for every new
 // one-time change.
-#define P1_CONFIG_VERSION		1.9f
+#define P1_CONFIG_VERSION		2.0f
 
 // M-P1-35: the performance level (PerformanceLevel) of a config that has
 // none: High (FolderPerformance.cpp's presets are 0 Low, 1 Average, 2 High).

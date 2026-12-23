@@ -19,7 +19,65 @@
  "screenheight" "480"
  "screenwidth" "640"
  "screendepth" "16"
-@@ -166,6 +167,8 @@
+@@ -88,6 +89,57 @@
+ "LookUpRate" "3.0"
+ "optimizesurfaces" "1"
+ "saturate" "1"
++"LodScale" "2.000000"
++"LodOffset" "-200.000000"
++"ModelLOD" "2.000000"
++"TextureDetail" "2.000000"
++"DetailTextureScale" "1.0"
++"fixtjunc" "1"
++"LightModelSprites" "1"
++"ModelWarble" "0"
++"ModelFullbrite" "1"
++"ModelShadowAlpha" "96"
++"CloudMapLight" "1.000000"
++"DynamicLight" "1.000000"
++"FastLight" "0.000000"
++"DrawSky" "1.000000"
++"PolyGrids" "1.000000"
++"PVWeapons" "0.000000"
++"SpecialFX" "2.000000"
++"BulletHoles" "300.000000"
++"Forceclear" "1"
++"consolealpha" "0.25"
++"VS_MODELS" "512"
++"VS_MODELS_TRANSLUCENT" "256"
++"VS_WORLDMODELS" "512"
++"VS_WORLDMODELS_TRANSLUCENT" "512"
++"VS_SPRITES" "512"
++"VS_SPRITES_NOZ" "128"
++"VS_PARTICLESYSTEMS" "64"
++"VS_LINESYSTEMS" "64"
++"VS_POLYGRIDS" "32"
++"VS_POLYGRIDS_TRANSLUCENT" "32"
++"VS_CANVASES" "32"
++"VS_CANVASES_TRANSLUCENT" "128"
++"VS_LIGHTS" "64"
++"CrosshairStyle" "0.000000"
++"CrosshairColorR" "1.000000"
++"CrosshairColorG" "1.000000"
++"CrosshairColorB" "0.121569"
++"CrosshairAlpha" "0.700000"
++"EnableRetailLevels" "1"
++"TauntDM0" "13391"
++"TauntDM1" "13072"
++"TauntDM2" "13543"
++"TauntDM3" "13564"
++"TauntUnity0" "13388"
++"TauntUnity1" "13607"
++"TauntUnity2" "13074"
++"TauntUnity3" "13608"
++"TauntHARM0" "13074"
++"TauntHARM1" "10225"
++"TauntHARM2" "10217"
++"TauntHARM3" "10233"
+ 
+ 
+ AddAction Forward 0
+@@ -166,6 +218,8 @@
  AddAction DecLayout 76
  AddAction TeamMessage 77
  AddAction Inventory 78
@@ -28,7 +86,7 @@
  AddAction LeaveUnassigned 99
  AddAction Axis3 -3
  AddAction Axis2 -2
-@@ -201,7 +204,6 @@
+@@ -201,7 +255,6 @@
  rangebind "##keyboard" "##15" 0.000000 0.000000 "Score" 
  rangebind "##keyboard" "##24" 0.000000 0.000000 "Mission" 
  rangebind "##keyboard" "##38" 0.000000 0.000000 "FlashLight" 
@@ -36,7 +94,7 @@
  rangebind "##keyboard" "##20" 0.000000 0.000000 "SendMessage" 
  rangebind "##keyboard" "##21" 0.000000 0.000000 "TeamMessage" 
  rangebind "##keyboard" "##64" 0.000000 0.000000 "QuickSave" 
-@@ -218,14 +220,15 @@
+@@ -218,14 +271,15 @@
  rangebind "##keyboard" "##11" 0.000000 0.000000 "Weapon_0" 
  rangebind "##keyboard" "##12" 0.000000 0.000000 "IncLayout" 
  rangebind "##keyboard" "##13" 0.000000 0.000000 "DecLayout" 
