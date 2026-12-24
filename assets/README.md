@@ -54,6 +54,12 @@ directory's `custom/`, which the release launcher loads, and it has no
   (changed retail files, from the recipes: the new default controls,
   M-P4-06, and the new defaults). The public archive ships them, and its
   install scripts do not take them from the discs.
+- `modern/fonts/`: the modern build's TrueType fonts, with their licences
+  (SIL Open Font License 1.1): Bowlby One SC, the menu font (M-P3-24), and
+  Noto Sans Mono, the console font (M-P3-25). `build/retailextract.py`
+  (`openruntime`) copies them into the game directory's `fonts\`. A
+  player's own AdLib (`fonts\adlib*.ttf`) is not ours: a build does not
+  touch it.
 - `modern/MODERN-DATA.txt`: the list of the changed retail files above
   (`gamedir:` for a file of `modern/gamedir/`).
 

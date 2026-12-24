@@ -233,6 +233,7 @@ If you get stuck in the level geometry, `mpclip` lets you fly out.
 | `Save/` | Saved games. |
 | `nolfsrc.rez` | This project's archive: the game's code, built from source, the modern build's own new files (the jukebox's list, the seasonal main menus) and its changes to the game's own data (weapon and layout tables, a few textures). It loads after the game's own archives, so it overrides them. |
 | `defaults.cfg`, `defctrls.cfg` | The default settings and controls. The modern build has its own (for example, the mouse wheel changes weapons); the archive includes them. |
+| `fonts/` | The modern build's TrueType fonts for the menus (Bowlby One SC) and the console (Noto Sans Mono), with their licences. To use AdLib, the typeface of the original menus, put your own copy of it here, as a `.ttf` file with a name that starts with `adlib` (for example `fonts/AdLib.ttf`). The menus then use it in place of Bowlby One SC (`MenuFont 2` sets Bowlby One SC again). A rebuild keeps your file. |
 | `Custom/` | Mods: a `.rez` archive here can be picked in the launcher's custom archives, and loads after `nolfsrc.rez`. |
 | `launcher.ini` | The launcher's settings (its Advanced options, the custom archives to load, the command line), in the modern build; the original kept them in the Windows registry. |
 | `modern.log` | The modern build's log, emptied each run. Attach it when you report a problem. |
