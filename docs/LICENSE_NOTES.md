@@ -17,7 +17,7 @@ This file says which is which; it is not legal advice and grants nothing.
 | `src/lithshared/` | the LithTech shared libraries. Much of it (`stdlith/`, `CryptMgr/`, `RegMgr/`, `MFCStub/`, the `ButeMgr/` parser, `lith/`) is adapted from Monolith's later public source release for *No One Lives Forever 2*; the rest was written or reconstructed for this project, including `ztools/`, `rezmgr/` and `gamespy/` (a stand-in for the GameSpy middleware). `zlib/` is zlib | Monolith's code under the terms of the release it came from; zlib under the zlib licence; the rest as `src/engine/` |
 | `src/engine/` | the LithTech engine (`lithtech.exe`, `server.dll`, `d3d.ren`), the `NOLF.exe` launcher, the `NolfServ.exe` dedicated server, `ltmsg.dll` and `sres.dll`: written for this project, reconstructed from the retail binaries so that it compiles back to them. It implements Monolith's engine and interfaces, and `launcher.rc` / `nolfserv.rc` / `ltmsg.rc` reproduce the retail resource scripts (dialogs and strings). `NolfServ.exe` also compiles the game's `src/game/Shared/NetDefs.cpp` (Monolith's) and links the static MFC of the toolchain | written for this project; no licence is declared |
 | `src/nolfsrc/`, `src/modern/`, `build/`, `ext/tools/`, `docker/`, `progress/`, `Makefile`, the documentation | written for this project | no licence is declared |
-| `ext/openmiles` (submodule) | **OpenMiles**, a clean-room reimplementation of the Miles Sound System, upstream at github.com/maci0/openmiles; our fork, github.com/nolffan/openmiles (branch `miles6-fixes`: upstream's main with our fixes, GPL-3.0-only as the code they change); vendors miniaudio and TinySoundFont | GPL-3.0-only (its vendored libraries: MIT, MIT-0, zlib); see its `LICENSE` and `deps/README.md` |
+| `ext/openmiles` (submodule) | **OpenMiles**, a clean-room reimplementation of the Miles Sound System, upstream at github.com/maci0/openmiles; our fork, github.com/nolffan/openmiles (branch `miles6-fixes`: upstream's main with our fixes, GPL-2.0-or-later as the code they change); vendors miniaudio and TinySoundFont | GPL-2.0-or-later (its vendored libraries: MIT, MIT-0, zlib); see its `LICENSE` and `deps/README.md` |
 | `ext/ffmpeg` (submodule) | **FFmpeg**, upstream at github.com/FFmpeg/FFmpeg | LGPL-2.1-or-later as the modern build configures it (no GPL or non-free parts enabled); see its `LICENSE.md` |
 | `ext/nolf1-modernizer` (submodule) | **NOLF Modernizer** by HeyThereCoffeee (haekb), upstream at github.com/haekb/nolf1-modernizer. The modern build uses two of its files, the seasonal main menus' Cate models (`ASSETS/CHARS/MODELS/INTHERO_CASUAL.abc`, `INTHERO_WINTER.abc`, linked from `assets/modern/rez/`), which the modern build's `nolfsrc.rez` carries; none of its code | no licence of its own: its readme says it remains under Monolith's end-user licence for the v1.003 source release, as `src/game/` |
 
@@ -72,7 +72,7 @@ from ziglang.org.
 ## The modern build's middleware
 
 The modern game directory (`out/nolf-modern-release/`) has no RAD binaries.
-In their place it has `mss32.dll`, built from OpenMiles (GPL-3.0-only), and
+In their place it has `mss32.dll`, built from OpenMiles (GPL-2.0-or-later), and
 `binkw32.dll`, our player (`src/modern/binkw32/`) statically linked with
 FFmpeg (LGPL-2.1-or-later), both built by `build/ext.sh` from the `ext/`
 submodules. This repository only points at those projects; the terms matter
