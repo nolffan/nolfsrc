@@ -393,7 +393,7 @@ which points the engine's DirectMusic classes at them (`src/modern/directmusic/R
 M-P4-12). The audit lists them as `THIRD-PARTY`. Without
 `ext/toolchains/directmusic-5.3.1.904/` the build warns and installs neither.
 
-Everything in `ext/` is compiled with [Zig](https://ziglang.org/) 0.16.0,
+Everything in `ext/` is compiled with [Zig](https://ziglang.org/) 0.17.1,
 which the build image installs (pinned and checksummed in
 `docker/Dockerfile`, the version `ext/openmiles/build.zig.zon` asks for):
 OpenMiles is written in Zig, and `zig cc` is clang with its own mingw-w64
@@ -405,12 +405,13 @@ compilers in `ext/toolchains/`, which still build every game and engine binary.
 Each upstream project is a submodule under `ext/`, pinned to a commit
 (FFmpeg n8.1.4, a shallow clone). Nothing is written into `ext/`: the builds
 happen in `out/ext/`. OpenMiles is our fork, github.com/nolffan/openmiles,
-on its `miles6-fixes` branch: upstream's v0.4.0 with our fixes as commits,
-each with its tests and changelog entry, as upstream takes them, and offered
-upstream as a pull request. A fix for a project we have no fork of can be a
+on its `miles6-fixes` branch: upstream's main (0.15.0) with our fixes that
+upstream does not have yet as commits, each with its tests and changelog
+entry, as upstream takes them, and offered upstream as a pull request. A fix for a project we have no fork of can be a
 patch in `ext/patches/<project>/`, applied in order to a copy of the source
 in `out/ext/` (`build/ext.sh`; none today). The OpenMiles fixes for NOLF,
-seven, each make it behave as Miles 6.0i does, or better:
+seven, are all in upstream's main now. Each makes it behave as Miles 6.0i
+does, or better:
 
 * Sample user data: `AIL_init_sample` cleared a sample handle's user data, which the
   engine relies on to recycle its voices -- the game ran out of voices after
@@ -459,10 +460,12 @@ seven, each make it behave as Miles 6.0i does, or better:
   6.0i saturates the mix to full scale. OpenMiles now clips each mixed
   block to full scale before it leaves the mixer.
 
-The branch also has two fixes for other LithTech engines (Aliens vs.
+Upstream also has two of our fixes for other LithTech engines (Aliens vs.
 Predator 2): the 3D provider's "Maximum supported samples" and "EAX
 environment selection" attributes, and stream handles named with four
-backslashes. They do not change what NOLF does.
+backslashes. The branch itself has two more, for Shogo and Blood II: the
+export table of Miles 5.0f and the 3D provider's handles. None of them
+change what NOLF does.
 
 Send such fixes upstream too (OpenMiles' are on its branch for that).
 
