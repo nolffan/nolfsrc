@@ -534,7 +534,9 @@ BOOL LaunchGame(char* sCmdLine, BOOL bMultiplayer)
 	// archives carry (the engine searches last-first): nolfsrc.rez -- the
 	// game code built from source, and our own data (the changed retail
 	// files included). The player's custom archives (Custom\*.rez,
-	// GetCustomRezCommands) still follow, so a mod overrides it.
+	// GetCustomRezCommands) still follow, so a mod overrides it -- all but
+	// the game DLLs, which the engine takes from nolfsrc.rez wherever it is
+	// (M-P9-01).
 	csCmd += " -rez nolfsrc.rez";
 #endif
 
