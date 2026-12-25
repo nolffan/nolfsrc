@@ -154,7 +154,12 @@ void PLAYERRANK::ReadRankData(CButeMgr & buteMgr)
 	fDamageMultiplier	= buteMgr.GetFloat(PLAYERRANK_TAG, PLAYERRANK_DAM,		1.0f);
 	fPerturbMultiplier	= buteMgr.GetFloat(PLAYERRANK_TAG, PLAYERRANK_PERTURB,	1.0f);
 	fStealthMultiplier	= buteMgr.GetFloat(PLAYERRANK_TAG, PLAYERRANK_STEALTH,	1.0f);
+#ifdef NOLFSRC_MODERN
+	// M-P5-34: WriteRankData writes it with SetInt (issue #93)
+	nReputation			= (uint8)buteMgr.GetInt(PLAYERRANK_TAG, PLAYERRANK_REP,	0);
+#else
 	nReputation			= buteMgr.GetByte(PLAYERRANK_TAG, PLAYERRANK_REP,		0);
+#endif
 }
 
 

@@ -45,6 +45,13 @@ CAnimatorPlayer::~CAnimatorPlayer()
 {
     LTRESULT dwResult;
 
+#ifdef NOLFSRC_MODERN
+	// M-P5-34: an animator that Init never set up has no trackers to remove
+	// (the indices are eAniTrackerInvalid, -1; issue #92)
+	if (!m_bInitialized)
+		return;
+#endif
+
     dwResult = g_pModelLT->RemoveTracker(m_hObject, m_aAniTrackers[m_eAniTrackerUpper].m_pAnimTracker);
 	_ASSERT(LT_OK == dwResult);
 
@@ -92,6 +99,12 @@ void CAnimatorPlayer::Reset(HOBJECT hObject)
 {
     LTRESULT dwResult;
 
+#ifdef NOLFSRC_MODERN
+	// M-P5-34: the first Reset (the player's first spawn) comes before any
+	// Init, thus there are no trackers to remove yet (issue #92)
+	if (m_bInitialized)
+	{
+#endif
     dwResult = g_pModelLT->RemoveTracker(m_hObject, m_aAniTrackers[m_eAniTrackerUpper].m_pAnimTracker);
     _ASSERT(LT_OK == dwResult);
 
@@ -103,6 +116,9 @@ void CAnimatorPlayer::Reset(HOBJECT hObject)
 
     dwResult = g_pModelLT->RemoveTracker(m_hObject, m_aAniTrackers[m_eAniTrackerPitchDown].m_pAnimTracker);
     _ASSERT(LT_OK == dwResult);
+#ifdef NOLFSRC_MODERN
+	}
+#endif
 
 	m_cAniTrackers = 1;
 
