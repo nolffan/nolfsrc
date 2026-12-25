@@ -479,10 +479,13 @@ Since the first public release:
 - A **second cosmonaut style** for multiplayer, and fixed character
   selections. (M-P4-04)
 - The skydiving SMG has a name of its own. (M-P4-07)
+- **The internet server list uses 333networks** (`master.333networks.com`).
+  OpenSpy, the master server before, closed in December 2026. A config
+  that still names `master.openspy.net` gets the new one. (M-P6-02)
 
 ### Multiplayer
 
-- **The internet server list works again**, through OpenSpy's master server
+- **The internet server list works again**, through 333networks' master server
   (`MasterServer`). (M-P6-02)
 - **Server passwords are checked by the server.** Retail sent the password to
   anyone who asked. (M-P6-10)

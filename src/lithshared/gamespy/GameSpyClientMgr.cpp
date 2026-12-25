@@ -29,7 +29,7 @@
 #ifdef NOLFSRC_MODERN
 //  THE MODERN BUILD (NOLFSRC_MODERN, M-P6-02) does fill the list: from the
 //  master the game names with GameSpyClient_SetMasterServer (default
-//  master.openspy.net), then by querying each server; see gsmaster.h and
+//  master.333networks.com), then by querying each server; see gsmaster.h and
 //  the first #ifdef below.
 #include <stdio.h>
 #include "gsmaster.h"

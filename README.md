@@ -135,8 +135,8 @@ This project builds on the work of others:
   is built; **zlib**; and **Capstone**, which the tools use to read the
   retail machine code.
 - **Wine**, **Proton** and **DXVK**, which run the game on Linux and the
-  Steam Deck, and **OpenSpy** (<https://openspy.net>), whose master server
-  replaces GameSpy's.
+  Steam Deck, and **333networks** (<https://333networks.com>), whose
+  master server replaces GameSpy's.
 - **redump.org**, for the verified disc images the installers check
   against.
 

@@ -24,7 +24,7 @@ void GameSpyClient_SetMasterServer(const char* sAddr);
 //  M-P6-02: the browser's master server
 // ----------------------------------------------------------------------- //
 
-#define P6_DEFAULT_MASTER	"master.openspy.net"
+#include "../../lithshared/gamespy/gsmastername.h"
 
 static VarTrack s_vtMasterServer;
 
@@ -32,10 +32,18 @@ void P6_SetBrowserMaster()
 {
 	if (!s_vtMasterServer.IsInitted())
 	{
-		s_vtMasterServer.Init(g_pLTClient, "MasterServer", P6_DEFAULT_MASTER, 0.0f);
+		s_vtMasterServer.Init(g_pLTClient, "MasterServer", GSM_DEFAULT_MASTER, 0.0f);
 	}
 
-	GameSpyClient_SetMasterServer(s_vtMasterServer.GetStr(P6_DEFAULT_MASTER));
+	// an older config can hold the closed default master: save the new one
+	const char* pMaster = s_vtMasterServer.GetStr(GSM_DEFAULT_MASTER);
+	if (pMaster && pMaster[0] && GSM_MasterName(pMaster) != pMaster)
+	{
+		s_vtMasterServer.SetStr(GSM_DEFAULT_MASTER);
+		pMaster = GSM_DEFAULT_MASTER;
+	}
+
+	GameSpyClient_SetMasterServer(pMaster);
 }
 
 

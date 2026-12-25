@@ -13,7 +13,7 @@
 class CGameSpyMgr;
 
 // Gives the GameSpy manager the master from the console variable
-// MasterServer (host or host:port; empty for master.openspy.net; "none"
+// MasterServer (host or host:port; empty for master.333networks.com; "none"
 // for no master). ReadNetHostSettings sets the variable from NetHost.txt.
 void P6_SetServerMaster(CGameSpyMgr* pGameSpyMgr);
 

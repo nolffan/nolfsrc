@@ -16,7 +16,7 @@
 #include "cres/p6.h"
 
 // M-P6-02: point the server browser at the master named by the console
-// variable MasterServer (host or host:port; default master.openspy.net;
+// variable MasterServer (host or host:port; default master.333networks.com;
 // "none" for no master). Call before CGameSpyClientMgr::Init.
 void	P6_SetBrowserMaster();
 

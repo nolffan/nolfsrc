@@ -8,7 +8,7 @@
 //            includes it; the release build's stand-ins talk to no master.
 //
 //  THE PROTOCOL (the GameSpy "version 1" master protocol of 1999-2000, as
-//  still served by OpenSpy, master.openspy.net):
+//  still served by 333networks, master.333networks.com):
 //
 //  Server, UDP to master port 27900, from its query port (NOLF answers
 //  queries on its game port):
@@ -43,10 +43,10 @@
 #include <winsock.h>
 #include <stdlib.h>
 #include <string.h>
+#include "gsmastername.h"
 
 #pragma comment(lib, "wsock32.lib")
 
-#define GSM_DEFAULT_MASTER		"master.openspy.net"
 #define GSM_HEARTBEAT_PORT		27900
 #define GSM_LIST_PORT			28900
 #define GSM_DISABLED			"none"		// MasterServer value that turns the master off
@@ -119,7 +119,7 @@ static BOOL GSM_Resolve(const char* sAddr, int nDefaultPort, unsigned long* pIP,
 {
 	char sHost[128];
 
-	if (!sAddr || !sAddr[0]) sAddr = GSM_DEFAULT_MASTER;
+	sAddr = GSM_MasterName(sAddr);
 	if (stricmp(sAddr, GSM_DISABLED) == 0) return(FALSE);
 
 	strncpy(sHost, sAddr, sizeof(sHost) - 1);

@@ -16,9 +16,9 @@
 // P6_InitServerLog() points both at modern-server.log.
 #include "cshell/p2_log_body.h"
 
-// The master server a game with no MasterServer setting reports to
-// (src/lithshared/gamespy/, M-P6-02).
-#define P6_DEFAULT_MASTER	"master.openspy.net"
+// GSM_MasterName: the master server a game with no MasterServer setting
+// reports to (M-P6-02).
+#include "../../lithshared/gamespy/gsmastername.h"
 
 
 void P6_InitServerLog()
@@ -120,6 +120,6 @@ void P6_ShowMasterServer(CServerDlg* pDlg)
 	}
 	else
 	{
-		pDlg->WriteConsoleString("Master server: %s", sMaster.IsEmpty() ? P6_DEFAULT_MASTER : (LPCTSTR)sMaster);
+		pDlg->WriteConsoleString("Master server: %s", GSM_MasterName(sMaster));
 	}
 }

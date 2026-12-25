@@ -240,8 +240,8 @@ If you get stuck in the level geometry, `mpclip` lets you fly out.
 
 ## Multiplayer
 
-The internet server list uses the OpenSpy master server
-(`master.openspy.net`) in place of GameSpy's, which is gone. The modern build
+The internet server list uses the 333networks master server
+(`master.333networks.com`) in place of GameSpy's, which is gone. The modern build
 plays with retail 1.003 players and servers.
 
 ## A dedicated server
@@ -279,7 +279,7 @@ The modern build adds to that:
   (`-NetCALevel` for H.A.R.M. vs UNITY), for example `-NetLevel
   'Worlds\Multi\DeathMatch\001THEPAD_DM'`;
 - `-MasterServer <host>` names the master server the game is listed on
-  (default `master.openspy.net`; `none` lists it nowhere), which the
+  (default `master.333networks.com`; `none` lists it nowhere), which the
   server's console shows when it starts;
 - everything the console shows also goes to `modern-server.log`.
 

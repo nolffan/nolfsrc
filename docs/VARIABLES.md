@@ -69,7 +69,7 @@ the modern build.
 | `ConsoleBackdrop` | 0 | The developer console's background: 0 or 1 the menus' blank tag, 2 black. |
 | `BigHeadMode` | 0 | Heads drawn 1.8 times this size (0 is off). Ignored in multiplayer. Also a server variable; the console passes it on. |
 | `DisplayTriggers` | 0 | Server: 1 draws trigger volumes as yellow boxes. |
-| `MasterServer` | `master.openspy.net` | The master server for the internet server list and for hosted games (`host` or `host:port`; `none` turns it off). |
+| `MasterServer` | `master.333networks.com` | The master server for the internet server list and for hosted games (`host` or `host:port`; `none` turns it off). |
 | `NetJoinPassword` | (none) | The password `+connect` uses to join a locked server. |
 | `ModPatchNum` | 0 | The last modern config version applied (now 1.7); it drives one-time upgrades of an old config. Leave it alone. |
 | `FramerateLock` | (gone) | The old on/off limit. An old config's `FramerateLock 0` becomes `FramerateLimit 0` once. |
