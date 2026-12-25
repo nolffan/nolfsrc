@@ -2705,14 +2705,27 @@ void CPlayerObj::ResetModel()
 
 	m_Animator.Reset(m_hObject);
 
+#ifdef NOLFSRC_MODERN
+	// M-P5-34: InitAnimation adds the recoil and blink trackers; before the
+	// first one (the first spawn) there are none to remove (issue #92)
+	LTBOOL bHadTrackers = m_bInitializedAnimation;
+#endif
 	m_bInitializedAnimation = LTFALSE;
 
+#ifdef NOLFSRC_MODERN
+	if (m_bShortRecoil && bHadTrackers)
+#else
 	if (m_bShortRecoil)
+#endif
 	{
 	 	g_pModelLT->RemoveTracker(m_hObject, &m_RecoilAnimTracker);
 	}
 
+#ifdef NOLFSRC_MODERN
+	if (m_bBlink && bHadTrackers)
+#else
 	if (m_bBlink)
+#endif
 	{
  	 	g_pModelLT->RemoveTracker(m_hObject, &m_BlinkAnimTracker);
 	}

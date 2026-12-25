@@ -173,7 +173,13 @@ CCharacterFX::~CCharacterFX()
 		//g_pGameClientShell->GetDamageFXMgr()->StopElectrocuteFX();
 	}
 
+#ifdef NOLFSRC_MODERN
+	// M-P5-34: with the server object gone (m_hServerObject null), its
+	// model and the trackers in it are gone too (issue #92)
+	for ( int iAnimTracker = 0 ; m_hServerObject && iAnimTracker < m_cs.nTrackers ; iAnimTracker++ )
+#else
 	for ( int iAnimTracker = 0 ; iAnimTracker < m_cs.nTrackers ; iAnimTracker++ )
+#endif
 	{
 		g_pModelLT->RemoveTracker(m_hServerObject, &m_aAnimTrackers[iAnimTracker]);
 	}
