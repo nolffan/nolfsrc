@@ -108,6 +108,9 @@ in.
 * [A level exit from the screen fade starts the loading screen inside the frame's 3D block](#a-level-exit-from-the-screen-fade-starts-the-loading-screen-inside-the-frames-3d-block) (M-P5-33)
 * [The font sets the 2D blend mode when it draws into a surface that is not the screen](#the-font-sets-the-2d-blend-mode-when-it-draws-into-a-surface-that-is-not-the-screen) (M-P5-33)
 * [HUD and message code uses surfaces that do not exist](#hud-and-message-code-uses-surfaces-that-do-not-exist) (M-P5-33)
+* [Animation trackers are removed before they are added](#animation-trackers-are-removed-before-they-are-added) (M-P5-34)
+* [The rank data's reputation is read as a byte](#the-rank-datas-reputation-is-read-as-a-byte) (M-P5-34)
+* [Links to an object that does not exist](#links-to-an-object-that-does-not-exist) (M-P5-34)
 
 Every entry names the retail address it was read from, the binary, and the
 file that reproduces it. An entry is listed only once its function is
@@ -2165,3 +2168,83 @@ The format is `"read from stream %p size %u"` and only `this` is passed, so
 
 `... sDefine1=%s sDefine2=%s sDeine3=%s`: `sDeine3` for `sDefine3`, in every
 trace the music system's level setup writes at debug level 3.
+
+### Animation trackers are removed before they are added
+`CAnimatorPlayer::~CAnimatorPlayer`, `CAnimatorPlayer::Reset`, `CPlayerObj::ResetModel` (Object.lto), `CCharacterFX::~CCharacterFX` (CShell.dll) · `src/game/ObjectDLL/AnimatorPlayer.cpp`, `src/game/ObjectDLL/PlayerObj.cpp`, `src/game/ClientShellDLL/CharacterFX.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, M-P5-34, refs issue
+> #92): each of these removes its trackers only when it added them. The
+> release build keeps the retail calls.
+
+With `DebugLevel` 2 or more (3 for the second) and `ErrorLog 1`,
+`error.log` gets these lines:
+
+```
+LT ERROR: ILTModel::RemoveTracker returned LT_INVALIDPARAMS ( )
+LT ERROR: ILTModel::RemoveTracker returned 61 ( )
+```
+
+There are four causes:
+
+* `CAnimatorPlayer::Init` adds the upper, lower and two pitch trackers.
+  The destructor removes all four and does not examine `m_bInitialized`.
+  An animator that `Init` never set up (for example, a body's) has the
+  tracker indices `eAniTrackerInvalid` (-1, from the constructors of
+  `CAnimatorPlayer` and `CAnimator`) and no object. Thus it reads
+  `m_aAniTrackers[-1]`, outside the array, and the engine refuses the
+  null object.
+* `CAnimatorPlayer::Reset` makes the same four calls before it calls
+  `Init`. The first `Reset` (the player's first spawn) comes before any
+  `Init`.
+* `CPlayerObj::ResetModel` removes the recoil tracker, which
+  `CCharacter::InitAnimation` adds. At the first spawn, `InitAnimation`
+  did not run yet, and the engine does not find the tracker (61,
+  `LT_NOTFOUND`).
+* `CCharacterFX`'s destructor removes its trackers from the server
+  object's model. When the server object was removed first, its handle is
+  null; the model and its trackers are already gone.
+
+Nothing else occurs: the engine changes nothing. In the scripted T01S01
+and M03S01 runs, the modern build before the fix wrote 5 and 9 of these
+lines. Reported by StenApp (issue #92).
+
+### The rank data's reputation is read as a byte
+`PLAYERRANK::ReadRankData` (Object.lto, CShell.dll) · `src/game/Shared/SharedMission.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, M-P5-34, refs issue
+> #93): it reads the value with `GetInt`. The release build keeps
+> `GetByte`.
+
+`WriteRankData` writes `[RankData]:Reputation` to the summary file with
+`SetInt`. `ReadRankData` reads it with `GetByte`, which refuses an integer
+value, writes `Type mismatch - [RankData]:Reputation` with `DebugLevel`
+15, and gives the default, 0. The effect is only the line: nothing in the
+game reads `nReputation`, and `CPlayerSummaryMgr` calculates it again
+from the best rank of each mission before it writes it. Reported by
+StenApp (issue #93).
+
+### Links to an object that does not exist
+`Trigger::DoTrigger`, `CinematicTrigger::CreateCamera`, `CinematicTrigger::CreateKeyFramer` (Object.lto) · `src/game/ObjectDLL/Trigger.cpp`, `src/game/ObjectDLL/CinematicTrigger.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, M-P5-34, refs issue
+> #94): these calls are not made without both objects. The release build
+> keeps the retail calls.
+
+With `DebugLevel` 1 or more and `ErrorLog 1`, `error.log` gets
+`LT ERROR: ILTPhysics::CreateInterObjectLink returned 60 ( )`
+(`LT_INVALIDPARAMS`). There are two causes:
+
+* A timed trigger (`TriggerTime` and its random range) fires from
+  `Trigger::Update` with `DoTrigger(LTNULL, LTFALSE)`. `DoTrigger` links
+  the trigger to the object that activated it, and only makes sure that
+  the object is not the trigger itself. Here there is no object.
+* `CinematicTrigger::ReadProp` (at `PRECREATE_WORLDFILE`) makes the
+  cinematic's camera and key framer, and `CreateCamera` and
+  `CreateKeyFramer` link the trigger to them. At that time, the trigger's
+  own object does not exist yet (`m_hObject` is null). Thus retail never
+  makes these links: the trigger's `HandleLinkBroken` never clears
+  `m_hCamera` or `m_hKeyFramer`. The modern build keeps this behaviour and
+  only does not make the call.
+
+In the scripted T01S01 and M03S01 runs, the modern build before the fix
+wrote 11 and 9 of these lines. Reported by StenApp (issue #94).

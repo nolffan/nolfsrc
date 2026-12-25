@@ -12,6 +12,11 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **Fewer errors in the debug log.** The game code removed animation
+  trackers that it had not added, read the reputation in the summary file
+  as the wrong type, and linked objects that did not exist. Each of these
+  wrote an error to `error.log` with debug logging on (issues #92, #93,
+  #94). Nothing else changes in the game. (M-P5-34)
 - **The settings of the retail `autoexec.cfg`.** A retail install starts
   with the disc's `autoexec.cfg`, which sets 68 more variables than
   `defaults.cfg`. A modern install started from `defaults.cfg`, and did

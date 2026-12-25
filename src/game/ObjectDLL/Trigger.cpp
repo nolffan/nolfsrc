@@ -593,7 +593,12 @@ void Trigger::DoTrigger(HOBJECT hObj, LTBOOL bTouchNotify)
 
 	// Make sure we don't create links with ourself...
 
+#ifdef NOLFSRC_MODERN
+	// M-P5-34: a timed trigger (Update) has no object to link to (issue #94)
+	if (m_hTouchObject && m_hObject != m_hTouchObject)
+#else
 	if (m_hObject != m_hTouchObject)
+#endif
 	{
         g_pLTServer->CreateInterObjectLink(m_hObject, m_hTouchObject);
 	}

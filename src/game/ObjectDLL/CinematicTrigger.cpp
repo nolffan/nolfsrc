@@ -842,6 +842,12 @@ void CinematicTrigger::CreateCamera(ObjectCreateStruct *pStruct)
 	pCamera->ReadProps();
 
 	m_hCamera = pCamera->m_hObject;
+#ifdef NOLFSRC_MODERN
+	// M-P5-34: ReadProp calls this at PRECREATE, before the trigger's own
+	// object exists: retail never makes the link, and the engine logs an
+	// error (issue #94)
+	if (m_hObject)
+#endif
     g_pLTServer->CreateInterObjectLink(m_hObject, m_hCamera);
 }
 
@@ -873,6 +879,12 @@ void CinematicTrigger::CreateKeyFramer(ObjectCreateStruct *pStruct)
 	pKeyFramer->ReadProps();
 
 	m_hKeyFramer = pKeyFramer->m_hObject;
+#ifdef NOLFSRC_MODERN
+	// M-P5-34: ReadProp calls this at PRECREATE, before the trigger's own
+	// object exists: retail never makes the link, and the engine logs an
+	// error (issue #94)
+	if (m_hObject)
+#endif
     g_pLTServer->CreateInterObjectLink(m_hObject, m_hKeyFramer);
 
 	// Make the keyframer's ObjectName that of the camera...
