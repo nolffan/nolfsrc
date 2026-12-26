@@ -37,6 +37,25 @@ of each binary's code, by size, those functions make up.
 | `NolfServ.exe` | the dedicated server | 344 / 356 | 58,696 / 59,112 bytes | `███████████████████░` 99.2% | 0 | 0 |
 | `CShell.dll` | the game: client | 4,556 / 4,924 | 924,094 / 933,023 bytes | `███████████████████░` 99.0% | 8 | 4 |
 | `Object.lto` | the game: server objects | 6,112 / 6,906 | 1,249,287 / 1,260,900 bytes | `███████████████████░` 99.0% | 0 | 0 |
+| `Autopan.flt` | Miles filter: auto-pan | 15 / 15 | 2,010 / 2,010 bytes | `████████████████████` 100.0% | 0 | 0 |
+| `Bandpass.flt` | Miles filter: band-pass filter | 14 / 15 | 1,716 / 2,291 bytes | `██████████████░░░░░░` 74.9% | 0 | 0 |
+| `Capture.flt` | Miles filter: capture | 12 / 13 | 1,824 / 2,065 bytes | `█████████████████░░░` 88.3% | 0 | 0 |
+| `Chorus.flt` | Miles filter: chorus | 15 / 16 | 2,275 / 2,897 bytes | `███████████████░░░░░` 78.5% | 0 | 0 |
+| `Compress.flt` | Miles filter: compressor | 15 / 15 | 2,190 / 2,190 bytes | `████████████████████` 100.0% | 0 | 0 |
+| `Flange.flt` | Miles filter: flanger | 15 / 16 | 2,071 / 2,698 bytes | `███████████████░░░░░` 76.7% | 0 | 0 |
+| `Highpass.flt` | Miles filter: high-pass filter | 13 / 14 | 1,558 / 2,133 bytes | `██████████████░░░░░░` 73.0% | 0 | 0 |
+| `Laginter.flt` | Miles filter: Lagrangian interpolation | 14 / 15 | 1,309 / 2,945 bytes | `████████░░░░░░░░░░░░` 44.4% | 0 | 0 |
+| `Lowpass.flt` | Miles filter: low-pass filter | 13 / 14 | 1,562 / 2,137 bytes | `██████████████░░░░░░` 73.0% | 0 | 0 |
+| `Mdelay.flt` | Miles filter: mono delay | 16 / 16 | 2,276 / 2,276 bytes | `████████████████████` 100.0% | 0 | 0 |
+| `Parmeq.flt` | Miles filter: parametric EQ | 14 / 15 | 1,995 / 2,455 bytes | `████████████████░░░░` 81.2% | 0 | 0 |
+| `Phaser.flt` | Miles filter: phaser | 14 / 15 | 2,276 / 3,069 bytes | `██████████████░░░░░░` 74.1% | 0 | 0 |
+| `Reson.flt` | Miles filter: resonator | 15 / 15 | 2,090 / 2,090 bytes | `████████████████████` 100.0% | 0 | 0 |
+| `Reverb1.flt` | Miles filter: reverb 1 | 15 / 16 | 2,555 / 2,699 bytes | `██████████████████░░` 94.6% | 0 | 0 |
+| `Reverb2.flt` | Miles filter: reverb 2 | 15 / 16 | 2,183 / 3,437 bytes | `████████████░░░░░░░░` 63.5% | 0 | 0 |
+| `Reverb3.flt` | Miles filter: reverb 3 | 13 / 16 | 2,164 / 6,969 bytes | `██████░░░░░░░░░░░░░░` 31.0% | 0 | 0 |
+| `Ringmod.flt` | Miles filter: ring modulator | 15 / 15 | 2,186 / 2,186 bytes | `████████████████████` 100.0% | 0 | 0 |
+| `Sdelay.flt` | Miles filter: stereo delay | 16 / 16 | 2,637 / 2,637 bytes | `████████████████████` 100.0% | 0 | 0 |
+| `Shelfeq.flt` | Miles filter: shelving EQ | 14 / 15 | 2,533 / 3,461 bytes | `██████████████░░░░░░` 73.1% | 0 | 0 |
 | libraries | the shared libraries | 807 / 812 | 96,039 / 98,226 bytes | `███████████████████░` 97.7% | 0 | 0 |
 | `CRes.dll` | the game's resources, not in the total | 411 / 411 resources | 704,745 / 704,745 bytes | `████████████████████` 100.0% | 0 | -- |
 | `lithtech.exe:rsrc` | the engine's resources, not in the total | 25 / 25 resources | 22,896 / 22,896 bytes | `████████████████████` 100.0% | 0 | -- |
@@ -46,7 +65,7 @@ of each binary's code, by size, those functions make up.
 | `NolfServ.exe:rsrc` | the dedicated server's resources, not in the total | 39 / 39 resources | 48,906 / 48,906 bytes | `████████████████████` 100.0% | 0 | -- |
 | `ltmsg.dll:rsrc` | the engine's messages, not in the total | 8 / 8 resources | 3,322 / 3,322 bytes | `████████████████████` 100.0% | 0 | -- |
 | `sres.dll:rsrc` | the server's resource DLL, not in the total | no resources | -- | -- | -- | -- |
-| **All** | | **18,135 / 19,855** | **3,169,775 / 3,721,611 bytes** | `█████████████████░░░` **85.1%** | **10** | **41** |
+| **All** | | **18,408 / 20,143** | **3,209,185 / 3,774,256 bytes** | `█████████████████░░░` **85.0%** | **10** | **41** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `progress/identical.txt`, and

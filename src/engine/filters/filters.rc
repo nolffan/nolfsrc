@@ -1,0 +1,27 @@
+// The version resource of every filter. It is not the retail one, which has
+// RAD Game Tools' icon and text: it tells our files from theirs.
+
+#include <windows.h>
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 6,0,0,9
+ PRODUCTVERSION 6,0,0,9
+ FILEFLAGSMASK 0x3fL
+ FILEOS 0x4L
+ FILETYPE 0x2L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904E4"
+        BEGIN
+            VALUE "Comments", "Built from the nolfsrc source code\0"
+            VALUE "FileDescription", "Sound filter for the Miles 6.0 plugin interface\0"
+            VALUE "FileVersion", "6.0i\0"
+            VALUE "ProductName", "nolfsrc\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1252
+    END
+END

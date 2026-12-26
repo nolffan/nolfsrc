@@ -18,6 +18,8 @@ in.
 
 * [After a pause, characters are stuck or out of step](#after-a-pause-characters-are-stuck-or-out-of-step) (M-P1-36)
 * [`CSoundMgr::GetFilterIndex`: the name comparison is inverted](#csoundmgrgetfilterindex-the-name-comparison-is-inverted)
+* [`CSoundInstance::SetFilterParam`: Miles does not know the name](#csoundinstancesetfilterparam-miles-does-not-know-the-name)
+* [The Miles filters: wrong sound and wrong memory](#the-miles-filters-wrong-sound-and-wrong-memory) (part of the list)
 * [The hit-sphere debug view loads a model that does not exist](#the-hit-sphere-debug-view-loads-a-model-that-does-not-exist) (M-P2-11)
 * [The ammo HUD surface is sized for a 10000-shot clip](#the-ammo-hud-surface-is-sized-for-a-10000-shot-clip) (M-P5-10)
 * [`GetMovementData` reads one past its table, and the word there is a NaN](#getmovementdata-reads-one-past-its-table-and-the-word-there-is-a-nan) (M-P5-01)
@@ -355,6 +357,93 @@ So the first filter whose name is *not* the one asked for is reported as
 found, and a name that matches makes the walk carry on past it.
 `CSoundMgr::GetFilterParamName` (`0x004830d0`) does the same search and gets
 it right; this one is missing `== 0`.
+
+### `CSoundInstance::SetFilterParam`: Miles does not know the name
+`0x0047e480` (lithtech.exe) · `src/engine/lithtech/clientsoundinst.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`): `SetFilterParam` and
+> `GetFilterParam` give Miles its own spelling of the name, from
+> `CSoundMgr::GetFilterParamName`. The release build gives it the caller's.
+
+`CSoundMgr::GetFilterParamIndex` finds a parameter with `stricmp`, which
+ignores the case. Then `SetFilterParam` gives the caller's spelling to
+`AIL_set_filter_sample_preference`, and Miles compares the case. Thus a name
+with a different case passes the engine's test, and Miles ignores the value
+with no error.
+
+`Attributes\SoundFilters.txt` has such names: Miles calls the low-pass
+filter's parameter `Lowpass Cutoff`, the file `LowPass Cutoff`. The filters
+`Underwater` (500 Hz) and `LowPass2` (800 Hz) then keep Miles' default,
+100 Hz. Thus, with "Sound filters" on, retail muffles the sounds under
+water much more than the file asks for. We measured this with the retail
+`mss32.dll` and `lowpass.flt` in a test program: the output with
+`LowPass Cutoff` at 500 is the same as the output at 100 Hz. The file's
+`HighPass`, `BandPass` and `ParamEQ` names are different from Miles' names
+too, but the values in the file are Miles' defaults.
+
+The bug occurs only for a sound that has its Miles sample when the game sets
+the filter. `ApplyFilter` (`0x0047e610`), for a sound that gets its sample
+later, uses Miles' own names.
+
+### The Miles filters: wrong sound and wrong memory
+
+The `.flt` files of the Miles Sound System 6.0i · `src/engine/filters/`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`), where the list says
+> so. The others stay in both builds: the correct sound is not known, or the
+> correction would change the sound that the game was made with.
+
+These are bugs of the middleware, not of Monolith's code. We found them when
+we decompiled the filters. The game uses the filters only with "Sound
+filters" on.
+
+Fixed in the modern build:
+
+* **`Reverb1.flt`, `set_delays`:** a very short reverb time gives a delay
+  line with a length of zero or less. The index is compared for equality
+  only, thus it does not go back to the start. It goes past the end of the
+  buffer, and the filter writes there.
+* **`Reverb2.flt` and `Reverb3.flt`, `FLTSMP_open_sample`:** the flag that
+  makes the filter clear its buffers is for the full module, and the first
+  sample resets it. The later samples start with the old contents of the
+  memory, which can be heard as a noise.
+* **`Reverb3.flt`, `FLTSMP_set_sample_preference`, damping:** the limit is
+  half the sample rate. The filter is not stable there.
+* **`Reverb3.flt`, `FLTSMP_set_sample_preference`, environment:** the limit
+  is 26, but the table has the values 0 to 25. The value 26 reads past it.
+* **`Chorus.flt`, `FLTSMP_sample_process`:** the interpolation uses the whole
+  part of the position and not the fraction. Thus the delay changes in steps
+  of one frame. `Flange.flt` has the correct expression.
+* **`Ringmod.flt`, `FLTSMP_sample_process`:** with a mono output the phase
+  does not move, thus there is no modulation.
+* **`Capture.flt`:** `FLT_open_driver` frees the state while its thread uses
+  it, if the file cannot be made. `FLT_set_provider_preference` copies a file
+  name of any length into 256 bytes.
+
+Not fixed:
+
+* **`Chorus.flt`, `Flange.flt`, `Mdelay.flt`, `Reverb1.flt` and
+  `Reverb2.flt`:** with a stereo output, the filter reads only the left
+  channel and writes it to the two channels. A sound that is fully on the
+  right is silent.
+* **`Chorus.flt` and `Flange.flt`, `set_sweep`:** the delay plus the depth can
+  be longer than the 4096 frames of the buffer. The filter uses the length of
+  the buffer, and a long delay stops the sweep.
+* **`Phaser.flt`:** the left and right channels go through the same stages in
+  turn, thus each one leaks into the other.
+* **`Parmeq.flt`, `set_coefficients`:** the correction of the center
+  frequency has a reciprocal in the wrong place, thus high centers are too
+  low (8000 Hz at a rate of 22050 Hz is near 5970 Hz). The gain is an
+  approximation: 18 dB gives approximately 26 dB.
+* **`Compress.flt`:** the gain is `(10 - ratio) * 0.1`, thus the ratio works
+  in the opposite direction, and a ratio of 10 with a full mix is silent.
+* **`Laginter.flt`:** it ignores the volume and the pan. Each block starts
+  again at the last frame of the block before it, thus one frame occurs
+  twice.
+* **`Sdelay.flt` and `Mdelay.flt`, `FLTSMP_open_sample`:** the allocations of
+  the delay lines are not checked.
+* **`Ringmod.flt`:** the phase is a `float` that counts frames. It stops at
+  2^24, approximately 6 minutes at 44100 Hz.
 
 ### `CSoundMgr::GetReverbProperties`: damping is guarded by the wrong flag
 `0x00482230` (lithtech.exe) · `src/engine/lithtech/clientsound.cpp`

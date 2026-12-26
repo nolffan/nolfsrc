@@ -60,6 +60,9 @@
 #include "ltlink.h"
 #include "collection.h"
 #include "packet.h"
+#ifdef NOLFSRC_MODERN
+#include "..\..\modern\engine\p1_filters.h"	// M-P1-39: our sound filters
+#endif
 
 
 // ---- the engine's own provider record ------------------------------------ //
@@ -1085,6 +1088,9 @@ LTRESULT CSoundMgrView::Init(InitSoundInfo* pSoundInfo)
 	MSS_auto_cleanup();
 	AIL_startup();
 	SetMilesPreferences();
+#ifdef NOLFSRC_MODERN
+	P1_LoadSoundFilters();
+#endif
 
 	pSoundInfo->m_nNumSWVoices = LTMIN(pSoundInfo->m_nNumSWVoices, SOUNDMGR_MAX_VOICES);
 

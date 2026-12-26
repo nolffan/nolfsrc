@@ -67,7 +67,7 @@ parts of it by hand.
 | Step | What | Output |
 |---|---|---|
 | 1. resources | game data from the retail game: the four `.rez` archives, configs, text, movies -- with the retail game DLLs inside the archives overwritten with zeros. The modern build then replaces `defaults.cfg` and `defctrls.cfg` with its own, from `assets/modern/gamedir/` | `out/nolf-legacy-release/` |
-| 2. third-party runtime | Miles Sound System (`mss32.dll` and its `.flt` / `.m3d` / `.asi` / `.as6` providers) and Bink (`binkw32.dll`) from the retail game: licensed middleware with no source, which the engine imports | `out/nolf-legacy-release/` |
+| 2. third-party runtime | Miles Sound System (`mss32.dll` and its `.m3d` / `.asi` / `.as6` providers; its `.flt` filters are built from `src/engine/filters/`) and Bink (`binkw32.dll`) from the retail game: licensed middleware with no source, which the engine imports | `out/nolf-legacy-release/` |
 | 2b. launcher, server and engine art | the splash bitmap, palette, music, icon and cursors `launcher.rc` compiles into `NOLF.exe`, which are the retail `NOLF.exe`'s; the icons and wizard bitmap `nolfserv.rc` compiles into `NolfServ.exe`, the retail `NolfServ.exe`'s; the icon and console font `lithtech.rc` compiles into `lithtech.exe`, the retail `lithtech.exe`'s. They are committed in `assets/art/` (`assets/README.md`), and this step copies them. A build with the retail game first checks them against the retail binaries' resources (`make art-check`; `make art` writes them again). The text resources (dialogs, string tables, version blocks) are `.rc` source in the repository: `launcher.rc`, `nolfserv.rc`, `lithtech.rc`, `server/server.rc`, `d3d/d3d.rc`, `ltmsg.rc`; MFC's own resources come from the toolchain's `afxres.rc` | `src/engine/launcher/res/`, `src/engine/nolfserv/res/`, `src/engine/lithtech/res/` |
 | 2c. Game of the Year text | the strings of the Game of the Year content (the "Rest and Relaxation" mission) and the GOTY credits, which Monolith's v1.003 source of `CRes.dll` lacks, which are the retail GOTY `CRES.dll`'s (in `NOLFGOTY.REZ`): committed in `assets/art/goty/` and copied and checked as in step 2b; compiled into our `CRes.dll` beside `ClientRes.rc`, so its resources are the retail ones | `src/game/ClientRes/goty/` |
 | 3. compile | `build/compile.sh`: every compile and link, by `build/build.mk` (below) -- the lithshared libraries (`RegMgr` twice, as Monolith built it for each game DLL: the Release build for `NOLF.exe` and `Object.lto`, the Debug build, `RegMgr_Debug.lib`, for `CShell.dll`, which the Game of the Year `CShell.dll` linked; and `ButeMgr` twice, without MFC for the game DLLs and with it for `NolfServ.exe`); the game DLLs `CRes.dll`, `CShell.dll`, `Object.lto`; the engine, `ltmsg.dll`, `sres.dll`, `NOLF.exe` (the launcher), `NolfServ.exe` (the dedicated server), `server.dll`, `lithtech.exe`, `d3d.ren` | `src/lithshared/out/*.lib`, `src/game/*/Release`, `Final_Release`, `src/engine/*/Release` |
@@ -372,7 +372,7 @@ builds
 
 | File | From | In place of |
 |---|---|---|
-| `mss32.dll` | [OpenMiles](https://github.com/maci0/openmiles) (`ext/openmiles`), a clean-room Miles reimplementation, with the Miles 6.0 export table (`-Dmss-version=6.0`) | Miles 6.0i and its 25 provider files (`.m3d`, `.flt`, `.asi`, `.as6`): OpenMiles mixes, positions and decodes MP3 itself |
+| `mss32.dll` | [OpenMiles](https://github.com/maci0/openmiles) (`ext/openmiles`), a clean-room Miles reimplementation, with the Miles 6.0 export table (`-Dmss-version=6.0`) | Miles 6.0i and its 25 provider files (`.m3d`, `.flt`, `.asi`, `.as6`): OpenMiles mixes, positions and decodes MP3 itself. Our `.flt` filters (`src/engine/filters/`) are in `filters/` |
 | `binkw32.dll` | our Bink player, `src/modern/binkw32/`, linked with a static [FFmpeg](https://ffmpeg.org/) (`ext/ffmpeg`) cut down to its Bink demuxer and decoders | Bink 1.0h |
 | `d3d9.ren` | our Direct3D 9 renderer, `src/modern/render/` with its `d3d9/` backend (MODERN.md, M-P0-05) | `d3d.ren` as the default renderer (our `d3d.ren` is installed beside it as `d3d7.ren`) |
 | `opengl.ren` | our OpenGL renderer, `src/modern/render/` with its `gl/` backend (MODERN.md, M-P0-04) | nothing: picked with `"RenderDll" "opengl.ren"` |
@@ -471,6 +471,9 @@ directory, and its path buffers for that took more stack than the 1 MB a
 game's main thread has. The game crashed at startup on Windows when it was
 installed over a retail copy, which has 32 of them. We now build with
 `-Dplugin-scan=false`, also on the branch, so those files are not opened.
+The branch can run `.flt` filter plugins (MODERN.md, M-P1-39). With
+`-Dplugin-scan=false` it opens only those that the game names, and the
+engine names ours, in `filters/`.
 
 Send such fixes upstream too (OpenMiles' are on its branch for that).
 

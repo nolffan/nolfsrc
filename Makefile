@@ -60,6 +60,7 @@ DOCKER_RUN = docker run --rm --init --name $(CONTAINER) \
 TOOLCHAIN_FILES = ext/toolchains/msvc-6.00-9782/VC98/Bin/CL.EXE \
 	ext/toolchains/msvc-6.00-8168/BIN/cl.exe \
 	ext/toolchains/msvc-6.00-8447/BIN/cl.exe \
+	ext/toolchains/msvc-6.00-8799/BIN/cl.exe \
 	ext/toolchains/icl-4.0/BIN/icl.exe
 
 .PHONY: all game debug modern modern-debug image retail reference retail-ranges art art-check ci progress-ci check-tools check-lithtools check-ext check-toolchain modern-data modern-data-check test test-modern test-compare test-renderers progress progress-update shell clean distclean help

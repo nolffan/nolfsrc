@@ -8,6 +8,7 @@
 | `engine/launcher/` | legacy: `NOLF.exe`, the launcher; modern: `NOLFLauncher.exe` and direct-start `NOLF.exe` | `build/engine.sh launcher link` |
 | `engine/ltmsg/` | `ltmsg.dll`, the engine's message strings | `build/engine.sh ltmsg` |
 | `engine/sres/` | `sres.dll`, the server resource DLL | `build/engine.sh sres` |
+| `engine/filters/` | the 19 Miles sound filters (`Lowpass.flt` ... ), one source file each | `build/compile.sh filters` |
 | `lithshared/` | the static libraries the above link | `build/libs.sh all` |
 | `game/` | `CRes.dll`, `CShell.dll`, `Object.lto` (Monolith's NOLF v1.003 source) | `build/build.sh all final` |
 | `LT2/` | headers only: the LithTech SDK (`sdk/inc`) and shared-library headers (`lithshared/`) | |

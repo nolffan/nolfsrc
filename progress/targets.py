@@ -389,3 +389,38 @@ TARGETS = [
          shipped=REFERENCE + "/sres.dll", stem="sres",
          built="src/engine/sres/Release/sres.dll"),
 ]
+
+# The Miles filters (src/engine/filters/): one object each, then the CRT.
+# (image, the end of its last function, DllMain, what it is). The first
+# function is at the start of .text, and the image base is the address below
+# it without its low 20 bits. After DllMain comes _fpmath, the first member
+# of the static CRT (Capture, which has no floating point: _CRT_INIT@12).
+FILTERS = [
+    ("Autopan", 0x2520183b, "auto-pan"),
+    ("Bandpass", 0x2430195b, "band-pass filter"),
+    ("Capture", 0x2540187e, "capture"),
+    ("Chorus", 0x24e01bb9, "chorus"),
+    ("Compress", 0x251018fb, "compressor"),
+    ("Flange", 0x24d01afc, "flanger"),
+    ("Highpass", 0x2420189e, "high-pass filter"),
+    ("Laginter", 0x25301bfe, "Lagrangian interpolation"),
+    ("Lowpass", 0x241018ae, "low-pass filter"),
+    ("Mdelay", 0x24a0196b, "mono delay"),
+    ("Parmeq", 0x249019fb, "parametric EQ"),
+    ("Phaser", 0x24801c5c, "phaser"),
+    ("Reson", 0x2470188b, "resonator"),
+    ("Reverb1", 0x24401afb, "reverb 1"),
+    ("Reverb2", 0x24501ddb, "reverb 2"),
+    ("Reverb3", 0x24602ba0, "reverb 3"),
+    ("Ringmod", 0x24c0190b, "ring modulator"),
+    ("Sdelay", 0x24b01ad0, "stereo delay"),
+    ("Shelfeq", 0x24f01df0, "shelving EQ"),
+]
+TARGETS += [
+    dict(label=name + ".flt", what="Miles filter: " + what, kind="image",
+         shipped=REFERENCE + "/" + name + ".flt", stem=name.lower(),
+         built="src/engine/filters/Release/" + name + ".flt",
+         objs=["src/engine/filters/Release/" + name.lower() + ".obj"],
+         linked_oracle=True,
+         app=[((end & 0xfff00000) + 0x1000, end)])
+    for name, end, what in FILTERS]

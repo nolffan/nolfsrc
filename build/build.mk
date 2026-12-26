@@ -15,7 +15,7 @@
 #   make -f build/build.mk -j<N> [target...]
 #
 # Targets: all (the default); libs; cres cshell object (game); ltmsg sres
-# launcher nolfserv server lithtech d3d (engine); <x>-objs for a binary's
+# launcher nolfserv server lithtech d3d filters (engine); <x>-objs for a binary's
 # objects without the link (server, lithtech, d3d, launcher, nolfserv); any
 # single object.
 #
@@ -31,6 +31,7 @@
 #   NolfServ.exe            cl 12.00, /O2 /GR, MFC, precompiled header
 #   server.dll              cl 12.00.8447 /O1; localdriver.cpp /Os
 #   lithtech.exe            cl 12.00.8447 /O2; a few files with their own flags
+#   the 19 Miles filters    cl 12.00.8799 /O2 /G6 /GF /QIfist
 #   d3d.ren                 Intel C/C++ 4.0 (ext/toolchains/icl-4.0), per-file
 #                           flag groups; new files encode their group in
 #                           their name (w<N>_*_<flags>.cpp)
@@ -604,6 +605,7 @@ LITHTECH_SRC := lithtech.cpp ..\server\msgterm.cpp ..\server\sdkforce.cpp ..\ser
 # The modern build's own engine code (MODERN.md): the ##gamepad device.
 LITHTECH_SRC += $(if $(MODERN),..\..\modern\engine\p7_gamepad.cpp)
 LITHTECH_SRC += $(if $(MODERN),..\..\modern\engine\p1_mousebutton.cpp)
+LITHTECH_SRC += $(if $(MODERN),..\..\modern\engine\p1_filters.cpp)
 LITHTECH_OD_SRC := ..\server\localdriver.cpp
 LITHTECH_GX_SRC := controlfile.cpp
 lithtech_flags = $(subst /O2,$(strip \
@@ -691,8 +693,42 @@ report_$(D3D)/Release/d3d.ren := $(D3D)/Release/d3d-link.txt
 d3d-objs: $(D3D_OBJ) $(D3D)/Release/d3d.res
 d3d: $(D3D)/Release/d3d.ren
 
+# The Miles filters, src/engine/filters/: the .flt plugins beside mss32.dll,
+# one source file each, with the compiler (cl 12.00.8799), the single-threaded
+# C runtime of its service pack, and the linker flags that the retail files
+# show. $(FILTER_BASES) is <image>:<its base address>. mss32.dll exports the
+# two RIB_ functions they register with without decoration, the rest with it.
+FILTERS := $(E)/filters
+FILTER_BASES := Lowpass:24100000 Highpass:24200000 Bandpass:24300000 Reverb1:24400000 Reverb2:24500000 \
+    Reverb3:24600000 Reson:24700000 Phaser:24800000 Parmeq:24900000 Mdelay:24a00000 Sdelay:24b00000 \
+    Ringmod:24c00000 Flange:24d00000 Chorus:24e00000 Shelfeq:24f00000 Compress:25100000 Autopan:25200000 \
+    Laginter:25300000 Capture:25400000
+FILTER_NAMES := $(foreach f,$(FILTER_BASES),$(firstword $(subst :, ,$(f))))
+filter_src = $(shell echo $(1) | tr A-Z a-z)
+VC8799_W := $(call wz,$(TC)/msvc-6.00-8799)
+ENV_FILTERS := $(call wine_env,wz,$(PFX_PLAIN),$(VC8799_W)\INCLUDE;$(call wz,$(ROOT)/src/nolfsrc),$(VC8799_W)\LIB)
+$(eval $(call tool,$(FILTERS)/Release/mss32dec.lib,,python3 ext/tools/mkimplib.py --keep-decoration $(FILTERS)/Release/mss32dec.lib mss32.dll \
+    _RIB_provider_library_handle@0 _AIL_MMX_available@0 _AIL_mem_alloc_lock@4 _AIL_mem_free_lock@4 _AIL_digital_configuration@16 \
+    _AIL_sample_playback_rate@4 >/dev/null))
+$(eval $(call tool,$(FILTERS)/Release/mss32rib.lib,,python3 ext/tools/mkimplib.py $(FILTERS)/Release/mss32rib.lib mss32.dll \
+    _RIB_register_interface@16 _RIB_unregister_interface@16 >/dev/null))
+$(eval $(call tool,$(FILTERS)/Release/filters.res,$(FILTERS)/filters.rc | wine-plain,\
+    cd $(FILTERS) && $(ENV) $(WINE) $(RC) $(NOLFSRC_RCFLAGS) /l 0x409 /d NDEBUG /foRelease/filters.res filters.rc))
+define miles_filter
+$(eval $(call compile,$(FILTERS)/Release/$(call filter_src,$(1)).obj,$(FILTERS),$(call filter_src,$(1)).cpp,$(ENV_FILTERS),$(TC)/msvc-6.00-8799/BIN/cl.exe,\
+    /nologo /ML /W3 /O2 /G6 /GF /QIfist /D WIN32 /D NDEBUG /D _WINDOWS /c /FoRelease/,wine-plain))
+$(eval $(call tool,$(FILTERS)/Release/$(1).flt,$(FILTERS)/Release/$(call filter_src,$(1)).obj $(FILTERS)/Release/filters.res \
+    $(FILTERS)/Release/mss32dec.lib $(FILTERS)/Release/mss32rib.lib $(LAUNCHER)/Release/mss32.lib | wine-plain,\
+    cd $(FILTERS) && $(ENV_FILTERS) $(NLINK) $(NOLFSRC_LDFLAGS) /nologo /dll /subsystem:windows /machine:I386 /opt:nowin98 /base:0x$(2) \
+    /out:Release/$(1).flt /map:Release/$(1).map Release/$(call filter_src,$(1)).obj Release/filters.res libc.lib \
+    $(call q,Release\mss32dec.lib Release\mss32rib.lib ..\launcher\Release\mss32.lib) kernel32.lib))
+endef
+$(foreach f,$(FILTER_BASES),$(call miles_filter,$(firstword $(subst :, ,$(f))),$(lastword $(subst :, ,$(f)))))
+.PHONY: filters
+filters: $(FILTER_NAMES:%=$(FILTERS)/Release/%.flt)
+
 .PHONY: engine all
-engine: ltmsg sres launcher nolfserv server lithtech d3d
+engine: ltmsg sres launcher nolfserv server lithtech d3d filters
 .PHONY: ltmsg sres
 ltmsg: $(E)/ltmsg/Release/ltmsg.dll
 sres: $(E)/sres/Release/sres.dll
@@ -715,7 +751,7 @@ $(OBJECTS):
 
 $(TOOLS):
 	@echo "   GEN  $@"
-	@mkdir -p $(@D) && rm -f $@ $(if $(filter %.exe %.dll %.ren %.lto,$@),$(basename $@).pdb $(basename $@).ilk)
+	@mkdir -p $(@D) && rm -f $@ $(if $(filter %.exe %.dll %.ren %.lto %.flt,$@),$(basename $@).pdb $(basename $@).ilk)
 	@$(pre_$@)
 	@$(cmd_$@)
 	@$(if $(report_$@),echo "   $@: unresolved externals: `grep -o 'unresolved external symbol .*' $(report_$@) | sort -u | wc -l`")

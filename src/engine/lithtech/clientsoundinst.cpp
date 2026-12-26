@@ -381,7 +381,14 @@ public:
 	virtual void _v48();
 	virtual LTRESULT GetFilterName(uint32 nIndex,
 	                               const char** pFilter);          // +0x4c
-	virtual void _v50(); virtual void _v54(); virtual void _v58();
+#ifdef NOLFSRC_MODERN
+	virtual LTRESULT GetFilterParamName(uint32 nIndex,
+	                                    const char* pFilter,
+	                                    const char** pParam);     // +0x50
+#else
+	virtual void _v50();
+#endif
+	                     virtual void _v54(); virtual void _v58();
 	virtual void _v5c(); virtual void _v60(); virtual void _v64();
 	virtual void _v68(); virtual void _v6c();
 	virtual LTRESULT GetFilterParamIndex(const char* pFilter,
@@ -1564,7 +1571,14 @@ LTRESULT CSoundInstanceView::SetFilterParam(const char* pParam, float fValue)
 	}
 
 	if (m_hSample)
+	{
+#ifdef NOLFSRC_MODERN
+		// Miles matches a parameter's name with its case, GetFilterParamIndex
+		// without it: give Miles its own spelling (RETAIL_BUGS.md).
+		ci_GetSoundMgrSI()->GetFilterParamName(nIndex, pFilterName, &pParam);
+#endif
 		AIL_set_filter_sample_preference(m_hSample, pParam, &fValue);
+	}
 
 	return LT_OK;
 }
@@ -1589,6 +1603,9 @@ LTRESULT CSoundInstanceView::GetFilterParam(const char* pParam, float* pValue)
 
 	if (m_hSample)
 	{
+#ifdef NOLFSRC_MODERN
+		ci_GetSoundMgrSI()->GetFilterParamName(nIndex, pFilterName, &pParam);
+#endif
 		AIL_filter_sample_attribute(m_hSample, pParam, pValue);
 
 		return LT_OK;

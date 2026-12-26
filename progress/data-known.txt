@@ -77,3 +77,9 @@ d3d.ren	retail	VisRadius
 # d3d.ren: the retail one links the C++ exception runtime (libcmt.lib's validate.obj and unhandld.obj, for __CxxFrameHandler), which an object of its compiled with C++ exceptions needs; nothing of ours does yet
 d3d.ren	retail	import KERNEL32.dll IsBadCodePtr
 d3d.ren	retail	import KERNEL32.dll SetUnhandledExceptionFilter
+
+# The Miles filters: a double (0.001: "MbP?" and "@" are its last bytes) is directly in front of the name in the retail file, so the scan reads them as one string; in ours the literals are in another order. The names are the same
+Chorus.flt	ours	Chorus Filter
+Chorus.flt	retail	MbP@Chorus Filter
+Flange.flt	ours	Flange Filter
+Flange.flt	retail	MbP@Flange Filter

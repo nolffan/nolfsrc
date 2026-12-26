@@ -12,6 +12,16 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **The "Sound filters" option works.** This option in Performance options
+  puts an echo on the sounds in tunnels, caves and small rooms, and muffles
+  the sounds under water. The modern build did nothing with it, because the
+  filters were in the retail Miles plugins (`.flt`), which it does not load.
+  We decompiled the 19 filters, and the build has its own, in `filters/`. It
+  loads no other plugins, thus retail or changed ones in the game directory
+  have no effect. The option is off by default, as in retail. The game also
+  gave the under-water filter a name that Miles did not know, thus retail
+  muffled those sounds more than the game's data asks for; that is fixed. The
+  legacy build has our filters too, in place of the retail files. (M-P1-39)
 - **No crash at startup over a retail install.** Recent nightlies crashed
   at startup on Windows when the game directory still had the retail Miles
   plugins (`Mp3dec.asi`, `Mss*.m3d`, `Mss*.flt`): OpenMiles used more stack

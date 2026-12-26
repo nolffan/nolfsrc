@@ -4,7 +4,7 @@
 #   build/compile.sh [target...]     (inside the build container)
 #
 # Targets are build/build.mk's: all (the default), libs, game, engine, a
-# binary (cres cshell object ltmsg sres launcher server lithtech d3d), a
+# binary (cres cshell object ltmsg sres launcher server lithtech d3d filters), a
 # binary's objects without its link (<binary>-objs), or any output file.
 # Started in a checkout it builds in out/release-tree/ (src/ without its
 # variant blocks: build/env.sh, nolfsrc_release_tree) and copies the outputs

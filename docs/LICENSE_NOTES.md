@@ -45,7 +45,7 @@ The build takes these from the Game of the Year Edition as
 | What | Origin | Where it goes |
 |---|---|---|
 | the game data: `.rez` archives, configs, text, movies (but the changed files of `assets/modern/`, above) | Monolith Productions / Fox Interactive / Sierra | `out/nolf-legacy-release/` |
-| `mss32.dll` and its `.flt`, `.m3d`, `.asi`, `.as6` providers | Miles Sound System, RAD Game Tools | `out/nolf-legacy-release/` (the only binaries in the game not built from source) |
+| `mss32.dll` and its `.m3d`, `.asi`, `.as6` providers | Miles Sound System, RAD Game Tools | `out/nolf-legacy-release/` (the only binaries in the game not built from source) |
 | `binkw32.dll` | Bink Video, RAD Game Tools | `out/nolf-legacy-release/` |
 
 `make progress` also extracts the retail `lithtech.exe`, `server.dll`,

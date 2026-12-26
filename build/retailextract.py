@@ -57,15 +57,17 @@ custom/ rez directory, which the engine searches last-first; the modern
 build packs it into nolfsrc.rez, the archive it loads last of the game's).
 
 `thirdparty` copies the licensed middleware the engine imports and we have
-no source for: Miles Sound System (mss32.dll and its .flt / .m3d / .asi /
-.as6 providers) and Bink (binkw32.dll). These are the only binaries from the
+no source for: Miles Sound System (mss32.dll and its .m3d / .asi / .as6
+providers; its .flt filters are ours, src/engine/filters/) and Bink
+(binkw32.dll). These are the only binaries from the
 retail game that go into ours, and they come only from here.
 
 `openruntime` is the modern build's step 2 instead (NOLFSRC_MIDDLEWARE=open,
 build/all.sh): it removes any retail Miles / Bink file a previous build left
 in the game directory and installs OpenMiles' mss32.dll and our FFmpeg-based
 binkw32.dll, which build/ext.sh built from ext/ into <extdir>. OpenMiles
-decodes and mixes everything itself, so no Miles provider file goes in.
+decodes and mixes everything itself, so no retail Miles provider file goes
+in (our filters go in filters/, build/all.sh, step 4).
 It also installs Microsoft's DirectMusic DLLs from
 ext/toolchains/directmusic-5.3.1.904/ as ms_<name>.dll, with the
 lithtech.exe.manifest that makes the game use them
@@ -106,7 +108,7 @@ So our binaries' resources are the retail ones in every build, with or
 without the discs.
 
 `reference` copies the retail lithtech.exe, server.dll, d3d.ren, NOLF.exe,
-NolfServ.exe and ltmsg.dll, the Game of the Year CShell.dll, Object.lto and CRes.dll out of
+NolfServ.exe, ltmsg.dll and the Miles filters (.flt), the Game of the Year CShell.dll, Object.lto and CRes.dll out of
 NOLFGOTY.REZ, and sres.dll out of NOLF2.REZ, to a reference directory (build/reference.sh: out/reference/). They
 are what ext/tools/progress.py, `build/engine.sh ... verify` and the
 reconstruction tools compare our objects against; the build never reads
@@ -169,10 +171,15 @@ REZ = [
 # game may be a binary.
 THIRD_PARTY_NAMES = {"mss32.dll", "binkw32.dll"}
 THIRD_PARTY_EXTS = {".flt", ".m3d", ".asi", ".as6"}
+# ... of which we build these ourselves (src/engine/filters/)
+OURS_EXTS = {".flt"}
 
 # The retail images the checks compare against (`reference`).
 REFERENCE = ["lithtech.exe", "server.dll", "d3d.ren", "NOLF.exe", "NolfServ.exe",
-             "ltmsg.dll"]
+             "ltmsg.dll"] + [f + ".flt" for f in (
+             "Autopan", "Bandpass", "Capture", "Chorus", "Compress", "Flange", "Highpass",
+             "Laginter", "Lowpass", "Mdelay", "Parmeq", "Phaser", "Reson", "Reverb1",
+             "Reverb2", "Reverb3", "Ringmod", "Sdelay", "Shelfeq")]
 # ... and the retail game DLLs, which the retail game only holds inside the .rez
 # archives (the game loads them from there). There are three generations:
 # NOLF2.REZ has the original release's, nolfu003.rez the 1.003 update's, and
@@ -358,6 +365,9 @@ def cmd_thirdparty(retaildir, gamedir):
     n = 0
     for p in sorted(r.origin):
         if not r.game(p) or not is_third_party(p):
+            continue
+        if Path(p).suffix.lower() in OURS_EXTS:
+            man.rows.pop(p, None)       # an older build's copy of the retail one
             continue
         dest = gamedir / p
         if not r.nodiscs and (not dest.exists() or dest.stat().st_size != r.size(p)):

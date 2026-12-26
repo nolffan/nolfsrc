@@ -31,9 +31,9 @@
 #   1. resources          game data from the retail game: the four .rez archives
 #                         (with the retail game DLLs inside them zeroed),
 #                         configs, text, movies. No binary.
-#   2. third-party runtime  Miles (mss32.dll + its .flt/.m3d/.asi/.as6
+#   2. third-party runtime  Miles (mss32.dll + its .m3d/.asi/.as6
 #                         providers) and Bink (binkw32.dll), from the retail
-#                         game.
+#                         game. (Its .flt filters are ours, step 3.)
 #                         The ONLY binaries not built here: licensed
 #                         middleware with no source, which lithtech.exe and
 #                         NOLF.exe import -- the game cannot load without
@@ -67,7 +67,8 @@
 #                         CShell.dll, Object.lto from src/game/ (the official
 #                         source release), Final Release; the engine,
 #                         ltmsg.dll, sres.dll, NOLF.exe, server.dll,
-#                         lithtech.exe, d3d.ren from src/engine/.
+#                         lithtech.exe, d3d.ren, the 19 Miles filters (.flt)
+#                         from src/engine/.
 #   4. assemble           the built binaries into out/nolf-legacy-release/, laid out like a
 #                         retail install: the engine beside the data, the game
 #                         DLLs in the custom/ rez directory the engine
@@ -221,6 +222,13 @@ step "2b, 2c. the launcher's, the server's and the engine's art, and the Game of
 [ -n "$NODISCS" ] || python3 build/retailextract.py art check "$RETAIL"
 python3 build/retailextract.py art install
 
+# The Miles filters, src/engine/filters/: beside mss32.dll in the legacy
+# build, as the retail ones; the modern build has them in filters/, where
+# the engine loads them by name (src/modern/engine/p1_filters.cpp), so that
+# retail filters in the game directory do not get in the way.
+FILTERS=(Autopan Bandpass Capture Chorus Compress Flange Highpass Laginter Lowpass Mdelay
+         Parmeq Phaser Reson Reverb1 Reverb2 Reverb3 Ringmod Sdelay Shelfeq)
+FILTERS=("${FILTERS[@]/%/.flt}")
 step "3. compile: libraries, game DLLs, engine (build/compile.sh: build/build.mk, ${NOLFSRC_JOBS:-$(nproc)} jobs)"
 GAME_CONFIG=final bash build/compile.sh all
 for f in src/engine/ltmsg/Release/ltmsg.dll src/engine/sres/Release/sres.dll \
@@ -228,7 +236,8 @@ for f in src/engine/ltmsg/Release/ltmsg.dll src/engine/sres/Release/sres.dll \
          src/engine/server/Release/server.dll \
          src/engine/lithtech/Release/lithtech.exe src/engine/d3d/Release/d3d.ren \
          src/game/ClientRes/Release/CRes.dll src/game/ClientShellDLL/Final_Release/CShell.dll \
-         src/game/ObjectDLL/Final_Release/Object.lto; do
+         src/game/ObjectDLL/Final_Release/Object.lto \
+         "${FILTERS[@]/#/src/engine/filters/Release/}"; do
     need "$f" "$(basename "$f")"
 done
 
@@ -274,6 +283,10 @@ case "${NOLFSRC_CFLAGS:-}" in
 esac
 install_built src/engine/nolfserv/Release/NolfServ.exe   NolfServ.exe
 install_built src/engine/ltmsg/Release/ltmsg.dll         ltmsg.dll
+[ -z "$MODERN" ] || mkdir -p "$OUT/filters"
+for f in "${FILTERS[@]}"; do
+    install_built "src/engine/filters/Release/$f" "${MODERN:+filters/}$f"
+done
 if [ -z "$MODERN" ]; then
     # the game DLLs and sres.dll go in the custom/ rez directory, which
     # overrides the (zeroed) copies inside the archives
