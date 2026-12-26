@@ -465,7 +465,11 @@ Predator 2): the 3D provider's "Maximum supported samples" and "EAX
 environment selection" attributes, and stream handles named with four
 backslashes. The branch itself has two more, for Shogo and Blood II: the
 export table of Miles 5.0f and the 3D provider's handles. None of them
-change what NOLF does.
+change what NOLF does. It also has a fix that every game needs: at startup
+OpenMiles loads the Miles plugins (`.asi`, `.m3d`, `.flt`) in the game
+directory, and its path buffers for that took more stack than the 1 MB a
+game's main thread has. The game crashed at startup on Windows when it was
+installed over a retail copy, which has 32 of them.
 
 Send such fixes upstream too (OpenMiles' are on its branch for that).
 
