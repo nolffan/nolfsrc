@@ -83,9 +83,12 @@ else
     done
     # OpenMiles (upstream, from 2026-12) refuses to build when the Zig cache
     # variables are set; it takes its cache from --cache-dir only.
+    # -Dplugin-scan=false: ignore the retail .asi/.m3d/.flt plugins that are
+    # in the directory when the user installs over a retail game.
     ( cd "$OUT/openmiles-src" &&
       env -u ZIG_GLOBAL_CACHE_DIR -u ZIG_LOCAL_CACHE_DIR \
       zig build -Dtarget=x86-windows -Doptimize=ReleaseFast -Dmss-version=6.0 \
+          -Dplugin-scan=false \
           --prefix "$OUT/openmiles" --cache-dir "$OUT/zig-cache/openmiles" )
     dll="$(find "$OUT/openmiles" -iname 'mss32.dll' | head -1)"
     [ -n "$dll" ] || { echo "error: OpenMiles built no mss32.dll" >&2; exit 1; }

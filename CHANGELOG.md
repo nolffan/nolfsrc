@@ -15,7 +15,8 @@ Since the first public release:
 - **No crash at startup over a retail install.** Recent nightlies crashed
   at startup on Windows when the game directory still had the retail Miles
   plugins (`Mp3dec.asi`, `Mss*.m3d`, `Mss*.flt`): OpenMiles used more stack
-  to load them than the game has. (an OpenMiles fix)
+  to load them than the game has. The game now ignores these files. (an
+  OpenMiles fix)
 - **Fewer errors in the debug log.** The game code removed animation
   trackers that it had not added, read the reputation in the summary file
   as the wrong type, and linked objects that did not exist. Each of these

@@ -469,7 +469,8 @@ change what NOLF does. It also has a fix that every game needs: at startup
 OpenMiles loads the Miles plugins (`.asi`, `.m3d`, `.flt`) in the game
 directory, and its path buffers for that took more stack than the 1 MB a
 game's main thread has. The game crashed at startup on Windows when it was
-installed over a retail copy, which has 32 of them.
+installed over a retail copy, which has 32 of them. We now build with
+`-Dplugin-scan=false`, also on the branch, so those files are not opened.
 
 Send such fixes upstream too (OpenMiles' are on its branch for that).
 
