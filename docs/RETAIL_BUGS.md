@@ -419,13 +419,16 @@ Fixed in the modern build:
 * **`Capture.flt`:** `FLT_open_driver` frees the state while its thread uses
   it, if the file cannot be made. `FLT_set_provider_preference` copies a file
   name of any length into 256 bytes.
-
-Not fixed:
-
 * **`Chorus.flt`, `Flange.flt`, `Mdelay.flt`, `Reverb1.flt` and
   `Reverb2.flt`:** with a stereo output, the filter reads only the left
   channel and writes it to the two channels. A sound that is fully on the
   right is silent.
+  The modern build puts the average of the two channels into the delay
+  lines, and keeps the dry sound of each channel on its own side. A sound
+  in the center does not change.
+
+Not fixed:
+
 * **`Chorus.flt` and `Flange.flt`, `set_sweep`:** the delay plus the depth can
   be longer than the 4096 frames of the buffer. The filter uses the length of
   the buffer, and a long delay stops the sweep.

@@ -135,7 +135,7 @@ S32 __stdcall FLTSMP_sample_process(SAMPLESTATE* SS, void** src, S32* src_fract,
 	{
 		for (i = 0; i < samples; i += 2)
 		{
-			x = (F32)temp[i];
+			x = STEREO_INPUT(i);
 
 			d = SS->delay[0].output;
 			v = d * ALLPASS_GAIN + x;
@@ -159,7 +159,12 @@ S32 __stdcall FLTSMP_sample_process(SAMPLESTATE* SS, void** src, S32* src_fract,
 			x *= dry;
 			right = SS->delay[3].output;
 			right *= wet;
+#ifdef NOLFSRC_MODERN
+			x = (F32)temp[i] * dry;
+			right += (F32)temp[i + 1] * dry;
+#else
 			right += x;
+#endif
 
 			out[i] += (S32)(left + x);
 			out[i + 1] += (S32)right;

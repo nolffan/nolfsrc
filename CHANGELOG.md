@@ -20,8 +20,10 @@ Since the first public release:
   loads no other plugins, thus retail or changed ones in the game directory
   have no effect. The option is off by default, as in retail. The game also
   gave the under-water filter a name that Miles did not know, thus retail
-  muffled those sounds more than the game's data asks for; that is fixed. The
-  legacy build has our filters too, in place of the retail files. (M-P1-39)
+  muffled those sounds more than the game's data asks for; that is fixed.
+  Five of the filters used only the left channel, thus a sound that was fully
+  on the right was silent; that is fixed too. The legacy build has our
+  filters too, in place of the retail files. (M-P1-39)
 - **No crash at startup over a retail install.** Recent nightlies crashed
   at startup on Windows when the game directory still had the retail Miles
   plugins (`Mp3dec.asi`, `Mss*.m3d`, `Mss*.flt`): OpenMiles used more stack

@@ -79,6 +79,16 @@ struct DRIVERSTATE
 
 #define OP_STEREO 1
 
+// What the filters with one delay line for the two channels put into it, at
+// frame i of a stereo mix. The retail ones read only the left channel, thus a
+// sound that is fully on the right is silent. The modern build puts in the
+// two channels, and keeps the dry sound of each one on its own side.
+#ifdef NOLFSRC_MODERN
+#define STEREO_INPUT(i) (((F32)temp[i] + (F32)temp[(i) + 1]) * 0.5F)
+#else
+#define STEREO_INPUT(i) ((F32)temp[i])
+#endif
+
 static char      error_text[256];
 static HPROVIDER self;
 #if !defined(FILTER_OWN_DRIVER) && !defined(FILTER_OWN_FETCH)

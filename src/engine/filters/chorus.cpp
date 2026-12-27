@@ -101,10 +101,10 @@ S32 __stdcall FLTSMP_sample_process(SAMPLESTATE* SS, void** src, S32* src_fract,
 
 	if (operation & OP_STEREO)
 	{
-		// Only the left input goes through the filter, to both outputs
+		// One input goes through the filter, to both outputs
 		for (i = 0; i < samples; i += 2)
 		{
-			F32 in = (F32)temp[i];
+			F32 in = STEREO_INPUT(i);
 			F32 fract = (F32)SWEEP_FRACT(SS->position);
 			F32 delayed = ((SS->one - fract) * SS->buffer[SS->read_next] + fract * SS->buffer[SS->read]) / SS->one;
 			SS->buffer[SS->write] = delayed * SS->feedback + in;
@@ -117,9 +117,14 @@ S32 __stdcall FLTSMP_sample_process(SAMPLESTATE* SS, void** src, S32* src_fract,
 			if ((S32)SS->position >> 16 >= SS->high || (S32)SS->position >> 16 <= SS->low)
 				SS->step = -SS->step;
 
+#ifdef NOLFSRC_MODERN
+			out[i] += (S32)(delayed * mix + (F32)temp[i] * dry);
+			out[i + 1] += (S32)(delayed * mix + (F32)temp[i + 1] * dry);
+#else
 			S32 result = (S32)v;
 			out[i] += result;
 			out[i + 1] += result;
+#endif
 		}
 	}
 	else

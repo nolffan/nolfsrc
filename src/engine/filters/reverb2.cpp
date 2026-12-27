@@ -163,7 +163,7 @@ S32 __stdcall FLTSMP_sample_process(SAMPLESTATE* SS, void** src, S32* src_fract,
 	{
 		for (i = 0; i < samples; i += 2)
 		{
-			x = (F32)temp[i];
+			x = STEREO_INPUT(i);
 
 			in = SS->predelay.buffer[SS->predelay.index];
 			SS->predelay.buffer[SS->predelay.index] = x;
@@ -204,8 +204,13 @@ S32 __stdcall FLTSMP_sample_process(SAMPLESTATE* SS, void** src, S32* src_fract,
 			buffer5[SS->delay[5].index] = v;
 			SS->delay[5].index++;
 			left = (d - v * gain5) * wet;
+#ifdef NOLFSRC_MODERN
+			left += (F32)temp[i] * dry;
+			in = (F32)temp[i + 1] * dry;
+#else
 			in = x * dry;
 			left += in;
+#endif
 			v = y * 0.15F + d * gain5;
 			right = (d - v * gain5) * wet;
 			right += in;

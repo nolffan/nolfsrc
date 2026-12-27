@@ -77,8 +77,7 @@ S32 __stdcall FLTSMP_sample_process(SAMPLESTATE* SS, void** src, S32* src_fract,
 	{
 		for (i = 0; i < samples; i += 2)
 		{
-			// Only the left channel is heard, in both speakers
-			F32 x = (F32)temp[i];
+			F32 x = STEREO_INPUT(i);
 			F32* line = &SS->line[SS->position];
 			y = *line * wet + x * dry;
 			F32 echo = *line;
@@ -86,9 +85,14 @@ S32 __stdcall FLTSMP_sample_process(SAMPLESTATE* SS, void** src, S32* src_fract,
 			SS->position++;
 			if (SS->position >= delay)
 				SS->position = 0;
+#ifdef NOLFSRC_MODERN
+			out[i] += (S32)(echo * wet + (F32)temp[i] * dry);
+			out[i + 1] += (S32)(echo * wet + (F32)temp[i + 1] * dry);
+#else
 			S32 sample = (S32)y;
 			out[i] += sample;
 			out[i + 1] += sample;
+#endif
 		}
 	}
 	else
