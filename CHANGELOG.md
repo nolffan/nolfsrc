@@ -12,6 +12,12 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **Back and Continue: a click on the arrow works.** In the menus, the
+  mouse had to be exactly on the word "Back" (or "OK", "Continue", "Next");
+  the arrow behind it did nothing (issue #60). Now the arrow and the word
+  are one item. The arrow keeps its original shape and look (half-
+  transparent white, white when selected), and is drawn sharp at every
+  resolution instead of as a scaled 3D sprite. (M-P3-29)
 - **The "Sound filters" option works.** This option in Performance options
   puts an echo on the sounds in tunnels, caves and small rooms, and muffles
   the sounds under water. The modern build did nothing with it, because the

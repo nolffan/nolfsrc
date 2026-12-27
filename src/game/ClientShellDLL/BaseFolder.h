@@ -237,6 +237,8 @@ protected:
 #ifdef NOLFSRC_MODERN
     // M-P7-05: left and right between the fixed controls of a row
     LTBOOL          StepFixedRow(int nDir);
+    // M-P3-29: where the arrow of Back or Continue is drawn (layout units)
+    LTIntPt         P3NavArrowPos(CLTGUICtrl* pCtrl);
 #endif
     virtual LTBOOL   OnEnter();
     virtual LTBOOL   OnPageUp();

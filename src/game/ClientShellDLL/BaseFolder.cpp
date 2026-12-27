@@ -10,6 +10,10 @@
 #include "VKDefs.h"
 #include "GameClientShell.h"
 #include "ClientRes.h"
+#ifdef NOLFSRC_MODERN
+// M-P3-29: the Back and Continue arrows
+#include "cshell/p3_navarrow.h"
+#endif
 extern CGameClientShell* g_pGameClientShell;
 
 LTBOOL      CBaseFolder::m_bReadLayout = LTFALSE;
@@ -254,6 +258,23 @@ void CBaseFolder::Escape()
 //
 // ----------------------------------------------------------------------- //
 
+#ifdef NOLFSRC_MODERN
+// M-P3-29: where the arrow of Back (pCtrl m_pBack) or Continue is: the
+// layout's arrow position (ArrowBackPos, ArrowNextPos), moved as far as the
+// folder has moved the item from the layout's place for it (BackPos,
+// ContinuePos)
+LTIntPt CBaseFolder::P3NavArrowPos(CLTGUICtrl* pCtrl)
+{
+	LTBOOL bNext = (pCtrl == m_pContinue);
+	LTIntPt item = bNext ? m_ContinuePos : m_BackPos;
+	LTIntPt arrow = bNext ? m_ArrowNextPos : m_ArrowBackPos;
+	LTIntPt pos = pCtrl->GetPos();
+	arrow.x += pos.x - item.x;
+	arrow.y += pos.y - item.y;
+	return arrow;
+}
+#endif
+
 LTBOOL CBaseFolder::Render(HSURFACE hDestSurf)
 {
 	if (!hDestSurf)
@@ -368,16 +389,13 @@ LTBOOL CBaseFolder::Render(HSURFACE hDestSurf)
 
 
 #ifdef NOLFSRC_MODERN
-	// M-P3-04: the highlighted back/continue arrows, scaled with the page
-	// like the 3D arrows they are drawn over
-	if (m_pBack && m_pBack->IsSelected())
-	{
-		P3_DrawScaled(hDestSurf, g_pInterfaceResMgr->GetSharedSurface(m_sArrowBack), P3_MenuX(m_ArrowBackPos.x), P3_MenuY(m_ArrowBackPos.y), P3_MenuScale(), m_hTransparentColor);
-	}
-	if (m_pContinue && m_pContinue->IsSelected())
-	{
-		P3_DrawScaled(hDestSurf, g_pInterfaceResMgr->GetSharedSurface(m_sArrowNext), P3_MenuX(m_ArrowNextPos.x), P3_MenuY(m_ArrowNextPos.y), P3_MenuScale(), m_hTransparentColor);
-	}
+	// M-P3-29: the back/continue arrows, in place of the 3D arrows and the
+	// bitmaps drawn over them when selected: drawn at the page's scale,
+	// half-transparent white, opaque white when selected
+	if (m_pBack && m_sArrowBack[0])
+		P3_NavArrowDraw(hDestSurf, LTFALSE, P3NavArrowPos(m_pBack), m_pBack->IsSelected());
+	if (m_pContinue && m_sArrowNext[0])
+		P3_NavArrowDraw(hDestSurf, LTTRUE, P3NavArrowPos(m_pContinue), m_pContinue->IsSelected());
 #else
 	if (m_pBack && m_pBack->IsSelected())
 	{
@@ -1353,8 +1371,17 @@ LTBOOL CBaseFolder::GetControlUnderPoint(int xPos, int yPos, int *pnIndex)
 	for (i=0; i < (int)m_fixedControlArray.GetSize(); i++)
 	{
 #ifdef NOLFSRC_MODERN
-		// M-P3-01: the point is on the screen, the control where it is drawn
-		if (P3_PointOnCtrl(m_fixedControlArray[i], xPos, yPos))
+		// M-P3-01: the point is on the screen, the control where it is drawn;
+		// M-P3-29: Back and Continue take the mouse on their arrows too
+		CLTGUICtrl* pFixed = m_fixedControlArray[i];
+		LTBOOL bOn;
+		if (pFixed == m_pBack && m_sArrowBack[0])
+			bOn = P3_PointOnNav(pFixed, P3NavArrowPos(pFixed), xPos, yPos);
+		else if (pFixed == m_pContinue && m_sArrowNext[0])
+			bOn = P3_PointOnNav(pFixed, P3NavArrowPos(pFixed), xPos, yPos);
+		else
+			bOn = P3_PointOnCtrl(pFixed, xPos, yPos);
+		if (bOn)
 		{
 			*pnIndex=-1-i;
             return LTTRUE;
@@ -2283,6 +2310,10 @@ void CBaseFolder::CreateInterfaceSFX()
 
 	}
 
+#ifdef NOLFSRC_MODERN
+	// M-P3-29: the back/continue arrows are drawn in 2D (Render), not as 3D
+	// sprites
+#else
 	if (m_pBack)
 	{
 		g_pLayoutMgr->GetArrowBackSFX(szFXName,128);
@@ -2299,6 +2330,7 @@ void CBaseFolder::CreateInterfaceSFX()
 			CreateScaleFX(szFXName);
 		}
 	}
+#endif
 
 	INT_CHAR *pChar = g_pLayoutMgr->GetFolderCharacter((eFolderID)m_nFolderID);
 	if (pChar)
