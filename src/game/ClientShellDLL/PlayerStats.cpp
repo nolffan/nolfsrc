@@ -29,6 +29,20 @@
 #include "cshell/p3_ui.h"
 // M-P3-23: the menu page's scale the weapon numbers were made at
 static float s_fP3NumberScale = 0.0f;
+// M-P3-32: the weapon hotkey icons resized smoothly (bilinear) to the
+// HUD's scale, and that scale; made again when it, or the icons, change
+static HSURFACE s_ahP3SmoothIcon[10];
+static float s_fP3SmoothScale = 0.0f;
+static void P3FreeSmoothIcons()
+{
+	for (int n = 0; n < 10; n++)
+	{
+		if (s_ahP3SmoothIcon[n])
+			g_pLTClient->DeleteSurface(s_ahP3SmoothIcon[n]);
+		s_ahP3SmoothIcon[n] = LTNULL;
+	}
+	s_fP3SmoothScale = 0.0f;
+}
 #endif
 #ifdef NOLFSRC_MODERN
 // M-P5-10: the ammo HUD surface
@@ -588,6 +602,9 @@ void CPlayerStats::Term()
         m_pbCanUseGear = LTNULL;
 	}
 
+#ifdef NOLFSRC_MODERN
+	P3FreeSmoothIcons();	// M-P3-32
+#endif
 	for (int i = 0; i < 10; i++)
 	{
 		if (m_hWeaponSurf[i])
@@ -4071,6 +4088,9 @@ void CPlayerStats::UpdateWeaponBindings()
 		return;
 	}
 	m_fWeaponAlpha = GetConsoleFloat("BindingIconAlpha",0.7f);
+#ifdef NOLFSRC_MODERN
+	P3FreeSmoothIcons();	// M-P3-32: the icons are made again
+#endif
 	LTBOOL bLarge = (GetConsoleInt("BindingIconSize",0) > 0);
 	for (int i = 0; i < 10; i++)
 	{
@@ -4409,7 +4429,25 @@ void CPlayerStats::P3DrawBoundWeapons(HSURFACE hScreen, float fScale)
 			if (m_fIconOffset[i] > (LTFLOAT)nIconSize)
 				m_fIconOffset[i] = (LTFLOAT)nIconSize;
 			int x = w-(int)m_fIconOffset[i];
-			P3_DrawScaledSolid(hScreen, m_hWeaponSurf[i], x, y, fScale);
+			// M-P3-32: the icon resized smoothly, if it could be made
+			if (s_fP3SmoothScale != fScale)
+			{
+				P3FreeSmoothIcons();
+				s_fP3SmoothScale = fScale;
+			}
+			if (!s_ahP3SmoothIcon[i] && fScale != 1.0f)
+			{
+				s_ahP3SmoothIcon[i] = P3_MakeSmoothScaled(m_hWeaponSurf[i], fScale, SETRGB(255,0,255));
+				if (s_ahP3SmoothIcon[i])
+				{
+					g_pLTClient->OptimizeSurface(s_ahP3SmoothIcon[i],SETRGB(255,0,255));
+					g_pLTClient->SetSurfaceAlpha(s_ahP3SmoothIcon[i],m_fWeaponAlpha);
+				}
+			}
+			if (s_ahP3SmoothIcon[i])
+				g_pLTClient->DrawSurfaceToSurface(hScreen, s_ahP3SmoothIcon[i], LTNULL, x, y);
+			else
+				P3_DrawScaledSolid(hScreen, m_hWeaponSurf[i], x, y, fScale);
 			if (GetConsoleInt("BindingNumbers",1) > 0)
 			{
 				g_pLTClient->SetOptimized2DBlend(LTSURFACEBLEND_MASK);

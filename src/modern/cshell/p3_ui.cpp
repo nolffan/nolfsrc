@@ -301,6 +301,75 @@ void P3_DrawScaledSolid(HSURFACE hDest, HSURFACE hSrc, int x, int y, float fScal
 	g_pLTClient->ScaleSurfaceToSurface(hDest, hSrc, &rcDst, &rcSrc);
 }
 
+HSURFACE P3_MakeSmoothScaled(HSURFACE hSrc, float fScale, HLTCOLOR hKey)
+{
+	if (!hSrc || fScale <= 0.0f) return LTNULL;
+
+	uint32 nSrcW = 0, nSrcH = 0;
+	g_pLTClient->GetSurfaceDims(hSrc, &nSrcW, &nSrcH);
+	int nDstW = (int)((float)nSrcW * fScale);
+	int nDstH = (int)((float)nSrcH * fScale);
+	if (!nSrcW || !nSrcH || nDstW < 1 || nDstH < 1) return LTNULL;
+
+	// the source's pixels, and which are transparent
+	int nSrc = (int)(nSrcW * nSrcH);
+	uint32 *pPix = new uint32[nSrc];
+	if (!pPix) return LTNULL;
+	uint32 nKey = (uint32)SETRGB(GETR(hKey), GETG(hKey), GETB(hKey)) & 0xFFFFFF;
+	int i;
+	for (i = 0; i < nSrc; i++)
+	{
+		HLTCOLOR c = 0;
+		g_pLTClient->GetPixel(hSrc, i % nSrcW, i / nSrcW, &c);
+		pPix[i] = (uint32)c & 0xFFFFFF;
+	}
+
+	HSURFACE hDst = g_pLTClient->CreateSurface(nDstW, nDstH);
+	if (hDst)
+	{
+		LTRect rcAll(0, 0, nDstW, nDstH);
+		g_pLTClient->FillRect(hDst, &rcAll, hKey);
+		for (int y = 0; y < nDstH; y++)
+		{
+			// the pixel's centre in the source
+			float fy = ((float)y + 0.5f) / fScale - 0.5f;
+			if (fy < 0.0f) fy = 0.0f;
+			int y0 = (int)fy;
+			int y1 = (y0 + 1 < (int)nSrcH) ? y0 + 1 : y0;
+			float ty = fy - (float)y0;
+			for (int x = 0; x < nDstW; x++)
+			{
+				float fx = ((float)x + 0.5f) / fScale - 0.5f;
+				if (fx < 0.0f) fx = 0.0f;
+				int x0 = (int)fx;
+				int x1 = (x0 + 1 < (int)nSrcW) ? x0 + 1 : x0;
+				float tx = fx - (float)x0;
+
+				int an[4] = { y0 * nSrcW + x0, y0 * nSrcW + x1, y1 * nSrcW + x0, y1 * nSrcW + x1 };
+				float af[4] = { (1.0f - tx) * (1.0f - ty), tx * (1.0f - ty), (1.0f - tx) * ty, tx * ty };
+				float r = 0.0f, g = 0.0f, b = 0.0f, w = 0.0f;
+				for (int k = 0; k < 4; k++)
+				{
+					uint32 c = pPix[an[k]];
+					if (c == nKey) continue;
+					r += af[k] * (float)GETR(c);
+					g += af[k] * (float)GETG(c);
+					b += af[k] * (float)GETB(c);
+					w += af[k];
+				}
+				if (w <= 0.5f) continue;    // transparent
+				int nr = (int)(r / w + 0.5f), ng = (int)(g / w + 0.5f), nb = (int)(b / w + 0.5f);
+				// not the transparent colour by chance
+				if ((((uint32)SETRGB(nr, ng, nb)) & 0xFFFFFF) == nKey)
+					nb = (nb > 0) ? nb - 1 : 1;
+				g_pLTClient->SetPixel(hDst, x, y, SETRGB(nr, ng, nb));
+			}
+		}
+	}
+	delete [] pPix;
+	return hDst;
+}
+
 // ---------------------------------------------------------------------------
 // M-P3-14: frame-rate counter
 

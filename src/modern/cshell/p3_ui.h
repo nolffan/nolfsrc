@@ -95,6 +95,12 @@ float       P3_HUDScale();
 void        P3_DrawScaled(HSURFACE hDest, HSURFACE hSrc, int x, int y,
                           float fScale, HLTCOLOR hTrans);
 void        P3_DrawScaledSolid(HSURFACE hDest, HSURFACE hSrc, int x, int y, float fScale);
+// M-P3-32: a new surface, hSrc resized by fScale with bilinear filtering
+// (smooth, where the engine's scaling repeats pixels). Pixels of the
+// colour hKey are transparent: they do not colour their neighbours, and a
+// pixel more than half transparent becomes hKey. LTNULL if it could not be
+// made. The caller frees it.
+HSURFACE    P3_MakeSmoothScaled(HSURFACE hSrc, float fScale, HLTCOLOR hKey);
 
 // ---- M-P3-14: frame-rate counter
 

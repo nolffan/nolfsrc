@@ -22,6 +22,9 @@ Since the first public release:
   mission list, the objectives, the equipment selection pages) and of the
   objectives in play are drawn smooth at every resolution, in their
   original look, instead of as small pictures made larger. (M-P3-31)
+- **Smooth weapon hotkey icons.** The weapon pictures at the right edge of
+  the screen are made larger with smooth (bilinear) filtering, not as
+  blocky pixels. (M-P3-32)
 - **Cate on the Single player page.** It has the main menu's background, so
   it now has the main menu's Cate too (the seasonal one when the main menu
   has her). Her animation goes on from one page to the other, without a
