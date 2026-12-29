@@ -77,6 +77,7 @@ public:
 	LTFLOAT				P3MsgScale();
 	void				P3ScaleChooserFont();	// M-P3-23, M-P3-24
 	LTBOOL				P3ChooserTTF();
+	void				P3ScaleHUDNumFont();	// M-P3-23, M-P3-24: the health, armour and ammo counts
 	// M-P3-23: the medium font's face at the HUD's scale, for the in-game
 	// dialogue and its choices (the medium font itself in other languages)
 	CLTGUIFont			*P3GetDialogueFont();

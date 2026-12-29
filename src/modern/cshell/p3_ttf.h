@@ -18,7 +18,9 @@
 // the HUD's scale (M-P3-12) and not the menu scale. The chooser font (the
 // weapon and ammo choosers' names and counts, the sunglasses' mode: the
 // retail HUD_chooser.pcx, a bold serif) is in Liberation Serif Bold, at the
-// HUD's scale too.
+// HUD's scale too. The HUD's numbers (the health, armour and ammo counts:
+// the retail NumberFontFore.pcx, a bold grotesque) are in Liberation Sans
+// Bold, at the HUD's scale.
 //
 // Each font is fitted to its retail bitmap font: its cell is the retail
 // image's height times the menu scale, its capitals are as tall as the
@@ -46,7 +48,7 @@
 class CLTGUIFont;
 
 // The retail menu fonts, in CInterfaceResMgr's order; then the message
-// font and the chooser font.
+// font, the chooser font and the HUD's numbers' font.
 enum
 {
 	P3_TTF_SMALL = 0,
@@ -57,6 +59,7 @@ enum
 	P3_TTF_MENU_FONTS,
 	P3_TTF_MSG = P3_TTF_MENU_FONTS,
 	P3_TTF_CHOOSER,
+	P3_TTF_HUD,
 	P3_TTF_FONTS
 };
 
@@ -68,9 +71,9 @@ int         P3_TTF_Enabled();
 // width (P3_TTF_MakeFont's nRetailWidth).
 const char *P3_TTF_Sample();
 
-// Font nWhich (P3_TTF_SMALL ... P3_TTF_CHOOSER) remade from its TrueType
-// face for the scale fScale (the menu scale; the HUD scale for P3_TTF_MSG
-// and P3_TTF_CHOOSER). nRetailHeight is the retail bitmap font's height,
+// Font nWhich (P3_TTF_SMALL ... P3_TTF_HUD) remade from its TrueType
+// face for the scale fScale (the menu scale; the HUD scale for P3_TTF_MSG,
+// P3_TTF_CHOOSER and P3_TTF_HUD). nRetailHeight is the retail bitmap font's height,
 // nRetailWidth the width of P3_TTF_Sample() in it (both at scale 1; 0 for
 // no width limit). False when the TrueType fonts are not in use or the
 // font could not be drawn; the font is then as it was.

@@ -4226,6 +4226,12 @@ void CPlayerStats::P3DrawHUD(HSURFACE hScreen, LTBOOL bShowStats)
 
 #define P3S(v) ((int)((float)(v) * fScale))
 
+	// M-P3-23, M-P3-24: the health, armour and ammo counts at the HUD's
+	// scale (from Liberation Sans Bold with the TrueType fonts), with their
+	// shadow's offset
+	g_pInterfaceResMgr->P3ScaleHUDNumFont();
+	int nNumShadow = (fScale > 1.0f) ? (int)(fScale + 0.5f) : 1;
+
 	P3DrawBoundWeapons(hScreen, fScale);
 
 	CDamageFXMgr *pDFX = g_pGameClientShell->GetDamageFXMgr();
@@ -4316,13 +4322,13 @@ void CPlayerStats::P3DrawHUD(HSURFACE hScreen, LTBOOL bShowStats)
 		int x = nHealthX + P3S(m_HealthTextOffset.x);
 		int y = nHealthY + P3S(m_HealthTextOffset.y);
 		sprintf(szStr,"%d",m_nHealth);
-		g_pForeFont->Draw(szStr, hScreen, x+1, y+1, LTF_JUSTIFY_LEFT);
+		g_pForeFont->Draw(szStr, hScreen, x+nNumShadow, y+nNumShadow, LTF_JUSTIFY_LEFT);
 		g_pForeFont->Draw(szStr, hScreen, x, y, LTF_JUSTIFY_LEFT,hHealthTint);
 
 		x = nHealthX + P3S(m_ArmorTextOffset.x);
 		y = nHealthY + P3S(m_ArmorTextOffset.y);
 		sprintf(szStr,"%d",m_nArmor);
-		g_pForeFont->Draw(szStr, hScreen, x+1, y+1, LTF_JUSTIFY_LEFT);
+		g_pForeFont->Draw(szStr, hScreen, x+nNumShadow, y+nNumShadow, LTF_JUSTIFY_LEFT);
 		g_pForeFont->Draw(szStr, hScreen, x, y, LTF_JUSTIFY_LEFT,hArmorTint);
 	}
 
@@ -4360,7 +4366,7 @@ void CPlayerStats::P3DrawHUD(HSURFACE hScreen, LTBOOL bShowStats)
 			sprintf(str,"%d/%d", nAmmoInClip, nAmmo < 0 ? 0 : nAmmo);
 			int x = nAmmoX + P3S(m_AmmoTextOffset.x);
 			int y = nAmmoY + P3S(m_AmmoTextOffset.y);
-			g_pForeFont->Draw(str, hScreen, x+1, y+1, LTF_JUSTIFY_LEFT);
+			g_pForeFont->Draw(str, hScreen, x+nNumShadow, y+nNumShadow, LTF_JUSTIFY_LEFT);
 			g_pForeFont->Draw(str, hScreen, x, y, LTF_JUSTIFY_LEFT,hAmmoTint);
 		}
 	}

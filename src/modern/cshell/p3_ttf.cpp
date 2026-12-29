@@ -39,7 +39,7 @@ static char s_aszFace[P3_TTF_FACES][LF_FACESIZE];
 static float s_afCap[P3_TTF_FACES];     // capital height over the em (0: not measured)
 static int s_anLoaded[P3_TTF_FACES] = { -1, -1, -1, -1, -1 };
 
-// Each retail font's image (P3_TTF_SMALL ... P3_TTF_CHOOSER): its height, the height
+// Each retail font's image (P3_TTF_SMALL ... P3_TTF_HUD): its height, the height
 // of its capitals and the row of its baseline, in pixels at scale 1, as the
 // retail images (INTERFACE\FONTS\font_*.pcx) have them; and its face.
 struct P3TTFRetail
@@ -57,6 +57,7 @@ static const P3TTFRetail s_aRetail[P3_TTF_FONTS] =
 	{ 32.0f, 22.5f, 27.0f, P3_FACE_TITLE, FW_NORMAL },    // title,  font_title.pcx
 	{ 19.0f, 10.5f, 14.5f, P3_FACE_SANS,  FW_BOLD   },    // message, MsgFontFore.pcx
 	{ 16.0f,  8.0f, 10.0f, P3_FACE_SERIF, FW_BOLD   },    // chooser, HUD_chooser.pcx
+	{ 31.0f, 17.0f, 24.0f, P3_FACE_SANS,  FW_BOLD   },    // HUD numbers, NumberFontFore.pcx (the digits' height)
 };
 
 // A face's glyphs fitted into a cell: the em (CreateFont's negative height),

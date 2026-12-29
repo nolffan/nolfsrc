@@ -708,19 +708,23 @@ void CInterfaceResMgr::ScaleMenuFonts()
 // callers lay it out in screen pixels, and scale their own measures by
 // P3MsgScale. Called before each use, as UIScale can change at any time.
 // So is the chooser font (the weapon and ammo choosers, the sunglasses'
-// mode). M-P3-24: in English with the TrueType fonts (TrueTypeFonts), each
+// mode), and the HUD's numbers (the health, armour and ammo counts).
+// M-P3-24: in English with the TrueType fonts (TrueTypeFonts), each
 // is drawn afresh from its face at that scale (Liberation Sans Bold;
-// Liberation Serif Bold), fitted to the retail image's height and to its
-// width of the sample text; otherwise the retail image is scaled.
+// Liberation Serif Bold; Liberation Sans Bold), fitted to the retail
+// image's height and to its width of the sample text (the HUD's numbers'
+// image has digits only: no width limit, nRetailWidth -1); otherwise the
+// retail image is scaled.
 struct P3HUDFont
 {
 	LTFLOAT	fScale;			// the scale the font has (0: not set)
 	int		nRetailHeight;	// the retail image's, at scale 1
-	int		nRetailWidth;	// P3_TTF_Sample()'s, at scale 1
+	int		nRetailWidth;	// P3_TTF_Sample()'s, at scale 1 (-1: no limit)
 	LTBOOL	bTTF;			// the font is drawn from its TrueType face
 };
 static P3HUDFont s_P3MsgFont = { 0.0f, 0, 0, LTFALSE };
 static P3HUDFont s_P3ChooserFont = { 0.0f, 0, 0, LTFALSE };
+static P3HUDFont s_P3HUDNumFont = { 0.0f, 0, -1, LTFALSE };
 
 static void P3ScaleHUDFont(CLTGUIFont *pFont, P3HUDFont &f, int nWhich, char *szRef, LTBOOL bEnglish)
 {
@@ -739,14 +743,14 @@ static void P3ScaleHUDFont(CLTGUIFont *pFont, P3HUDFont &f, int nWhich, char *sz
 			if (fOld <= 0.0f)
 				fOld = 1.0f;
 			f.nRetailHeight = (int)((LTFLOAT)pFont->GetHeight() / fOld + 0.5f);
-			HSTRING hSample = g_pLTClient->CreateString((char*)P3_TTF_Sample());
+			HSTRING hSample = (f.nRetailWidth < 0) ? LTNULL : g_pLTClient->CreateString((char*)P3_TTF_Sample());
 			if (hSample)
 			{
 				f.nRetailWidth = (int)((LTFLOAT)pFont->GetTextExtents(hSample).x / fOld + 0.5f);
 				g_pLTClient->FreeString(hSample);
 			}
 		}
-		if (P3_TTF_MakeFont(pFont, nWhich, fScale, f.nRetailHeight, f.nRetailWidth, szRef))
+		if (P3_TTF_MakeFont(pFont, nWhich, fScale, f.nRetailHeight, f.nRetailWidth > 0 ? f.nRetailWidth : 0, szRef))
 		{
 			f.bTTF = LTTRUE;
 			f.fScale = fScale;
@@ -777,6 +781,11 @@ void CInterfaceResMgr::P3ScaleChooserFont()
 LTBOOL CInterfaceResMgr::P3ChooserTTF()
 {
 	return s_P3ChooserFont.bTTF;
+}
+
+void CInterfaceResMgr::P3ScaleHUDNumFont()
+{
+	P3ScaleHUDFont(m_pHUDForeFont, s_P3HUDNumFont, P3_TTF_HUD, "P3TTF_HUD", IsEnglish());
 }
 
 // The in-game dialogue and its choices were in the medium menu font: at
