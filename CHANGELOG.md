@@ -399,7 +399,9 @@ Since the first public release:
   choices grow with the HUD too, the scroll arrows of long lists grow with
   the menus, and "Intelligence gallery" is on two lines, as it is too wide
   for its box; the gallery's mission list is in the middle of its own box.
-  (M-P3-23)
+  The equipment selection pages work at every resolution: their slots no
+  longer push the list of weapons and gadgets out of its box (at 4K it
+  showed none), and their check marks grow with the text. (M-P3-23)
 - **Black side bars beside the menus** on wide screens, instead of the
   menus' green: the main menu and the other menu pages, the splash, pause,
   failure and loading screens. (M-P3-22)
