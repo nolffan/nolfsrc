@@ -76,7 +76,7 @@ static CLTGUIFont *P3NumberFont(LTBOOL bLarge, float fScale)
 // M-P5-10: the ammo HUD surface
 #include "cshell/p5_gameplay.h"
 // M-P3-31: the objectives' check boxes, sharp
-#include "cshell/p3_check.h"
+#include "cshell/p3_shapes.h"
 #endif
 
 extern CGameClientShell* g_pGameClientShell;
@@ -3977,7 +3977,7 @@ void CPlayerStats::DrawObjectives(HSURFACE hScreen)
 		// (sharp), in place of the bitmap made larger
 		float fP3CheckScale = fP3Scale;
 		{
-			HSURFACE hSharp = P3_CheckSurface(m_CompletedObjectives.Have(objID,nIndex) ? "interface\\HUDcheck-on.pcx" : "interface\\HUDcheck-off.pcx", fP3Scale);
+			HSURFACE hSharp = P3_ShapeSurface(m_CompletedObjectives.Have(objID,nIndex) ? "interface\\HUDcheck-on.pcx" : "interface\\HUDcheck-off.pcx", fP3Scale);
 			if (hSharp)
 			{
 				hCheck = hSharp;

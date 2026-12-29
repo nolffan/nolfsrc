@@ -1,24 +1,27 @@
-// p3_check.cpp -- the check boxes and check marks, drawn sharp (MODERN.md,
-// M-P3-31). See p3_check.h.
+// p3_shapes.cpp -- small interface bitmaps of plain shapes (check boxes,
+// check marks, scroll arrows), drawn sharp (MODERN.md, M-P3-31, M-P3-33).
+// See p3_shapes.h.
 
 #include "stdafx.h"
 #include "ltguimgr.h"
 #include "InterfaceResMgr.h"
 #include "cshell/p3_ui.h"
-#include "cshell/p3_check.h"
+#include "cshell/p3_shapes.h"
 
 #define P3_CHECK_SAMPLES    4           // per pixel, each way
-#define P3_CHECK_MAX_PTS    4
+#define P3_CHECK_MAX_PTS    10
 
-// A layer: a frame (the box: its outer edges and thickness), or a stroke
-// (a line through up to P3_CHECK_MAX_PTS points, of a width, with flat ends
-// and round corners, as the bitmaps' ticks have), in one colour. In the bitmap's pixel units: pixel
-// (i, j) covers [i, i+1] x [j, j+1].
+// A layer: a frame (the box: its outer edges and thickness), a stroke (a
+// line through up to P3_CHECK_MAX_PTS points, of a width, with flat ends
+// and round corners, as the bitmaps' ticks have), or a polygon (filled), in
+// one colour. In the bitmap's pixel units: pixel (i, j) covers
+// [i, i+1] x [j, j+1].
+enum { P3_LAYER_FRAME, P3_LAYER_STROKE, P3_LAYER_POLY };
 struct P3CheckLayer
 {
-	int     bStroke;
+	int     nType;
 	uint8   r, g, b;
-	float   fWidth;                     // the frame's thickness, the stroke's width
+	float   fWidth;                     // the frame's thickness, the stroke's width (a polygon: 0)
 	int     nPts;                       // a frame: 2 (top-left, bottom-right)
 	float   afPt[P3_CHECK_MAX_PTS][2];
 };
@@ -26,8 +29,8 @@ struct P3CheckLayer
 struct P3CheckShape
 {
 	const char          *szName;        // the bitmap's file name, without its folder
-	int                 nSize;          // the bitmap's width and height
-	int                 nLayers;
+	int                 nW, nH;         // the bitmap's width and height
+	int                 nLayers;        // 0: an empty bitmap (a disabled arrow)
 	const P3CheckLayer  *pLayers;
 };
 
@@ -35,15 +38,15 @@ struct P3CheckShape
 // tick from its short arm's end down to its point and up past the box's
 // top-right corner, black with an orange edge (white with a grey edge on
 // the HUD).
-#define P3_FRAME32(r,g,b)   { 0, r, g, b, 2.0f, 2, { { 7.0f, 7.0f }, { 25.0f, 25.0f } } }
-#define P3_TICK32(r,g,b,w)  { 1, r, g, b, w, 3, { { 11.0f, 13.4f }, { 13.6f, 20.0f }, { 28.6f, 1.8f } } }
-#define P3_HUDTICK(r,g,b,w) { 1, r, g, b, w, 3, { { 11.0f, 15.2f }, { 12.8f, 20.8f }, { 28.2f, 2.6f } } }
+#define P3_FRAME32(r,g,b)   { P3_LAYER_FRAME, r, g, b, 2.0f, 2, { { 7.0f, 7.0f }, { 25.0f, 25.0f } } }
+#define P3_TICK32(r,g,b,w)  { P3_LAYER_STROKE, r, g, b, w, 3, { { 11.0f, 13.4f }, { 13.6f, 20.0f }, { 28.6f, 1.8f } } }
+#define P3_HUDTICK(r,g,b,w) { P3_LAYER_STROKE, r, g, b, w, 3, { { 11.0f, 15.2f }, { 12.8f, 20.8f }, { 28.2f, 2.6f } } }
 // The 16x16 bitmaps: the frame from (3,3) to (13,13), 1 pixel thick; the
 // tick, black with an olive edge; the cross, red with a tan edge.
-#define P3_FRAME16          { 0, 45, 45, 45, 1.0f, 2, { { 3.0f, 3.0f }, { 13.0f, 13.0f } } }
-#define P3_TICK16(r,g,b,w)  { 1, r, g, b, w, 3, { { 5.6f, 6.4f }, { 7.5f, 9.3f }, { 13.4f, 1.2f } } }
-#define P3_CROSS16A(r,g,b,w) { 1, r, g, b, w, 2, { { 4.4f, 4.4f }, { 12.2f, 11.6f } } }
-#define P3_CROSS16B(r,g,b,w) { 1, r, g, b, w, 2, { { 12.6f, 0.6f }, { 4.0f, 14.6f } } }
+#define P3_FRAME16          { P3_LAYER_FRAME, 45, 45, 45, 1.0f, 2, { { 3.0f, 3.0f }, { 13.0f, 13.0f } } }
+#define P3_TICK16(r,g,b,w)  { P3_LAYER_STROKE, r, g, b, w, 3, { { 5.6f, 6.4f }, { 7.5f, 9.3f }, { 13.4f, 1.2f } } }
+#define P3_CROSS16A(r,g,b,w) { P3_LAYER_STROKE, r, g, b, w, 2, { { 4.4f, 4.4f }, { 12.2f, 11.6f } } }
+#define P3_CROSS16B(r,g,b,w) { P3_LAYER_STROKE, r, g, b, w, 2, { { 12.6f, 0.6f }, { 4.0f, 14.6f } } }
 
 static const P3CheckLayer s_aCheckOff[] = { P3_FRAME32(35, 35, 35) };
 static const P3CheckLayer s_aCheckOn[] =
@@ -75,19 +78,78 @@ static const P3CheckLayer s_aSlotLock[] =
 	P3_CROSS16B(224, 0, 0, 2.0f),
 };
 
+// The scroll arrows: a page's (24x24: a head 24 wide and 12 high over a
+// shaft 12 wide) and a list's (18x24: a head 16 wide over a shaft 8 wide),
+// black, white when highlighted; their disabled bitmaps are empty.
+#define P3_ARROWUP(c)   { P3_LAYER_POLY, c, c, c, 0.0f, 7, { { 12.0f, 0.0f }, { 24.0f, 12.0f }, { 18.0f, 12.0f }, \
+						  { 18.0f, 24.0f }, { 6.0f, 24.0f }, { 6.0f, 12.0f }, { 0.0f, 12.0f } } }
+#define P3_ARROWDN(c)   { P3_LAYER_POLY, c, c, c, 0.0f, 7, { { 6.0f, 0.0f }, { 18.0f, 0.0f }, { 18.0f, 12.0f }, \
+						  { 24.0f, 12.0f }, { 12.0f, 24.0f }, { 0.0f, 12.0f }, { 6.0f, 12.0f } } }
+#define P3_LISTUP(c)    { P3_LAYER_POLY, c, c, c, 0.0f, 9, { { 9.0f, 2.0f }, { 17.0f, 10.0f }, { 17.0f, 11.0f }, \
+						  { 13.0f, 11.0f }, { 13.0f, 23.0f }, { 5.0f, 23.0f }, { 5.0f, 11.0f }, { 1.0f, 11.0f }, { 1.0f, 10.0f } } }
+#define P3_LISTDN(c)    { P3_LAYER_POLY, c, c, c, 0.0f, 9, { { 5.0f, 1.0f }, { 13.0f, 1.0f }, { 13.0f, 13.0f }, \
+						  { 17.0f, 13.0f }, { 17.0f, 14.0f }, { 9.0f, 22.0f }, { 1.0f, 14.0f }, { 1.0f, 13.0f }, { 5.0f, 13.0f } } }
+static const P3CheckLayer s_aArrowUp[]  = { P3_ARROWUP(0) };
+static const P3CheckLayer s_aArrowUpH[] = { P3_ARROWUP(255) };
+static const P3CheckLayer s_aArrowDn[]  = { P3_ARROWDN(0) };
+static const P3CheckLayer s_aArrowDnH[] = { P3_ARROWDN(255) };
+static const P3CheckLayer s_aListUp[]   = { P3_LISTUP(0) };
+static const P3CheckLayer s_aListUpH[]  = { P3_LISTUP(255) };
+static const P3CheckLayer s_aListDn[]   = { P3_LISTDN(0) };
+static const P3CheckLayer s_aListDnH[]  = { P3_LISTDN(255) };
+
+// The sliders' arrows (20x15): a wedge with a flat back, filled green
+// (yellow when highlighted, grey when disabled), in a black line (dark
+// olive when highlighted or disabled) with an orange edge along its two
+// slanted sides and a blunt tip.
+#define P3_SLIDER_EDGE_R    { P3_LAYER_POLY, 227, 143, 71, 0.0f, 6, { { 1.0f, 0.48f }, { 2.5f, 0.28f }, { 20.0f, 6.65f }, \
+							  { 20.0f, 8.35f }, { 2.5f, 14.72f }, { 1.0f, 14.52f } } }
+#define P3_SLIDER_LINE_R(r,g,b) { P3_LAYER_POLY, r, g, b, 0.0f, 4, { { 1.0f, 0.48f }, { 19.0f, 7.04f }, { 19.0f, 7.96f }, \
+							  { 1.0f, 14.52f } } }
+#define P3_SLIDER_FILL_R(r,g,b) { P3_LAYER_POLY, r, g, b, 0.0f, 3, { { 2.0f, 2.34f }, { 16.18f, 7.5f }, { 2.0f, 12.66f } } }
+#define P3_SLIDER_EDGE_L    { P3_LAYER_POLY, 227, 143, 71, 0.0f, 6, { { 19.0f, 0.48f }, { 17.5f, 0.28f }, { 0.0f, 6.65f }, \
+							  { 0.0f, 8.35f }, { 17.5f, 14.72f }, { 19.0f, 14.52f } } }
+#define P3_SLIDER_LINE_L(r,g,b) { P3_LAYER_POLY, r, g, b, 0.0f, 4, { { 19.0f, 0.48f }, { 1.0f, 7.04f }, { 1.0f, 7.96f }, \
+							  { 19.0f, 14.52f } } }
+#define P3_SLIDER_FILL_L(r,g,b) { P3_LAYER_POLY, r, g, b, 0.0f, 3, { { 18.0f, 2.34f }, { 3.82f, 7.5f }, { 18.0f, 12.66f } } }
+static const P3CheckLayer s_aSliderL[]  = { P3_SLIDER_EDGE_L, P3_SLIDER_LINE_L(0, 0, 0),   P3_SLIDER_FILL_L(188, 207, 103) };
+static const P3CheckLayer s_aSliderLH[] = { P3_SLIDER_EDGE_L, P3_SLIDER_LINE_L(48, 47, 0), P3_SLIDER_FILL_L(255, 252, 0) };
+static const P3CheckLayer s_aSliderLD[] = { P3_SLIDER_EDGE_L, P3_SLIDER_LINE_L(48, 47, 0), P3_SLIDER_FILL_L(128, 128, 128) };
+static const P3CheckLayer s_aSliderR[]  = { P3_SLIDER_EDGE_R, P3_SLIDER_LINE_R(0, 0, 0),   P3_SLIDER_FILL_R(188, 207, 103) };
+static const P3CheckLayer s_aSliderRH[] = { P3_SLIDER_EDGE_R, P3_SLIDER_LINE_R(48, 47, 0), P3_SLIDER_FILL_R(255, 252, 0) };
+static const P3CheckLayer s_aSliderRD[] = { P3_SLIDER_EDGE_R, P3_SLIDER_LINE_R(48, 47, 0), P3_SLIDER_FILL_R(128, 128, 128) };
+
 #define P3_LAYERS(a)        (sizeof(a) / sizeof((a)[0])), (a)
 
 static const P3CheckShape s_aShapes[] =
 {
-	{ "check-on.pcx",        32, P3_LAYERS(s_aCheckOn) },
-	{ "check-off.pcx",       32, P3_LAYERS(s_aCheckOff) },
-	{ "HUDcheck-on.pcx",     32, P3_LAYERS(s_aHUDCheckOn) },
-	{ "HUDcheck-off.pcx",    32, P3_LAYERS(s_aHUDCheckOff) },
-	{ "small_check-on.pcx",  16, P3_LAYERS(s_aSmallOn) },
-	{ "small_check-off.pcx", 16, P3_LAYERS(s_aSmallOff) },
-	{ "slot_full.pcx",       16, P3_LAYERS(s_aSmallOn) },
-	{ "slot_empty.pcx",      16, P3_LAYERS(s_aSmallOff) },
-	{ "slot_lock.pcx",       16, P3_LAYERS(s_aSlotLock) },
+	{ "check-on.pcx",        32, 32, P3_LAYERS(s_aCheckOn) },
+	{ "check-off.pcx",       32, 32, P3_LAYERS(s_aCheckOff) },
+	{ "HUDcheck-on.pcx",     32, 32, P3_LAYERS(s_aHUDCheckOn) },
+	{ "HUDcheck-off.pcx",    32, 32, P3_LAYERS(s_aHUDCheckOff) },
+	{ "small_check-on.pcx",  16, 16, P3_LAYERS(s_aSmallOn) },
+	{ "small_check-off.pcx", 16, 16, P3_LAYERS(s_aSmallOff) },
+	{ "slot_full.pcx",       16, 16, P3_LAYERS(s_aSmallOn) },
+	{ "slot_empty.pcx",      16, 16, P3_LAYERS(s_aSmallOff) },
+	{ "slot_lock.pcx",       16, 16, P3_LAYERS(s_aSlotLock) },
+	{ "ArrowUp.pcx",         24, 24, P3_LAYERS(s_aArrowUp) },
+	{ "ArrowUpH.pcx",        24, 24, P3_LAYERS(s_aArrowUpH) },
+	{ "ArrowUpD.pcx",        24, 24, 0, NULL },
+	{ "ArrowDn.pcx",         24, 24, P3_LAYERS(s_aArrowDn) },
+	{ "ArrowDnH.pcx",        24, 24, P3_LAYERS(s_aArrowDnH) },
+	{ "ArrowDnD.pcx",        24, 24, 0, NULL },
+	{ "ListArrowUp.pcx",     18, 24, P3_LAYERS(s_aListUp) },
+	{ "ListArrowUpH.pcx",    18, 24, P3_LAYERS(s_aListUpH) },
+	{ "ListArrowUpD.pcx",    18, 24, 0, NULL },
+	{ "ListArrowDn.pcx",     18, 24, P3_LAYERS(s_aListDn) },
+	{ "ListArrowDnH.pcx",    18, 24, P3_LAYERS(s_aListDnH) },
+	{ "ListArrowDnD.pcx",    18, 24, 0, NULL },
+	{ "slider_left.pcx",     20, 15, P3_LAYERS(s_aSliderL) },
+	{ "slider_left_h.pcx",   20, 15, P3_LAYERS(s_aSliderLH) },
+	{ "slider_left_d.pcx",   20, 15, P3_LAYERS(s_aSliderLD) },
+	{ "slider_right.pcx",    20, 15, P3_LAYERS(s_aSliderR) },
+	{ "slider_right_h.pcx",  20, 15, P3_LAYERS(s_aSliderRH) },
+	{ "slider_right_d.pcx",  20, 15, P3_LAYERS(s_aSliderRD) },
 };
 #define P3_SHAPES           (sizeof(s_aShapes) / sizeof(s_aShapes[0]))
 
@@ -107,11 +169,6 @@ static int P3_FindShape(const char *szBitmap)
 			return i;
 	}
 	return -1;
-}
-
-LTBOOL P3_IsCheck(const char *szBitmap)
-{
-	return (P3_FindShape(szBitmap) >= 0) ? LTTRUE : LTFALSE;
 }
 
 // The layer's coverage of each pixel of an nW x nH box at fScale: drawn by
@@ -146,7 +203,7 @@ static bool P3_CheckCoverage(const P3CheckLayer &layer, float fScale, int nW, in
 	HGDIOBJ hOldBmp = SelectObject(hDC, hBmp);
 	memset(pBits, 0, nBigW * nBigH * 4);
 
-	if (!layer.bStroke)
+	if (layer.nType == P3_LAYER_FRAME)
 	{
 		// the frame: its outer rectangle, less its inner one
 		RECT rcOut, rcIn;
@@ -166,6 +223,23 @@ static bool P3_CheckCoverage(const P3CheckLayer &layer, float fScale, int nW, in
 		DeleteObject(hWhite);
 		if (rcIn.right > rcIn.left && rcIn.bottom > rcIn.top)
 			FillRect(hDC, &rcIn, (HBRUSH)GetStockObject(BLACK_BRUSH));
+	}
+	else if (layer.nType == P3_LAYER_POLY)
+	{
+		POINT aPt[P3_CHECK_MAX_PTS];
+		for (int i = 0; i < layer.nPts; i++)
+		{
+			aPt[i].x = (LONG)(layer.afPt[i][0] * f + 0.5f);
+			aPt[i].y = (LONG)(layer.afPt[i][1] * f + 0.5f);
+		}
+		HBRUSH hWhite = CreateSolidBrush(RGB(255, 255, 255));
+		HGDIOBJ hOldBrush = SelectObject(hDC, hWhite);
+		HGDIOBJ hOldPen = SelectObject(hDC, GetStockObject(NULL_PEN));
+		SetPolyFillMode(hDC, WINDING);
+		Polygon(hDC, aPt, layer.nPts);
+		SelectObject(hDC, hOldPen);
+		SelectObject(hDC, hOldBrush);
+		DeleteObject(hWhite);
 	}
 	else
 	{
@@ -225,7 +299,7 @@ struct P3CheckMade
 	HSURFACE    hColour;
 };
 
-#define P3_CHECK_CACHE      24
+#define P3_CHECK_CACHE      48
 static P3CheckMade s_aMade[P3_CHECK_CACHE];
 static int s_nMade = 0;
 
@@ -256,10 +330,12 @@ static const P3CheckMade *P3_CheckMake(const char *szBitmap, float fScale)
 		P3_CheckFreeAll();      // the scales changed many times: start again
 
 	const P3CheckShape &shape = s_aShapes[nShape];
-	int nW = (int)((float)shape.nSize * fScale + 0.5f);
+	int nW = (int)((float)shape.nW * fScale + 0.5f);
+	int nH = (int)((float)shape.nH * fScale + 0.5f);
 	if (nW < 1)
 		nW = 1;
-	int nH = nW;
+	if (nH < 1)
+		nH = 1;
 	int nPix = nW * nH;
 
 	uint8 *pCover = new uint8[nPix];
@@ -332,7 +408,7 @@ static const P3CheckMade *P3_CheckMake(const char *szBitmap, float fScale)
 	return &made;
 }
 
-LTBOOL P3_CheckDraw(HSURFACE hDest, const char *szBitmap, int x, int y, float fScale)
+LTBOOL P3_ShapeDraw(HSURFACE hDest, const char *szBitmap, int x, int y, float fScale)
 {
 	if (!hDest)
 		return LTFALSE;
@@ -358,7 +434,7 @@ LTBOOL P3_CheckDraw(HSURFACE hDest, const char *szBitmap, int x, int y, float fS
 	return LTTRUE;
 }
 
-HSURFACE P3_CheckSurface(const char *szBitmap, float fScale)
+HSURFACE P3_ShapeSurface(const char *szBitmap, float fScale)
 {
 	const P3CheckMade *pMade = P3_CheckMake(szBitmap, fScale);
 	return pMade ? pMade->hColour : LTNULL;

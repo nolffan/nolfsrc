@@ -5,6 +5,22 @@
 #include "stdafx.h"
 #include "SliderCtrl.h"
 #include "InterfaceResMgr.h"
+#ifdef NOLFSRC_MODERN
+#include "cshell/p3_ui.h"
+#include "cshell/p3_shapes.h"
+
+// M-P3-33: the arrows are at the menu page's scale, as the slider's text
+// and bar, and drawn from their shapes, sharp
+static void P3_DrawSliderArrow(HSURFACE hDest, const char *szBitmap, int x, int y, HLTCOLOR hTrans)
+{
+	float fScale = P3_MenuScale();
+	if (fScale != 1.0f && P3_ShapeDraw(hDest, szBitmap, x, y, fScale))
+		return;
+	HSURFACE hSurf = g_pInterfaceResMgr->GetSharedSurface((char*)szBitmap);
+	if (hSurf)
+		P3_DrawScaled(hDest, hSurf, x, y, fScale, hTrans);
+}
+#endif
 
 
 char CSliderCtrl::m_sLeftArrow[64] = "interface\\slider_left.pcx";
@@ -73,6 +89,10 @@ LTBOOL CSliderCtrl::Create ( HSTRING hText, CLTGUIFont *pFont, int nSliderOffset
 	uint32 surfHeight = 0;
 
 	g_pLTClient->GetSurfaceDims(hSurf, &surfWidth, &surfHeight);
+#ifdef NOLFSRC_MODERN
+	surfWidth = (uint32)((float)surfWidth * P3_MenuScale() + 0.5f);
+	surfHeight = (uint32)((float)surfHeight * P3_MenuScale() + 0.5f);
+#endif
 	if (surfHeight > m_dwHeight)
 		m_dwHeight = surfHeight;
 
@@ -95,8 +115,13 @@ LTBOOL CSliderCtrl::Create ( HSTRING hText, CLTGUIFont *pFont, int nSliderOffset
 	m_rcRight.bottom = m_rcRight.top + surfHeight;
 
 	//set basic bar rect
+#ifdef NOLFSRC_MODERN
+	m_rcBar.left = m_rcLeft.right + P3_MenuLen(8);
+	m_rcBar.right = m_rcRight.left - P3_MenuLen(8);
+#else
 	m_rcBar.left = m_rcLeft.right + 8;
 	m_rcBar.right = m_rcRight.left - 8;
+#endif
 	m_rcBar.top = 2;
 	m_rcBar.bottom = m_dwHeight - 2;
 
@@ -235,6 +260,12 @@ void CSliderCtrl::Render ( HSURFACE hDestSurf )
 
 	
 	HSURFACE hSurf = LTNULL;
+#ifdef NOLFSRC_MODERN
+	P3_DrawSliderArrow(hDestSurf, !m_bEnabled ? m_sLeftArrowD : (m_bOverLeft ? m_sLeftArrowH : m_sLeftArrow),
+		m_pos.x + m_rcLeft.left, m_pos.y + m_rcLeft.top, m_hTransColor);
+	P3_DrawSliderArrow(hDestSurf, !m_bEnabled ? m_sRightArrowD : (m_bOverRight ? m_sRightArrowH : m_sRightArrow),
+		m_pos.x + m_rcRight.left, m_pos.y + m_rcRight.top, m_hTransColor);
+#else
 	if (!m_bEnabled)
 		hSurf = g_pInterfaceResMgr->GetSharedSurface(m_sLeftArrowD);
 	else if (m_bOverLeft)
@@ -257,6 +288,7 @@ void CSliderCtrl::Render ( HSURFACE hDestSurf )
 	xPos = m_pos.x + m_rcRight.left;
 	yPos = m_pos.y + m_rcRight.top;
     g_pLTClient->DrawSurfaceToSurfaceTransparent(hDestSurf, hSurf, LTNULL, xPos, yPos, m_hTransColor);
+#endif
 
 	// Calculate the position for the tab
 	float fPercentage = 1.0f;

@@ -25,6 +25,11 @@ Since the first public release:
 - **Smooth weapon hotkey icons.** The weapon pictures at the right edge of
   the screen are made larger with smooth (bilinear) filtering, not as
   blocky pixels. (M-P3-32)
+- **Sharp scroll and slider arrows.** The up and down arrows of long pages
+  and lists (Configure controls, Select mission and others) are drawn
+  smooth at every resolution. The sliders' arrows (Sound, Game options and
+  others) are drawn smooth too, and are now the size of the page's text
+  and bars, no longer tiny. (M-P3-33)
 - **Cate on the Single player page.** It has the main menu's background, so
   it now has the main menu's Cate too (the seasonal one when the main menu
   has her). Her animation goes on from one page to the other, without a
