@@ -7,6 +7,7 @@
 #include "InterfaceResMgr.h"
 #ifdef NOLFSRC_MODERN
 #include "cshell/p3_ui.h"
+#include "cshell/p3_check.h"
 #endif
 
 namespace
@@ -198,6 +199,9 @@ void CBitmapCtrl::Render ( HSURFACE hDestSurf )
 #ifdef NOLFSRC_MODERN
 void CBitmapCtrl::DrawState(HSURFACE hDestSurf, char *szSurface)
 {
+	// M-P3-31: a check box or check mark is drawn from its shapes, sharp
+	if (P3_CheckDraw(hDestSurf, szSurface, m_pos.x, m_pos.y, m_fScale))
+		return;
 	P3_DrawScaled(hDestSurf, g_pInterfaceResMgr->GetSharedSurface(szSurface), m_pos.x, m_pos.y, m_fScale, m_hTrans);
 }
 #endif

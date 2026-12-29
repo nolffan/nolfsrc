@@ -18,6 +18,10 @@ Since the first public release:
   are one item. The arrow keeps its original shape and look (half-
   transparent white, white when selected), and is drawn sharp at every
   resolution instead of as a scaled 3D sprite. (M-P3-29)
+- **Sharp check boxes.** The check boxes and check marks of the menus (the
+  mission list, the objectives, the equipment selection pages) and of the
+  objectives in play are drawn smooth at every resolution, in their
+  original look, instead of as small pictures made larger. (M-P3-31)
 - **Cate on the Single player page.** It has the main menu's background, so
   it now has the main menu's Cate too (the seasonal one when the main menu
   has her). Her animation goes on from one page to the other, without a

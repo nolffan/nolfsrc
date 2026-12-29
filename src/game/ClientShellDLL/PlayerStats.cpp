@@ -33,6 +33,8 @@ static float s_fP3NumberScale = 0.0f;
 #ifdef NOLFSRC_MODERN
 // M-P5-10: the ammo HUD surface
 #include "cshell/p5_gameplay.h"
+// M-P3-31: the objectives' check boxes, sharp
+#include "cshell/p3_check.h"
 #endif
 
 extern CGameClientShell* g_pGameClientShell;
@@ -3925,9 +3927,22 @@ void CPlayerStats::DrawObjectives(HSURFACE hScreen)
 		}
 
 
+#ifdef NOLFSRC_MODERN
+		// M-P3-31: the check box made at the HUD's scale from its shapes
+		// (sharp), in place of the bitmap made larger
+		float fP3CheckScale = fP3Scale;
+		{
+			HSURFACE hSharp = P3_CheckSurface(m_CompletedObjectives.Have(objID,nIndex) ? "interface\\HUDcheck-on.pcx" : "interface\\HUDcheck-off.pcx", fP3Scale);
+			if (hSharp)
+			{
+				hCheck = hSharp;
+				fP3CheckScale = 1.0f;
+			}
+		}
+#endif
 		g_pLTClient->SetOptimized2DBlend(LTSURFACEBLEND_MASK);
 #ifdef NOLFSRC_MODERN
-		P3_DrawScaledSolid(hScreen, hCheck, x + nP3Two, y + g_nObjBmpOffset + nP3Two, fP3Scale);
+		P3_DrawScaledSolid(hScreen, hCheck, x + nP3Two, y + g_nObjBmpOffset + nP3Two, fP3CheckScale);
 #else
         g_pLTClient->DrawSurfaceToSurface(hScreen, hCheck, LTNULL, x + 2, y + g_nObjBmpOffset + 2);
 #endif
@@ -3935,7 +3950,7 @@ void CPlayerStats::DrawObjectives(HSURFACE hScreen)
 		g_pLTClient->SetOptimized2DBlend(LTSURFACEBLEND_MASKADD);
 		g_pLTClient->SetOptimized2DColor(hColor);
 #ifdef NOLFSRC_MODERN
-		P3_DrawScaledSolid(hScreen, hCheck, x, y + g_nObjBmpOffset, fP3Scale);
+		P3_DrawScaledSolid(hScreen, hCheck, x, y + g_nObjBmpOffset, fP3CheckScale);
 #else
         g_pLTClient->DrawSurfaceToSurface(hScreen, hCheck, LTNULL, x, y + g_nObjBmpOffset);
 #endif
