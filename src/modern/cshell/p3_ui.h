@@ -91,6 +91,9 @@ int         P3_MainFolder(int nFolderID);  // FOLDER_ID_MAIN -> today's main men
 // ---- M-P3-12: HUD scaling
 
 float       P3_HUDScale();
+// M-P3-23: the scale of text to read (subtitles, the mission text, the
+// intelligence items' text): the page's, or the HUD's when that is larger
+float       P3_TextScale();
 // Draw a surface scaled by fScale with its top-left corner at (x, y).
 void        P3_DrawScaled(HSURFACE hDest, HSURFACE hSrc, int x, int y,
                           float fScale, HLTCOLOR hTrans);

@@ -29,6 +29,9 @@ public:
 
 private:
 	void	ClearSurfaces();
+#ifdef NOLFSRC_MODERN
+	void	P3Place(uint32 &width);	// M-P3-23
+#endif
 
 	LTIntPt			m_CinematicPos;
 	uint32			m_nCinematicWidth;

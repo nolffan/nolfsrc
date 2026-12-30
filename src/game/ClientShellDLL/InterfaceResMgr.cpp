@@ -49,6 +49,7 @@ CInterfaceResMgr::CInterfaceResMgr()
     m_pChooserFont = LTNULL;
 #ifdef NOLFSRC_MODERN
 	m_pP3DialogueFont = LTNULL;
+	m_pP3StoryFont = LTNULL;
 #endif
 
 	m_Offset.x =  -1;
@@ -213,6 +214,12 @@ void CInterfaceResMgr::Term()
 		m_pP3DialogueFont->Term();
 		debug_delete(m_pP3DialogueFont);
 		m_pP3DialogueFont = LTNULL;
+	}
+	if ( m_pP3StoryFont )
+	{
+		m_pP3StoryFont->Term();
+		debug_delete(m_pP3StoryFont);
+		m_pP3StoryFont = LTNULL;
 	}
 #endif
 
@@ -440,6 +447,15 @@ LTBOOL CInterfaceResMgr::InitFonts()
             m_pMsgForeFont=LTNULL;
             return LTFALSE;
 		}
+#ifdef NOLFSRC_MODERN
+		// M-P3-23: the same image again, for the text to read (P3GetStoryFont)
+		m_pP3StoryFont = debug_new(CLTGUIFont);
+		if (!SetupFont(m_pP3StoryFont))
+		{
+			debug_delete(m_pP3StoryFont);
+			m_pP3StoryFont = LTNULL;
+		}
+#endif
 
 
         uint32 dwFlags = LTF_INCLUDE_SYMBOLS_1 | LTF_INCLUDE_NUMBERS | LTF_INCLUDE_SYMBOLS_2;
@@ -726,11 +742,12 @@ static P3HUDFont s_P3MsgFont = { 0.0f, 0, 0, LTFALSE };
 static P3HUDFont s_P3ChooserFont = { 0.0f, 0, 0, LTFALSE };
 static P3HUDFont s_P3HUDNumFont = { 0.0f, 0, -1, LTFALSE };
 
-static void P3ScaleHUDFont(CLTGUIFont *pFont, P3HUDFont &f, int nWhich, char *szRef, LTBOOL bEnglish)
+static void P3ScaleHUDFont(CLTGUIFont *pFont, P3HUDFont &f, int nWhich, char *szRef, LTBOOL bEnglish, LTFLOAT fScale = 0.0f)
 {
 	if (!pFont)
 		return;
-	LTFLOAT fScale = P3_HUDScale();
+	if (fScale <= 0.0f)
+		fScale = P3_HUDScale();
 	if (f.fScale == fScale)
 		return;
 
@@ -799,6 +816,29 @@ CLTGUIFont* CInterfaceResMgr::P3GetDialogueFont()
 		return m_pMediumFont;
 	P3ScaleHUDFont(m_pP3DialogueFont, s_P3DialogueFont, P3_TTF_MEDIUM, "P3TTF_DIALOGUE", IsEnglish());
 	return m_pP3DialogueFont;
+}
+
+// The subtitles, the mission text and the intelligence items' text are
+// text to read, over cinematics or a picture: at the HUD's scale, as the
+// other in-game text, they were small (half the page's, at the default
+// HUD size). They are in the message font's face at P3_TextScale, at
+// least the size retail has at 640x480, from a second copy of that font.
+static P3HUDFont s_P3StoryFont = { 0.0f, 0, 0, LTFALSE };
+
+CLTGUIFont* CInterfaceResMgr::P3GetStoryFont()
+{
+	if (!m_pP3StoryFont)
+	{
+		P3ScaleMsgFont();
+		return m_pMsgForeFont;
+	}
+	P3ScaleHUDFont(m_pP3StoryFont, s_P3StoryFont, P3_TTF_MSG, "P3TTF_STORY", IsEnglish(), P3_TextScale());
+	return m_pP3StoryFont;
+}
+
+LTFLOAT CInterfaceResMgr::P3StoryScale()
+{
+	return m_pP3StoryFont ? s_P3StoryFont.fScale : P3MsgScale();
 }
 #endif
 

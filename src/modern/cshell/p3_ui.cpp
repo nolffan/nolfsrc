@@ -277,6 +277,12 @@ float P3_HUDScale()
 	return (fScale < 1.0f) ? 1.0f : fScale;
 }
 
+float P3_TextScale()
+{
+	float fHUD = P3_HUDScale(), fPage = P3_MenuScale();
+	return (fHUD > fPage) ? fHUD : fPage;
+}
+
 void P3_DrawScaled(HSURFACE hDest, HSURFACE hSrc, int x, int y, float fScale, HLTCOLOR hTrans)
 {
 	if (!hDest || !hSrc) return;

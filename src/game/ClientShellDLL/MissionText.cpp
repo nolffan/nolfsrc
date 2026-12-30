@@ -6,6 +6,14 @@
 #include "MissionText.h"
 #include "InterfaceResMgr.h"
 #include "LayoutMgr.h"
+#ifdef NOLFSRC_MODERN
+#include "cshell/p3_ui.h"
+// M-P3-23: the mission text is text to read, over a cinematic: in the
+// message font's face at P3_TextScale (P3GetStoryFont), not the HUD's
+#define P3_MISSION_FONT()	g_pInterfaceResMgr->P3GetStoryFont()
+#else
+#define P3_MISSION_FONT()	g_pInterfaceResMgr->GetMsgForeFont()
+#endif
 #include "SoundMgr.h"
 
 //////////////////////////////////////////////////////////////////////
@@ -53,7 +61,7 @@ void	CMissionText::Init()
 
 	m_pos				= g_pLayoutMgr->GetMissionTextPos();
 
-	m_nLineHeight		= g_pInterfaceResMgr->GetMsgForeFont()->GetHeight();
+	m_nLineHeight		= P3_MISSION_FONT()->GetHeight();
 	int numLines		= g_pLayoutMgr->GetMissionTextNumLines();
 
 	m_dwWidth = m_lfDrawData.dwFormatWidth + 2;
@@ -101,13 +109,13 @@ void	CMissionText::Start(HSTRING hString)
     m_hText = g_pLTClient->CopyString(hString);
 
 #ifdef NOLFSRC_MODERN
-	// M-P3-23: the text at the HUD's scale; the surface it is typed on, its
+	// M-P3-23: the text at P3_TextScale; the surface it is typed on, its
 	// width and its lines made again when that scale has changed
-	g_pInterfaceResMgr->P3ScaleMsgFont();
+	P3_MISSION_FONT();
 	{
-		LTFLOAT fScale = g_pInterfaceResMgr->P3MsgScale();
+		LTFLOAT fScale = g_pInterfaceResMgr->P3StoryScale();
 		uint32 nFormat = (uint32)((LTFLOAT)g_pLayoutMgr->GetMissionTextWidth() * fScale);
-		int nLine = (int)g_pInterfaceResMgr->GetMsgForeFont()->GetHeight();
+		int nLine = (int)P3_MISSION_FONT()->GetHeight();
 		if (nFormat != m_lfDrawData.dwFormatWidth || nLine != (int)m_nLineHeight || !m_hForeSurf)
 		{
 			m_lfDrawData.dwFormatWidth = nFormat;
@@ -124,7 +132,7 @@ void	CMissionText::Start(HSTRING hString)
 	}
 #endif
 
-	g_pInterfaceResMgr->GetMsgForeFont()->Draw(m_hText, m_hForeSurf, &m_lfDrawData, 1, m_nCursorPos, &m_lfSaveData);
+	P3_MISSION_FONT()->Draw(m_hText, m_hForeSurf, &m_lfDrawData, 1, m_nCursorPos, &m_lfSaveData);
     g_pLTClient->OptimizeSurface(m_hForeSurf,LTNULL);
 
 	m_fTimeRemaining = m_fDelay;
@@ -154,8 +162,15 @@ void	CMissionText::Draw()
 {
 	if (!m_hText) return;
 
+#ifdef NOLFSRC_MODERN
+	// M-P3-23: in the centred 4:3 area, as retail at 640x480 (by the X ratio
+	// it was at the very left of a wide screen, beside a 4:3 cinematic)
+	int x = g_pInterfaceResMgr->GetXOffset() + P3_MenuLen(m_pos.x);
+	int y = P3_MenuLen(m_pos.y);
+#else
 	int x = (int) ((float)m_pos.x * g_pInterfaceResMgr->GetXRatio());
 	int y = (int) ((float)m_pos.y * g_pInterfaceResMgr->GetYRatio());
+#endif
 
 	uint8 nFade = (uint8)(255.0f * m_fAlpha);
 	HLTCOLOR hColor = SETRGB(nFade,nFade,nFade);
@@ -186,7 +201,7 @@ void	CMissionText::Update()
 	}
 
 	ClearSurface();
-	g_pInterfaceResMgr->GetMsgForeFont()->Draw(m_hText, m_hForeSurf, &m_lfDrawData, 1, m_nCursorPos, &m_lfSaveData);
+	P3_MISSION_FONT()->Draw(m_hText, m_hForeSurf, &m_lfDrawData, 1, m_nCursorPos, &m_lfSaveData);
     g_pLTClient->OptimizeSurface(m_hForeSurf,LTNULL);
 
 	m_fAlpha = 1.0f;

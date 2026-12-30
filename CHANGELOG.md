@@ -34,6 +34,13 @@ Since the first public release:
   it now has the main menu's Cate too (the seasonal one when the main menu
   has her). Her animation goes on from one page to the other, without a
   jump. (M-P3-30)
+- **Subtitles and mission text in the picture, at a size to read.** The
+  subtitles and the typed mission text ("Meanwhile...") were placed across
+  the whole width of a wide screen: the mission text at the screen's left
+  edge, beside a 4:3 cinematic, and a subtitle in one long, low line of
+  small text. They are now in the middle 4:3 area, at least at the size of
+  the original at 640x480 (larger with a larger HUD size), and a long
+  subtitle scrolls again, as in the original. (M-P3-23)
 - **The "Sound filters" option works.** This option in Performance options
   puts an echo on the sounds in tunnels, caves and small rooms, and muffles
   the sounds under water. The modern build did nothing with it, because the

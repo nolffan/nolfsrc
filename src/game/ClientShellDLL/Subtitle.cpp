@@ -5,6 +5,9 @@
 #include "stdafx.h"
 #include "Subtitle.h"
 #include "InterfaceMgr.h"
+#ifdef NOLFSRC_MODERN
+#include "cshell/p3_ui.h"
+#endif
 
 VarTrack	g_vtSubtitles;
 VarTrack	g_vtSubtitleMaxDist;
@@ -40,6 +43,17 @@ CSubtitle::~CSubtitle()
 	}
 }
 
+
+#ifdef NOLFSRC_MODERN
+void CSubtitle::P3Place(uint32 &width)
+{
+	LTIntPt pos = g_pGameClientShell->IsUsingExternalCamera() ? m_CinematicPos : m_FullScreenPos;
+	uint32 nWidth = g_pGameClientShell->IsUsingExternalCamera() ? m_nCinematicWidth : m_nFullScreenWidth;
+	m_pos.x = g_pInterfaceResMgr->GetXOffset() + P3_MenuLen(pos.x);
+	m_pos.y = P3_MenuLen(pos.y);
+	width = (uint32)P3_MenuLen((int)nWidth);
+}
+#endif
 
 void	CSubtitle::Init()
 {
@@ -117,8 +131,12 @@ void CSubtitle::Show(int nStringId, LTVector vSpeakerPos, LTFLOAT fRadius, LTFLO
 	}
 	 
 #ifdef NOLFSRC_MODERN
-	// M-P3-23: the text at the HUD's scale; a line is as tall as the font
-	g_pInterfaceResMgr->P3ScaleMsgFont();
+	// M-P3-23: the layout's place and width are in the centred 4:3 area, at
+	// the page's scale, as retail at 640x480 (by the X ratio they took the
+	// whole width of a wide screen: one long, low block that never needed
+	// to scroll); the text at P3_TextScale, a line as tall as the font
+	P3Place(width);
+	m_pForeFont = g_pInterfaceResMgr->P3GetStoryFont();
 	m_nLineHeight = m_pForeFont->GetHeight();
 #endif
 	uint32 height = m_nMaxLines * m_nLineHeight;
@@ -264,8 +282,12 @@ void CSubtitle::ScreenDimsChanged()
 	}
 	
 #ifdef NOLFSRC_MODERN
-	// M-P3-23: the text at the HUD's scale; a line is as tall as the font
-	g_pInterfaceResMgr->P3ScaleMsgFont();
+	// M-P3-23: the layout's place and width are in the centred 4:3 area, at
+	// the page's scale, as retail at 640x480 (by the X ratio they took the
+	// whole width of a wide screen: one long, low block that never needed
+	// to scroll); the text at P3_TextScale, a line as tall as the font
+	P3Place(width);
+	m_pForeFont = g_pInterfaceResMgr->P3GetStoryFont();
 	m_nLineHeight = m_pForeFont->GetHeight();
 #endif
 	uint32 height = m_nMaxLines * m_nLineHeight;

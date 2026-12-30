@@ -81,6 +81,10 @@ public:
 	// M-P3-23: the medium font's face at the HUD's scale, for the in-game
 	// dialogue and its choices (the medium font itself in other languages)
 	CLTGUIFont			*P3GetDialogueFont();
+	// M-P3-23: the message font's face at P3_TextScale, for the subtitles,
+	// the mission text and the intelligence items' text; its scale
+	CLTGUIFont			*P3GetStoryFont();
+	LTFLOAT				P3StoryScale();
 #endif
 
 
@@ -127,6 +131,7 @@ protected:
 	CLTGUIFont			*m_pChooserFont;		// Font used in HUD for choosing weapons/ammo
 #ifdef NOLFSRC_MODERN
 	CLTGUIFont			*m_pP3DialogueFont;		// M-P3-23: see P3GetDialogueFont
+	CLTGUIFont			*m_pP3StoryFont;		// M-P3-23: see P3GetStoryFont
 #endif
 
 	HSURFACE			m_hSurfLoading;			// Loading level surface
