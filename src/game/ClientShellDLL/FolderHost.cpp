@@ -106,7 +106,7 @@ LTBOOL CFolderHost::Build()
     m_pEdit->Enable(LTFALSE);
 	m_pEdit->SetAlignment(LTF_JUSTIFY_CENTER);
 
-	m_pNameGroup = AddGroup(P3_W(640),m_pLabel->GetHeight(),IDS_HELP_SESSION_NAME);
+	m_pNameGroup = AddGroup(P3_TO_SCREEN(640),m_pLabel->GetHeight(),IDS_HELP_SESSION_NAME);
 
     LTIntPt offset(0,0);
     m_pNameGroup->AddControl(m_pLabel,offset,LTTRUE);
@@ -121,7 +121,7 @@ LTBOOL CFolderHost::Build()
 
 #ifdef NOLFSRC_MODERN
 	// M-P3-03: the columns scale with the menu page
-	m_pTypeCtrl = AddCycleItem(IDS_GAME_TYPE,IDS_HELP_GAME_TYPE,P3_MenuLen(200),25,&m_nGameType);
+	m_pTypeCtrl = AddCycleItem(IDS_GAME_TYPE,IDS_HELP_GAME_TYPE,P3_MenuLen(200),P3_TO_SCREEN(25),&m_nGameType);
 #else
 	m_pTypeCtrl = AddCycleItem(IDS_GAME_TYPE,IDS_HELP_GAME_TYPE,200,25,&m_nGameType);
 #endif
@@ -136,7 +136,7 @@ LTBOOL CFolderHost::Build()
 	// M-P3-03: the columns scale with the menu page
 	m_pPassToggle = AddToggle(IDS_USE_PASSWORD,IDS_HELP_PASSWORD,P3_MenuLen(225),&m_bUsePassword);
 #else
-	m_pPassToggle = AddToggle(IDS_USE_PASSWORD,IDS_HELP_PASSWORD,225,&m_bUsePassword);
+	m_pPassToggle = AddToggle(IDS_USE_PASSWORD,IDS_HELP_PASSWORD,P3_TO_SCREEN(225),&m_bUsePassword);
 #endif
 	m_pPassToggle->SetOnString(IDS_ON);
 	m_pPassToggle->SetOffString(IDS_OFF);
@@ -149,7 +149,7 @@ LTBOOL CFolderHost::Build()
     m_pPassEdit->Enable(LTFALSE);
 	m_pPassEdit->SetAlignment(LTF_JUSTIFY_CENTER);
 
-	m_pPassGroup = AddGroup(P3_W(640),m_pPassLabel->GetHeight(),IDS_HELP_ENTER_PASSWORD);
+	m_pPassGroup = AddGroup(P3_TO_SCREEN(640),m_pPassLabel->GetHeight(),IDS_HELP_ENTER_PASSWORD);
 
     offset = LTIntPt(0,0);
     m_pPassGroup->AddControl(m_pPassLabel,offset,LTTRUE);
@@ -167,7 +167,7 @@ LTBOOL CFolderHost::Build()
 	m_pPortEdit->EnableCursor();
     m_pPortEdit->SetAlignment(LTF_JUSTIFY_CENTER);
 
-	m_pPortGroup = AddGroup(P3_W(640),m_pPortLabel->GetHeight(),IDS_HELP_ENTER_PORT);
+	m_pPortGroup = AddGroup(P3_TO_SCREEN(640),m_pPortLabel->GetHeight(),IDS_HELP_ENTER_PORT);
 
     offset = LTIntPt(0,0);
     m_pPortGroup->AddControl(m_pPortLabel,offset,LTTRUE);
@@ -187,7 +187,7 @@ LTBOOL CFolderHost::Build()
 
 #ifdef NOLFSRC_MODERN
 	// M-P3-03: the columns scale with the menu page
-	m_pBandwidthCycle = AddCycleItem(IDS_BANDWIDTH_CYCLE,IDS_HELP_BANDWIDTH_CYCLE,P3_MenuLen(200),25,&m_nBandwidth);
+	m_pBandwidthCycle = AddCycleItem(IDS_BANDWIDTH_CYCLE,IDS_HELP_BANDWIDTH_CYCLE,P3_MenuLen(200),P3_TO_SCREEN(25),&m_nBandwidth);
 #else
 	m_pBandwidthCycle = AddCycleItem(IDS_BANDWIDTH_CYCLE,IDS_HELP_BANDWIDTH_CYCLE,200,25,&m_nBandwidth);
 #endif
@@ -204,7 +204,7 @@ LTBOOL CFolderHost::Build()
 	m_pBandwidthEdit->EnableCursor();
     m_pBandwidthEdit->SetAlignment(LTF_JUSTIFY_CENTER);
 
-	m_pBandwidthGroup = AddGroup(P3_W(640),m_pBandwidthLabel->GetHeight(),IDS_HELP_BANDWIDTH_EDIT);
+	m_pBandwidthGroup = AddGroup(P3_TO_SCREEN(640),m_pBandwidthLabel->GetHeight(),IDS_HELP_BANDWIDTH_EDIT);
 
     offset = LTIntPt(0,0);
     m_pBandwidthGroup->AddControl(m_pBandwidthLabel,offset,LTTRUE);

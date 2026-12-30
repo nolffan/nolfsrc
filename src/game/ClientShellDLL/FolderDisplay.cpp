@@ -122,7 +122,7 @@ LTBOOL CFolderDisplay::Build()
 #ifdef NOLFSRC_MODERN
 	// M-P1-22: the value column at 175, as every other row's (retail: 100,
 	// so the renderer's name started 50 units left of the other values)
-    m_pRendererCtrl = AddCycleItem(IDS_DISPLAY_RENDERER,IDS_HELP_RENDERER,P3_W(150),P3_W(25),LTNULL);
+    m_pRendererCtrl = AddCycleItem(IDS_DISPLAY_RENDERER,IDS_HELP_RENDERER,P3_TO_SCREEN(150),P3_TO_SCREEN(25),LTNULL);
 #else
     m_pRendererCtrl = AddCycleItem(IDS_DISPLAY_RENDERER,IDS_HELP_RENDERER,100,25,LTNULL);
 #endif
@@ -143,7 +143,7 @@ LTBOOL CFolderDisplay::Build()
 //	}
 
 	// Add the "resolution" control
-    m_pResolutionCtrl = AddCycleItem(IDS_DISPLAY_RESOLUTION,IDS_HELP_RESOLUTION,P3_W(150),P3_W(25),LTNULL, LTFALSE);
+    m_pResolutionCtrl = AddCycleItem(IDS_DISPLAY_RESOLUTION,IDS_HELP_RESOLUTION,P3_TO_SCREEN(150),P3_TO_SCREEN(25),LTNULL, LTFALSE);
 
 	// Setup the resolution control based on the currently selected renderer
 	SetupResolutionCtrl();
@@ -153,28 +153,28 @@ LTBOOL CFolderDisplay::Build()
 	// borderless window (at the desktop's resolution, so the resolution
 	// list is greyed out for it). A cycle control's value is at its header
 	// width plus its spacer: 150+25, the same column as the toggles' 175
-	m_pP1WindowModeCtrl = AddCycleItem(IDS_P1_WINDOWMODE,IDS_P1_HELP_WINDOWMODE,P3_W(150),P3_W(25),&m_nP1WindowMode);
+	m_pP1WindowModeCtrl = AddCycleItem(IDS_P1_WINDOWMODE,IDS_P1_HELP_WINDOWMODE,P3_TO_SCREEN(150),P3_TO_SCREEN(25),&m_nP1WindowMode);
 	m_pP1WindowModeCtrl->AddString(IDS_P1_WINDOW_FULLSCREEN);
 	m_pP1WindowModeCtrl->AddString(IDS_P1_WINDOW_WINDOWED);
 	m_pP1WindowModeCtrl->AddString(IDS_P1_WINDOW_BORDERLESS);
 	m_pP1WindowModeCtrl->NotifyOnChange(FOLDER_CMD_UPDATE,this);
 #endif
-	CToggleCtrl *pToggle = AddToggle(IDS_DISPLAY_TEXTURE,IDS_HELP_TEXTUREDEPTH,P3_W(175),&m_bTexture32);
+	CToggleCtrl *pToggle = AddToggle(IDS_DISPLAY_TEXTURE,IDS_HELP_TEXTUREDEPTH,P3_TO_SCREEN(175),&m_bTexture32);
 	pToggle->SetOnString(IDS_DISPLAY_32BIT);
 	pToggle->SetOffString(IDS_DISPLAY_16BIT);
 
-	m_pHardwareCursor = AddToggle(IDS_HARDWARE_CURSOR,IDS_HELP_HARDWARE_CURSOR,P3_W(175),&m_bHardwareCursor);
+	m_pHardwareCursor = AddToggle(IDS_HARDWARE_CURSOR,IDS_HELP_HARDWARE_CURSOR,P3_TO_SCREEN(175),&m_bHardwareCursor);
 	m_pHardwareCursor->SetOnString(IDS_ON);
 	m_pHardwareCursor->SetOffString(IDS_OFF);
 	
 #ifdef NOLFSRC_MODERN
 	// M-P1-10: Intel graphics fix, for d3d7.ren only (P1UpdateIntelFix)
-	m_pP1IntelFixCtrl = AddToggle(IDS_P1_INTELFIX,IDS_P1_HELP_INTELFIX,P3_W(175),&m_bP1IntelFix);
+	m_pP1IntelFixCtrl = AddToggle(IDS_P1_INTELFIX,IDS_P1_HELP_INTELFIX,P3_TO_SCREEN(175),&m_bP1IntelFix);
 	m_pP1IntelFixCtrl->SetOnString(IDS_ON);
 	m_pP1IntelFixCtrl->SetOffString(IDS_OFF);
 
 	// M-P1-37: the field of view, 60 to 120 degrees
-	CSliderCtrl *pP1Fov = AddSlider(IDS_P1_FOV,IDS_P1_HELP_FOV,175,150,&m_nP1Fov);
+	CSliderCtrl *pP1Fov = AddSlider(IDS_P1_FOV,IDS_P1_HELP_FOV,P3_TO_SCREEN(175),P3_TO_SCREEN(150),&m_nP1Fov);
 	pP1Fov->SetSliderRange(P1_FOV_MIN,P1_FOV_MAX);
 	pP1Fov->SetSliderIncrement(P1_FOV_STEP);
 	pP1Fov->SetNumericDisplay(LTTRUE);

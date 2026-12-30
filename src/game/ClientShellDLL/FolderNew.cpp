@@ -111,13 +111,13 @@ void CFolderNew::BuildMissionList()
 		pCheck->SetScale(P3_MenuScale());	// M-P3-23: at the text's scale
 #endif
 		int nWidth = pCheck->GetWidth();
-        CStaticTextCtrl *pCtrl = CreateStaticTextItem(hStr,cmd,LTNULL,(P3_W(nListWidth) - nWidth),0,LTFALSE,pFont);
+        CStaticTextCtrl *pCtrl = CreateStaticTextItem(hStr,cmd,LTNULL,(P3_TO_SCREEN(nListWidth) - nWidth),0,LTFALSE,pFont);
         pCtrl->Enable(LTTRUE);
 
 
 		int nHeight = Max(pCtrl->GetHeight(),pCheck->GetHeight());
 
-		CGroupCtrl *pGroup = AddGroup(P3_W(nListWidth),nHeight,cmd);
+		CGroupCtrl *pGroup = AddGroup(P3_TO_SCREEN(nListWidth),nHeight,cmd);
         g_pLTClient->FreeString(hStr);
 
         LTIntPt offset;

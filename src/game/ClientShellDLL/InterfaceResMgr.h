@@ -71,6 +71,10 @@ public:
 	void				ScreenDimsChanged();
 #ifdef NOLFSRC_MODERN
 	void				ScaleMenuFonts();		// M-P3-23
+	// M-P3-23: the font of messages, subtitles, mission text and the
+	// objectives at the HUD's scale; its scale (1 for an engine font)
+	void				P3ScaleMsgFont();
+	LTFLOAT				P3MsgScale();
 #endif
 
 

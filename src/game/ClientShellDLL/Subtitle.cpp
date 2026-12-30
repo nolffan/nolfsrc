@@ -116,6 +116,11 @@ void CSubtitle::Show(int nStringId, LTVector vSpeakerPos, LTFLOAT fRadius, LTFLO
 		width = (uint32)(g_pInterfaceResMgr->GetXRatio() * (LTFLOAT)m_nFullScreenWidth);
 	}
 	 
+#ifdef NOLFSRC_MODERN
+	// M-P3-23: the text at the HUD's scale; a line is as tall as the font
+	g_pInterfaceResMgr->P3ScaleMsgFont();
+	m_nLineHeight = m_pForeFont->GetHeight();
+#endif
 	uint32 height = m_nMaxLines * m_nLineHeight;
 
 	m_dwWidth = 0;
@@ -258,6 +263,11 @@ void CSubtitle::ScreenDimsChanged()
 		width = (uint32)(g_pInterfaceResMgr->GetXRatio() * (LTFLOAT)m_nFullScreenWidth);
 	}
 	
+#ifdef NOLFSRC_MODERN
+	// M-P3-23: the text at the HUD's scale; a line is as tall as the font
+	g_pInterfaceResMgr->P3ScaleMsgFont();
+	m_nLineHeight = m_pForeFont->GetHeight();
+#endif
 	uint32 height = m_nMaxLines * m_nLineHeight;
 
 	if (m_bOverflow)

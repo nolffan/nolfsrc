@@ -211,8 +211,10 @@ LTBOOL CP4FolderJukebox::Build()
 	int nArrowWidth	= LayoutInt(eId, "ArrowWidth", 24);
 	int nIndent		= LayoutInt(eId, "TextIndent", 4);
 
-	CLTGUIFont *pHeaderFont = GetLargeFont();
-	CLTGUIFont *pItemFont = GetMediumFont();
+	// as the other Options pages: headers in the medium font, the items
+	// in the page's own (LAYOUT.txt FontSize: the small font)
+	CLTGUIFont *pHeaderFont = GetMediumFont();
+	CLTGUIFont *pItemFont = GetDefaultFont();
 
 	// M-P3-23: the fonts' sizes are screen pixels, the layout's page units:
 	// heights become page units for positions (P3_LayoutLen), page widths
@@ -324,7 +326,7 @@ void CP4FolderJukebox::ShowTheme(int nTheme)
 	for (int i = 0; i < pTheme->nPieces; i++)
 	{
 		CStaticTextCtrl *pCtrl = CreateStaticTextItem((char *)pTheme->aPieces[i].szLabel, CMD_P4_PIECE + i,
-			IDS_P4_HELP_JUKEBOX_PIECE, m_nPieceWidth, 0, LTFALSE, GetMediumFont());
+			IDS_P4_HELP_JUKEBOX_PIECE, m_nPieceWidth, 0, LTFALSE, GetDefaultFont());
 		if (pCtrl) m_pPieceList->AddControl(pCtrl);
 	}
 	// so that the keyboard can walk the list (Up/Down, Return plays)

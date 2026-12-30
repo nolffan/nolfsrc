@@ -40,7 +40,16 @@ directory's `custom/`, which the release launcher loads, and it has no
     and the seasonal main menus' Cate models
     (`CHARS/MODELS/INTHERO_CASUAL.abc`, `INTHERO_WINTER.abc`, M-P3-11),
     links into the `ext/nolf1-modernizer` submodule
-    (`docs/LICENSE_NOTES.md`).
+    (`docs/LICENSE_NOTES.md`); and the menus' TrueType fonts, with their
+    licences (SIL Open Font License 1.1), in `INTERFACE/FONTS/TTF/`:
+    AdLib (`AdLib.ttf`, freeware, by A. Carr; no licence file), the face of
+    menu items, Anton (`Anton-Regular.ttf`, `Anton-OFL.txt`), the face of
+    titles (M-P3-24), and Noto Sans Mono
+    (`NotoSansMono-Regular.ttf`, `NotoSansMono-OFL.txt`), the face of lists,
+    help text and the console (M-P3-24, M-P3-25), and Liberation Sans Bold
+    (`LiberationSans-Bold.ttf`, `LiberationSans-OFL.txt`), the face of the
+    in-game text: subtitles, messages, mission text, objectives, scores
+    (M-P3-24). The game reads them from `nolfsrc.rez`.
   - Changed retail files, from the recipes: the attribute files
     `ATTRIBUTES/ATTACHMENTS.txt`, `LAYOUT.txt`, `MODELBUTES.txt` and
     `WEAPONS.txt`; the second cosmonaut style's model

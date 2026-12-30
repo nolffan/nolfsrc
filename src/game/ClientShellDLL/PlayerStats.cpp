@@ -27,6 +27,8 @@
 #ifdef NOLFSRC_MODERN
 // M-P3: menus and HUD at any resolution
 #include "cshell/p3_ui.h"
+// M-P3-23: the menu page's scale the weapon numbers were made at
+static float s_fP3NumberScale = 0.0f;
 #endif
 #ifdef NOLFSRC_MODERN
 // M-P5-10: the ammo HUD surface
@@ -3833,6 +3835,26 @@ void CPlayerStats::DrawObjectives(HSURFACE hScreen)
 	int nTeam = 0;
 	HLTCOLOR hTeamColor = LTNULL;
 
+#ifdef NOLFSRC_MODERN
+	// M-P3-23: the text at the HUD's scale, and the check boxes and the
+	// measures Init took from them with it
+	g_pInterfaceResMgr->P3ScaleMsgFont();
+	float fP3Scale = g_pInterfaceResMgr->P3MsgScale();
+	{
+		HSURFACE hTempSurf = g_pInterfaceResMgr->GetSharedSurface("interface\\check-on.pcx");
+		uint32 dwBmpHeight = 0, dwBmpWidth = 0;
+		g_pLTClient->GetSurfaceDims(hTempSurf, &dwBmpHeight, &dwBmpWidth);
+		dwBmpHeight = (uint32)((float)dwBmpHeight * fP3Scale);
+		dwBmpWidth = (uint32)((float)dwBmpWidth * fP3Scale);
+		uint32 dwTextHeight = (uint32)g_pObjForeFont->GetHeight();
+		g_dwObjHeight = Max(dwBmpHeight,dwTextHeight);
+		g_nObjBmpOffset = (int)(g_dwObjHeight - dwBmpHeight) / 2;
+		g_ObjTextOffset.x = (int)dwBmpWidth + (int)(8.0f * fP3Scale);
+		g_ObjTextOffset.y = (int)(g_dwObjHeight - dwTextHeight) / 2;
+	}
+	int nP3Two = (int)(2.0f * fP3Scale);
+#endif
+
 	if (g_pGameClientShell->GetGameType() == COOPERATIVE_ASSAULT)
 	{
 		CLIENT_INFO* pInfo = g_pInterfaceMgr->GetClientInfoMgr()->GetLocalClient();
@@ -3893,11 +3915,19 @@ void CPlayerStats::DrawObjectives(HSURFACE hScreen)
 
 
 		g_pLTClient->SetOptimized2DBlend(LTSURFACEBLEND_MASK);
+#ifdef NOLFSRC_MODERN
+		P3_DrawScaledSolid(hScreen, hCheck, x + nP3Two, y + g_nObjBmpOffset + nP3Two, fP3Scale);
+#else
         g_pLTClient->DrawSurfaceToSurface(hScreen, hCheck, LTNULL, x + 2, y + g_nObjBmpOffset + 2);
+#endif
 
 		g_pLTClient->SetOptimized2DBlend(LTSURFACEBLEND_MASKADD);
 		g_pLTClient->SetOptimized2DColor(hColor);
+#ifdef NOLFSRC_MODERN
+		P3_DrawScaledSolid(hScreen, hCheck, x, y + g_nObjBmpOffset, fP3Scale);
+#else
         g_pLTClient->DrawSurfaceToSurface(hScreen, hCheck, LTNULL, x, y + g_nObjBmpOffset);
+#endif
 
 		g_pLTClient->SetOptimized2DColor(kWhite);
 		g_pLTClient->SetOptimized2DBlend(LTSURFACEBLEND_ALPHA);
@@ -4071,7 +4101,12 @@ void CPlayerStats::UpdateWeaponBindings()
 
 		}
 
+#ifdef NOLFSRC_MODERN
+		// M-P3-23: made again when the menu fonts change scale
+		if (m_hNumberSurf[i] && (bLarge != m_bLargeNumbers || s_fP3NumberScale != P3_MenuScale()))
+#else
 		if (m_hNumberSurf[i] && bLarge != m_bLargeNumbers)
+#endif
 		{
 			g_pLTClient->DeleteSurface(m_hNumberSurf[i]);
 			m_hNumberSurf[i] = LTNULL;
@@ -4079,13 +4114,12 @@ void CPlayerStats::UpdateWeaponBindings()
 		if (!m_hNumberSurf[i])
 		{
 #ifdef NOLFSRC_MODERN
-			// M-P3-23: the number at the font's own size; the HUD draws it
-			// at its scale (M-P3-12)
+			// M-P3-23: the number as the menu font draws it, at the menu
+			// page's scale (a font from the TrueType faces has no other
+			// size); P3DrawBoundWeapons draws it at the HUD's scale
 			CLTGUIFont* pNumFont = bLarge ? g_pInterfaceResMgr->GetMediumFont() : g_pInterfaceResMgr->GetSmallFont();
-			LTFLOAT fFontScale = pNumFont->GetScale();
-			pNumFont->SetScale(1.0f);
 			m_hNumberSurf[i] = g_pInterfaceResMgr->CreateSurfaceFromString(pNumFont,szTriggers[i],kTransBlack);
-			pNumFont->SetScale(fFontScale);
+			s_fP3NumberScale = P3_MenuScale();
 #else
 			if (bLarge)
 				m_hNumberSurf[i] = g_pInterfaceResMgr->CreateSurfaceFromString(g_pInterfaceResMgr->GetMediumFont(),szTriggers[i],kTransBlack);
@@ -4324,9 +4358,13 @@ void CPlayerStats::P3DrawBoundWeapons(HSURFACE hScreen, float fScale)
 		hTextColor = SETRGB(fade,fade,fade);
 	}
 
-	int nTextOffset = nIconSize - 8;
+	// M-P3-23: the number's place and its shadow's, and the number itself,
+	// at the HUD's scale (the number is made at the menu page's)
+	int nTextOffset = nIconSize - (int)(8.0f * fScale);
 	if (m_bLargeNumbers)
-		nTextOffset -= 8;
+		nTextOffset -= (int)(8.0f * fScale);
+	int nShadow = (fScale > 1.0f) ? (int)(fScale + 0.5f) : 1;
+	float fNumScale = fScale / ((s_fP3NumberScale > 0.0f) ? s_fP3NumberScale : 1.0f);
 	for (int i = 0; i < 10; i++)
 	{
 		if (m_pbHaveWeapon && m_pbHaveWeapon[m_nBoundWeapons[i]] && m_hWeaponSurf[i])
@@ -4344,9 +4382,9 @@ void CPlayerStats::P3DrawBoundWeapons(HSURFACE hScreen, float fScale)
 			{
 				g_pLTClient->SetOptimized2DBlend(LTSURFACEBLEND_MASK);
 				g_pLTClient->SetOptimized2DColor(hTextColor);
-				g_pLTClient->DrawSurfaceToSurface(hScreen,m_hNumberSurf[i],LTNULL,x+nTextOffset+1,y+1);
+				P3_DrawScaledSolid(hScreen,m_hNumberSurf[i],x+nTextOffset+nShadow,y+nShadow,fNumScale);
 				g_pLTClient->SetOptimized2DBlend(LTSURFACEBLEND_ADD);
-				g_pLTClient->DrawSurfaceToSurface(hScreen,m_hNumberSurf[i],LTNULL,x+nTextOffset,y);
+				P3_DrawScaledSolid(hScreen,m_hNumberSurf[i],x+nTextOffset,y,fNumScale);
 				g_pLTClient->SetOptimized2DColor(kWhite);
 				g_pLTClient->SetOptimized2DBlend(LTSURFACEBLEND_ALPHA);
 			}

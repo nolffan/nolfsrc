@@ -86,7 +86,7 @@ LTBOOL CFolderPlayer::Build()
     m_pEdit->Enable(LTFALSE);
 	m_pEdit->SetAlignment(LTF_JUSTIFY_CENTER);
 
-	m_pNameGroup = AddGroup(P3_W(640),m_pLabel->GetHeight(),IDS_HELP_PLAYER_NAME);
+	m_pNameGroup = AddGroup(P3_TO_SCREEN(640),m_pLabel->GetHeight(),IDS_HELP_PLAYER_NAME);
 
     LTIntPt offset(0,0);
     m_pNameGroup->AddControl(m_pLabel,offset,LTTRUE);
@@ -104,7 +104,7 @@ LTBOOL CFolderPlayer::Build()
 	// M-P3-03: the columns scale with the menu page
 	CToggleCtrl* pToggle = AddToggle(IDS_AUTOSWITCH_WEAPONS, IDS_HELP_AUTOSWITCH_WEAPONS, P3_MenuLen(225), &m_bAutoSwitchWeapons );
 #else
-	CToggleCtrl* pToggle = AddToggle(IDS_AUTOSWITCH_WEAPONS, IDS_HELP_AUTOSWITCH_WEAPONS, 225, &m_bAutoSwitchWeapons );
+	CToggleCtrl* pToggle = AddToggle(IDS_AUTOSWITCH_WEAPONS, IDS_HELP_AUTOSWITCH_WEAPONS, P3_TO_SCREEN(225), &m_bAutoSwitchWeapons );
 #endif
 	pToggle->SetOnString(IDS_ON);
 	pToggle->SetOffString(IDS_OFF);
@@ -113,7 +113,7 @@ LTBOOL CFolderPlayer::Build()
 	// M-P3-03: the columns scale with the menu page
 	pToggle = AddToggle(IDS_AUTOSWITCH_AMMO, IDS_HELP_AUTOSWITCH_AMMO, P3_MenuLen(225), &m_bAutoSwitchAmmo );
 #else
-	pToggle = AddToggle(IDS_AUTOSWITCH_AMMO, IDS_HELP_AUTOSWITCH_AMMO, 225, &m_bAutoSwitchAmmo );
+	pToggle = AddToggle(IDS_AUTOSWITCH_AMMO, IDS_HELP_AUTOSWITCH_AMMO, P3_TO_SCREEN(225), &m_bAutoSwitchAmmo );
 #endif
 	pToggle->SetOnString(IDS_ON);
 	pToggle->SetOffString(IDS_OFF);
@@ -122,14 +122,14 @@ LTBOOL CFolderPlayer::Build()
 	// M-P3-03: the columns scale with the menu page
 	pToggle = AddToggle(IDS_IGNORE_TAUNTS, IDS_HELP_IGNORE_TAUNTS, P3_MenuLen(225), &m_bIgnoreTaunts );
 #else
-	pToggle = AddToggle(IDS_IGNORE_TAUNTS, IDS_HELP_IGNORE_TAUNTS, 225, &m_bIgnoreTaunts );
+	pToggle = AddToggle(IDS_IGNORE_TAUNTS, IDS_HELP_IGNORE_TAUNTS, P3_TO_SCREEN(225), &m_bIgnoreTaunts );
 #endif
 	pToggle->SetOnString(IDS_YES);
 	pToggle->SetOffString(IDS_NO);
 
 #ifdef NOLFSRC_MODERN
 	// M-P3-03: the columns scale with the menu page
-	CCycleCtrl *pCycle = AddCycleItem(IDS_CONNECT_SPEED,IDS_CONNECT_SPEED,P3_MenuLen(200),25,&m_nConnect);
+	CCycleCtrl *pCycle = AddCycleItem(IDS_CONNECT_SPEED,IDS_CONNECT_SPEED,P3_MenuLen(200),P3_TO_SCREEN(25),&m_nConnect);
 #else
 	CCycleCtrl *pCycle = AddCycleItem(IDS_CONNECT_SPEED,IDS_CONNECT_SPEED,200,25,&m_nConnect);
 #endif
@@ -140,7 +140,7 @@ LTBOOL CFolderPlayer::Build()
 
 #ifdef NOLFSRC_MODERN
 	// M-P3-03: the columns scale with the menu page
-	pCycle = AddCycleItem(IDS_PLAYER_TEAM,IDS_HELP_PLAYER_TEAM,P3_MenuLen(200),25,&m_nTeam);
+	pCycle = AddCycleItem(IDS_PLAYER_TEAM,IDS_HELP_PLAYER_TEAM,P3_MenuLen(200),P3_TO_SCREEN(25),&m_nTeam);
 #else
 	pCycle = AddCycleItem(IDS_PLAYER_TEAM,IDS_HELP_PLAYER_TEAM,200,25,&m_nTeam);
 #endif
@@ -152,14 +152,14 @@ LTBOOL CFolderPlayer::Build()
 	// M-P3-03: the columns scale with the menu page
 	CSliderCtrl* pSlider = AddSlider(IDS_TARGETNAMETRANSPARENCY, IDS_TARGETNAMETRANSPARENCY_HELP, P3_MenuLen(225), P3_MenuLen(200), &m_nTargetNameTransparency);
 #else
-	CSliderCtrl* pSlider = AddSlider(IDS_TARGETNAMETRANSPARENCY, IDS_TARGETNAMETRANSPARENCY_HELP, 225, 200, &m_nTargetNameTransparency);
+	CSliderCtrl* pSlider = AddSlider(IDS_TARGETNAMETRANSPARENCY, IDS_TARGETNAMETRANSPARENCY_HELP, P3_TO_SCREEN(225), P3_TO_SCREEN(200), &m_nTargetNameTransparency);
 #endif
 	pSlider->SetSliderRange(0, 100);
 	pSlider->SetSliderIncrement(5);
 
 #ifdef NOLFSRC_MODERN
 	// M-P3-03: the columns scale with the menu page
-	pCycle = AddCycleItem(IDS_TARGETNAMESIZE,IDS_TARGETNAMESIZE_HELP,P3_MenuLen(200),25,&m_nTargetNameSize);
+	pCycle = AddCycleItem(IDS_TARGETNAMESIZE,IDS_TARGETNAMESIZE_HELP,P3_MenuLen(200),P3_TO_SCREEN(25),&m_nTargetNameSize);
 #else
 	pCycle = AddCycleItem(IDS_TARGETNAMESIZE,IDS_TARGETNAMESIZE_HELP,200,25,&m_nTargetNameSize);
 #endif
@@ -169,7 +169,7 @@ LTBOOL CFolderPlayer::Build()
 
 #ifdef NOLFSRC_MODERN
 	// M-P3-03: the columns scale with the menu page
-	m_pModelCtrl = AddCycleItem(IDS_PLAYER_MODEL,IDS_HELP_PLAYER_MODEL,P3_MenuLen(200),25,&m_nModNum);
+	m_pModelCtrl = AddCycleItem(IDS_PLAYER_MODEL,IDS_HELP_PLAYER_MODEL,P3_MenuLen(200),P3_TO_SCREEN(25),&m_nModNum);
 #else
 	m_pModelCtrl = AddCycleItem(IDS_PLAYER_MODEL,IDS_HELP_PLAYER_MODEL,200,25,&m_nModNum);
 #endif
@@ -177,7 +177,7 @@ LTBOOL CFolderPlayer::Build()
 
 #ifdef NOLFSRC_MODERN
 	// M-P3-03: the columns scale with the menu page
-	m_pSkinCtrl = AddCycleItem(IDS_PLAYER_SKIN,IDS_HELP_PLAYER_SKIN,P3_MenuLen(200),25,&m_nSkinNum);
+	m_pSkinCtrl = AddCycleItem(IDS_PLAYER_SKIN,IDS_HELP_PLAYER_SKIN,P3_MenuLen(200),P3_TO_SCREEN(25),&m_nSkinNum);
 #else
 	m_pSkinCtrl = AddCycleItem(IDS_PLAYER_SKIN,IDS_HELP_PLAYER_SKIN,200,25,&m_nSkinNum);
 #endif
@@ -185,7 +185,7 @@ LTBOOL CFolderPlayer::Build()
 
 #ifdef NOLFSRC_MODERN
 	// M-P3-03: the columns scale with the menu page
-	m_pHeadCtrl = AddCycleItem(IDS_PLAYER_HEAD,IDS_HELP_PLAYER_HEAD,P3_MenuLen(200),25,&m_nHeadNum);
+	m_pHeadCtrl = AddCycleItem(IDS_PLAYER_HEAD,IDS_HELP_PLAYER_HEAD,P3_MenuLen(200),P3_TO_SCREEN(25),&m_nHeadNum);
 #else
 	m_pHeadCtrl = AddCycleItem(IDS_PLAYER_HEAD,IDS_HELP_PLAYER_HEAD,200,25,&m_nHeadNum);
 #endif

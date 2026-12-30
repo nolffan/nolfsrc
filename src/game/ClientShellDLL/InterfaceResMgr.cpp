@@ -14,6 +14,7 @@
 #ifdef NOLFSRC_MODERN
 // M-P3: menus and HUD at any resolution
 #include "cshell/p3_ui.h"
+#include "cshell/p3_ttf.h"
 #endif
 
 
@@ -632,11 +633,109 @@ void CInterfaceResMgr::ScaleMenuFonts()
 	LTFLOAT fScale = P3_MenuScale();
 	CLTGUIFont* apFonts[] = { m_pSmallFont, m_pMediumFont, m_pLargeFont, m_pHelpFont, m_pTitleFont };
 
-	for (int i = 0; i < sizeof(apFonts) / sizeof(apFonts[0]); i++)
+	// M-P3-24: the fonts drawn afresh from the TrueType fonts at this scale
+	// (TrueTypeFonts), when they are in use, each fitted to its retail image's
+	// height and to its retail width of a sample text, times the scale;
+	// without them they are the retail images scaled. Only English: other
+	// languages use engine fonts. (The order is P3_TTF_SMALL ...)
+	const int nFonts = sizeof(apFonts) / sizeof(apFonts[0]);
+	static LTFLOAT s_afTTFScale[5] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };	// 0: not drawn from it
+	static int s_anRetailHeight[5] = { 0, 0, 0, 0, 0 };
+	static int s_anRetailWidth[5] = { 0, 0, 0, 0, 0 };
+	static char* s_aszRef[5] = { "P3TTF_SMALL", "P3TTF_MED", "P3TTF_LARGE", "P3TTF_HELP", "P3TTF_TITLE" };
+	LTBOOL bTTF[5] = { LTFALSE, LTFALSE, LTFALSE, LTFALSE, LTFALSE };
+	if (IsEnglish() && P3_TTF_Enabled())
 	{
-		if (apFonts[i])
+		for (int j = 0; j < nFonts; j++)
+		{
+			if (!apFonts[j])
+				continue;
+			if (!s_anRetailHeight[j])
+			{
+				// still the retail image: its height and the sample's
+				// width at scale 1
+				LTFLOAT fOld = apFonts[j]->GetScale();
+				if (fOld <= 0.0f)
+					fOld = 1.0f;
+				s_anRetailHeight[j] = (int)((LTFLOAT)apFonts[j]->GetHeight() / fOld + 0.5f);
+				HSTRING hSample = g_pLTClient->CreateString((char*)P3_TTF_Sample());
+				if (hSample)
+				{
+					s_anRetailWidth[j] = (int)((LTFLOAT)apFonts[j]->GetTextExtents(hSample).x / fOld + 0.5f);
+					g_pLTClient->FreeString(hSample);
+				}
+			}
+			if (s_afTTFScale[j] == fScale)
+				bTTF[j] = LTTRUE;		// already drawn at this scale
+			else if (P3_TTF_MakeFont(apFonts[j], j, fScale, s_anRetailHeight[j], s_anRetailWidth[j], s_aszRef[j]))
+				bTTF[j] = LTTRUE;
+			s_afTTFScale[j] = bTTF[j] ? fScale : s_afTTFScale[j];
+		}
+	}
+
+	for (int i = 0; i < nFonts; i++)
+	{
+		if (apFonts[i] && !bTTF[i])
 			apFonts[i]->SetScale(fScale);
 	}
+
+	P3ScaleMsgFont();
+}
+
+// M-P3-23: the in-game text (messages, subtitles, mission text, the
+// objectives, the multiplayer scores; also the credits' small lines) is
+// drawn at the HUD's scale (M-P3-12), as the HUD it is drawn with. The
+// callers lay it out in screen pixels, and scale their own measures by
+// P3MsgScale. Called before each use, as UIScale can change at any time.
+// M-P3-24: in English with the TrueType fonts (TrueTypeFonts), the font is drawn
+// afresh from Liberation Sans Bold at that scale, fitted to the retail image's
+// height and to its width of the sample text; otherwise the retail image is
+// scaled.
+static LTFLOAT s_fP3MsgScale = 0.0f;	// the scale the font has (0: not set)
+
+void CInterfaceResMgr::P3ScaleMsgFont()
+{
+	if (!m_pMsgForeFont)
+		return;
+	LTFLOAT fScale = P3_HUDScale();
+	if (s_fP3MsgScale == fScale)
+		return;
+
+	static int s_nRetailHeight = 0;		// the retail image's, at scale 1
+	static int s_nRetailWidth = 0;		// P3_TTF_Sample()'s, at scale 1
+	static LTBOOL s_bTTF = LTFALSE;		// the font is drawn from Liberation Sans Bold
+	if (IsEnglish() && P3_TTF_Enabled())
+	{
+		if (!s_nRetailHeight)
+		{
+			// still the retail image
+			LTFLOAT fOld = m_pMsgForeFont->GetScale();
+			if (fOld <= 0.0f)
+				fOld = 1.0f;
+			s_nRetailHeight = (int)((LTFLOAT)m_pMsgForeFont->GetHeight() / fOld + 0.5f);
+			HSTRING hSample = g_pLTClient->CreateString((char*)P3_TTF_Sample());
+			if (hSample)
+			{
+				s_nRetailWidth = (int)((LTFLOAT)m_pMsgForeFont->GetTextExtents(hSample).x / fOld + 0.5f);
+				g_pLTClient->FreeString(hSample);
+			}
+		}
+		if (P3_TTF_MakeFont(m_pMsgForeFont, P3_TTF_MSG, fScale, s_nRetailHeight, s_nRetailWidth, "P3TTF_MSG"))
+		{
+			s_bTTF = LTTRUE;
+			s_fP3MsgScale = fScale;
+			return;
+		}
+	}
+	// The glyphs drawn from Liberation Sans Bold are at their size at scale 1
+	if (!s_bTTF)
+		m_pMsgForeFont->SetScale(fScale);
+	s_fP3MsgScale = fScale;
+}
+
+LTFLOAT CInterfaceResMgr::P3MsgScale()
+{
+	return s_fP3MsgScale > 0.0f ? s_fP3MsgScale : (m_pMsgForeFont ? m_pMsgForeFont->GetScale() : 1.0f);
 }
 #endif
 

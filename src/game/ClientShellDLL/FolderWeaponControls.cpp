@@ -166,7 +166,7 @@ void CFolderWeaponControls::OnFocus(LTBOOL bFocus)
 		CLTGUIColumnTextCtrl *pCtrl=AddColumnText(LTNULL, LTNULL, LTTRUE, GetMediumFont());
 
 		HSTRING hText = g_pLTClient->FormatString(IDS_KEY);
-		pCtrl->AddColumn(hText, 50, LTF_JUSTIFY_LEFT);
+		pCtrl->AddColumn(hText, P3_TO_SCREEN(50), LTF_JUSTIFY_LEFT);
 		g_pLTClient->FreeString(hText);
 
 		hText = g_pLTClient->FormatString(IDS_WEAPON);
@@ -185,7 +185,7 @@ void CFolderWeaponControls::OnFocus(LTBOOL bFocus)
 			char str[16];
 			sprintf(str,"  %s",szTriggers[i]);
 			hText = g_pLTClient->CreateString(str);
-			pCtrl->AddColumn(hText, 50, LTF_JUSTIFY_LEFT);
+			pCtrl->AddColumn(hText, P3_TO_SCREEN(50), LTF_JUSTIFY_LEFT);
 			g_pLTClient->FreeString(hText);
 
 			int nWeaponId = g_pWeaponMgr->GetWeaponId(m_nActions[i]);

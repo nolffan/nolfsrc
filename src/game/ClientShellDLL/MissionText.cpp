@@ -100,6 +100,30 @@ void	CMissionText::Start(HSTRING hString)
 
     m_hText = g_pLTClient->CopyString(hString);
 
+#ifdef NOLFSRC_MODERN
+	// M-P3-23: the text at the HUD's scale; the surface it is typed on, its
+	// width and its lines made again when that scale has changed
+	g_pInterfaceResMgr->P3ScaleMsgFont();
+	{
+		LTFLOAT fScale = g_pInterfaceResMgr->P3MsgScale();
+		uint32 nFormat = (uint32)((LTFLOAT)g_pLayoutMgr->GetMissionTextWidth() * fScale);
+		int nLine = (int)g_pInterfaceResMgr->GetMsgForeFont()->GetHeight();
+		if (nFormat != m_lfDrawData.dwFormatWidth || nLine != (int)m_nLineHeight || !m_hForeSurf)
+		{
+			m_lfDrawData.dwFormatWidth = nFormat;
+			m_nLineHeight = nLine;
+			int numLines = g_pLayoutMgr->GetMissionTextNumLines();
+			m_dwWidth = nFormat + 2;
+			m_dwHeight = (uint32)(numLines * nLine) + (uint32)(16.0f * fScale);
+			m_nCursorPos = (int)m_dwHeight - nLine;
+			if (m_hForeSurf)
+				g_pLTClient->DeleteSurface(m_hForeSurf);
+			m_hForeSurf = g_pLTClient->CreateSurface(m_dwWidth,m_dwHeight);
+			ClearSurface();
+		}
+	}
+#endif
+
 	g_pInterfaceResMgr->GetMsgForeFont()->Draw(m_hText, m_hForeSurf, &m_lfDrawData, 1, m_nCursorPos, &m_lfSaveData);
     g_pLTClient->OptimizeSurface(m_hForeSurf,LTNULL);
 

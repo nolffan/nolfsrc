@@ -167,8 +167,8 @@ LTBOOL CBaseFolder::Init(int nFolderID)
 
 	m_nAlignment = g_pLayoutMgr->GetFolderItemAlign((eFolderID)nFolderID);
 
-	int nWidth = P3_W(m_HelpRect.right - m_HelpRect.left);
-	int nHeight = P3_W(m_HelpRect.bottom - m_HelpRect.top);
+	int nWidth = P3_TO_SCREEN(m_HelpRect.right - m_HelpRect.left);
+	int nHeight = P3_TO_SCREEN(m_HelpRect.bottom - m_HelpRect.top);
 	if (!m_hHelpSurf)
 		m_hHelpSurf = g_pLTClient->CreateSurface((uint32)nWidth,(uint32)nHeight);
 
@@ -2626,8 +2626,8 @@ void CBaseFolder::UpdateHelpText()
 	{
 		m_dwCurrHelpID = dwID;
 
-		int nWidth = P3_W(m_HelpRect.right - m_HelpRect.left);
-		int nHeight = P3_W(m_HelpRect.bottom - m_HelpRect.top);
+		int nWidth = P3_TO_SCREEN(m_HelpRect.right - m_HelpRect.left);
+		int nHeight = P3_TO_SCREEN(m_HelpRect.bottom - m_HelpRect.top);
         LTRect rect(0,0,nWidth,nHeight);
         g_pLTClient->FillRect(m_hHelpSurf,&rect,kBlack);
 

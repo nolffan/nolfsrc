@@ -55,7 +55,7 @@ LTBOOL CFolderInterface::Build()
 	pSlider->SetNumericDisplay(LTTRUE);
 
 	// M-P1-25: 60, 120, 144 or 240 frames a second, or no limit
-	CCycleCtrl *pFramerate = AddCycleItem(IDS_P3_FRAMERATE_LOCK, IDS_P3_HELP_FRAMERATE_LOCK, kGap, 25, &m_nFramerate);
+	CCycleCtrl *pFramerate = AddCycleItem(IDS_P3_FRAMERATE_LOCK, IDS_P3_HELP_FRAMERATE_LOCK, kGap - P3_MenuLen(25), P3_MenuLen(25), &m_nFramerate);
 	pFramerate->AddString(IDS_P1_FPS_60);
 	pFramerate->AddString(IDS_P1_FPS_120);
 	pFramerate->AddString(IDS_P1_FPS_144);

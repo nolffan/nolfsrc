@@ -362,13 +362,33 @@ Since the first public release:
   file the installer writes; `linux-install.sh` and `windows-install.bat`
   check the directory against it first, and stop if a file is missing,
   changed or not part of the release.
+- **Menu text in TrueType fonts.** In English the menus' text is drawn from
+  TrueType fonts, made at the size the screen needs, so it is crisp instead
+  of a scaled-up bitmap, at the size and width of the original text. As in
+  the original, the menus have three looks: menu items, Back and Continue
+  are in AdLib, the original's own face (a freeware AdLib by A. Carr); the
+  page titles are in Anton, a free font near to the original's; lists,
+  option values, the Display options and Jukebox pages and the help line are
+  in Noto Sans Mono (bold). The in-game text (subtitles, messages, the typed
+  mission text, objectives, multiplayer scores) is in Liberation Sans Bold,
+  near to the original's plain bold face, at the HUD's size. The fonts are
+  in `nolfsrc.rez`, Anton, Noto Sans Mono and Liberation Sans with their
+  licences (SIL Open Font License). `TrueTypeFonts 0` brings the bitmap
+  fonts back. (M-P3-24)
+- **The developer console in Noto Sans Mono**, a monospaced font sized for
+  the screen, instead of the menus' small font. (M-P3-25)
 - **Menu text grows with the screen.** The menus' text was the same size at
   every resolution, so on a large screen it was small inside a full-screen
   menu (and half that again at 4K); it is now drawn at the menu page's scale,
   as on a 640x480 screen, and check boxes beside it with it; Display
-  options' values line up. Message boxes follow; the HUD's text keeps its own
-  size setting. The game is also DPI-aware, so Windows' display scaling no
-  longer stretches it. (M-P3-23)
+  options' values line up. Message boxes follow, at the size the page has;
+  the field of view slider, Weapon hotkeys and the multiplayer setup pages
+  line their values up too. In play, the messages at the top left, the text
+  typed over cutscenes, subtitles, the objectives and the weapon icons'
+  numbers grow with the HUD (its size setting is on the Interface page), and
+  a countdown timer is no longer cut off at the top of the screen. The
+  Options and Display options items sit in the middle of their green box,
+  and the Interface page has a box that fits its options. (M-P3-23)
 - **Black side bars beside the menus** on wide screens, instead of the
   menus' green: the main menu and the other menu pages, the splash, pause,
   failure and loading screens. (M-P3-22)

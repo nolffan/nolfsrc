@@ -22,6 +22,10 @@
 #include "ClientRes.h"
 #include "InterfaceResMgr.h"
 #include "VarTrack.h"
+#ifdef NOLFSRC_MODERN
+// M-P3: menus and HUD at any resolution
+#include "cshell/p3_ui.h"
+#endif
 
 VarTrack		g_vtMaxNumMessages;
 
@@ -275,11 +279,24 @@ void CMessageMgr::AddLine( HSTRING hMsg, eMessageType eType, HSURFACE hSurf )
 
     uint32 surfHt = 0;
     uint32 surfWd = 0;
+#ifdef NOLFSRC_MODERN
+	// M-P3-23: the text at the HUD's scale, and the icon with it (Draw)
+	g_pInterfaceResMgr->P3ScaleMsgFont();
+	LTFLOAT fP3Scale = g_pInterfaceResMgr->P3MsgScale();
+	if (hSurf)
+	{
+        g_pLTClient->GetSurfaceDims(hSurf,&surfWd,&surfHt);
+		surfWd = (uint32)((LTFLOAT)surfWd * fP3Scale);
+		surfHt = (uint32)((LTFLOAT)surfHt * fP3Scale);
+		pMsg->textOffset.x = (int)surfWd + (int)(8.0f * fP3Scale);
+	}
+#else
 	if (hSurf)
 	{
         g_pLTClient->GetSurfaceDims(hSurf,&surfWd,&surfHt);
 		pMsg->textOffset.x = (int)surfWd + 8;
 	}
+#endif
 	else
 		pMsg->textOffset.x = 0;
 
@@ -340,8 +357,15 @@ void CMessageMgr::Draw( void )
 	float xRatio			= (float)nScreenWidth / 640.0f;
 	float yRatio			= (float)nScreenHeight / 480.0f;
 
+#ifdef NOLFSRC_MODERN
+	// M-P3-23: the margin at the HUD's scale, as the text
+	LTFLOAT fP3Scale = g_pInterfaceResMgr->P3MsgScale();
+	int y = (int)(5.0f * fP3Scale);
+	int baseX = (int)(5.0f * fP3Scale);
+#else
 	int y = 5;
 	int baseX = 5;
+#endif
 
 	for ( i = 0; i < nCount; i++)
 	{
@@ -415,8 +439,8 @@ void CMessageMgr::Draw( void )
 		{
 #ifdef NOLFSRC_MODERN
 			// M-P3-16: drawn without the colour key, which costs a lot of frame rate
-			// and changes nothing that shows
-            g_pLTClient->DrawSurfaceToSurface(hScreen,pMsg->hSurface,LTNULL,x,y);
+			// and changes nothing that shows; M-P3-23: at the text's scale
+			P3_DrawScaledSolid(hScreen,pMsg->hSurface,x,y,fP3Scale);
 #else
             g_pLTClient->DrawSurfaceToSurfaceTransparent(hScreen,pMsg->hSurface,LTNULL,x,y,hTransColor);
 #endif
