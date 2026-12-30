@@ -1152,6 +1152,12 @@ void CAI::HandleTrigger(HOBJECT hSender, const char* szMessage)
 
 void CAI::UpdateUserFlagCanActivate()
 {
+#ifdef NOLFSRC_MODERN
+	// M-P5-38 (issue #97): CAIHuman's constructor sets the idle state, which
+	// calls this before the object exists; InitialUpdate calls it again
+	// (RETAIL_BUGS.md)
+	if (!m_hObject) return;
+#endif
 	uint32 dwFlags = g_pLTServer->GetObjectUserFlags(m_hObject);
 
 	if ( m_hstrCmdActivateOff || m_hstrCmdActivateOn )

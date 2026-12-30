@@ -118,6 +118,7 @@ in.
 * [The cursor and the message box close the frame's drawing block](#the-cursor-and-the-message-box-close-the-frames-drawing-block) (M-P5-36)
 * [The server's console messages arrive empty](#the-servers-console-messages-arrive-empty) (M-P5-37)
 * [Each "Loading sprite" line has an empty line after it](#each-loading-sprite-line-has-an-empty-line-after-it) (M-P5-37)
+* [A character's flags change before it is in the world](#a-characters-flags-change-before-it-is-in-the-world) (M-P5-38)
 
 Every entry names the retail address it was read from, the binary, and the
 file that reproduces it. An entry is listed only once its function is
@@ -2455,3 +2456,32 @@ With `DebugLevel` 2 or more, the client prints `Loading sprite: %s\n` for
 each sprite it loads. The console ends each line itself, so the `\n` gave
 an empty line after each one, in the console and in `error.log`.
 Reported by StenApp (issue #100).
+
+### A character's flags change before it is in the world
+`GameBase::EngineMessageFn` (`MID_ACTIVATING`), `CAI::UpdateUserFlagCanActivate`, the character destructors (Object.lto) · `src/game/ObjectDLL/GameBase.cpp`, `AI.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, M-P5-38, refs issue
+> #97): the engine skips the change notice for an object that is not in the
+> world (`sm_IsObjectInWorld`, `src/engine/server/servermodel.h`), and
+> `UpdateUserFlagCanActivate` does nothing without an object.
+
+With `DebugLevel` 1 or more, `error.log` gets many lines of three kinds
+when a level starts and ends:
+
+* `ILTPhysics::SetObjectUserFlags returned 1`: `CAIHuman`'s constructor
+  sets the idle state, which calls `CAI::UpdateUserFlagCanActivate` before
+  the object exists (`m_hObject` is NULL). `InitialUpdate` calls it again,
+  so the flag is right after all.
+* `SetObjectChangeFlags returned LT_OBJECTNOTINWORLD (<class>)`:
+  `sm_CreateObjectInWorld` sends `MID_ACTIVATING` before it puts the object
+  in the world. For a character, `GameBase` then sets
+  `USRFLG_GAMEBASE_ACTIVE` in its user flags. The engine stores the flags,
+  but refuses the change notice.
+* `SetObjectChangeFlags returned LT_ERROR (<class>)` and more
+  `LT_OBJECTNOTINWORLD`: as a level ends, the destructors of `CAIHuman`
+  (`CAnimationContext::Term`) and `CPlayerObj` (`CAnimatorPlayer`) remove
+  their animation trackers from an object that is leaving.
+
+The refused notice does no harm: an object goes to the clients whole when
+it enters the world, and a leaving object needs no update. Only the errors
+are wrong. Reported by StenApp (issue #97).

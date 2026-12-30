@@ -4611,6 +4611,11 @@ LTRESULT si_SetObjectUserFlags(LTObject* hObj, uint32 flags)
 	if (hObj->m_UserFlags != flags)
 	{
 		hObj->m_UserFlags = flags;
+#ifdef NOLFSRC_MODERN
+		// M-P5-38: not for an object that is not in the world yet, or is
+		// leaving (servermodel.h)
+		if (sm_IsObjectInWorld(g_pServerMgr, hObj))
+#endif
 		sm_SetObjectChangeFlag(g_pServerMgr, hObj, 8);
 	}
 

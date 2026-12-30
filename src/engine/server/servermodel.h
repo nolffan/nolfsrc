@@ -127,6 +127,28 @@ inline LTRESULT sm_SetObjectChangeFlag(CServerMgr* pServerMgr, LTObject* pObj,
 	return LT_OK;
 }
 
+#ifdef NOLFSRC_MODERN
+// M-P5-38 (issue #97): is the object in the world, with a live id entry?
+// sm_SetObjectChangeFlag's two checks, without the error. The game changes
+// objects that are not: a character's user flags in MID_ACTIVATING, which
+// sm_CreateObjectInWorld sends before the object is in the world, and the
+// animation trackers in the destructors as a level ends. The change does
+// nothing there (sm_SetObjectChangeFlag refuses it), which is right: the
+// object goes to the clients whole when it enters the world, and a leaving
+// one needs no update. The callers skip the change, without the false
+// error (RETAIL_BUGS.md).
+inline LTBOOL sm_IsObjectInWorld(CServerMgr* pServerMgr, LTObject* pObj)
+{
+	CObjectMapEntry* pEntry;
+
+	if (!(pObj->m_ChangeFlags & 4))
+		return LTFALSE;
+
+	pEntry = &pServerMgr->m_Unknown8fc.m_pArray[pObj->m_ObjectID];
+	return (pEntry->m_nFlags == 1 && pEntry->m_pRecord);
+}
+#endif
+
 // 0x100011e7 — re-walk the string keys after a time jump.
 void at_UpdateStringKeys(LTAnimTracker* pTracker, uint32 nTime);
 

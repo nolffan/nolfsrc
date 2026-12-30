@@ -12,6 +12,10 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **No flag errors as characters enter and leave a level.** With
+  `DebugLevel` set, the log had many `SetObjectUserFlags` and
+  `SetObjectChangeFlags` errors at the start and end of each level
+  (issue #97). They did no harm. (M-P5-38)
 - **No empty lines in the console.** The Game of the Year mission put
   empty lines in the console (issue #99): the engine sent each of the
   server's console messages empty. They now arrive with their text, in the

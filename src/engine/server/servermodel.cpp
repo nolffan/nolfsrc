@@ -132,7 +132,12 @@ LTRESULT ServerModelLT::RemoveTracker(HOBJECT hObj, LTAnimTracker* pTracker)
 {
 	LTRESULT dResult = CommonModelLT::RemoveTracker(hObj, pTracker);
 
+#ifdef NOLFSRC_MODERN
+	// M-P5-38: not for an object that is leaving (servermodel.h)
+	if (!dResult && sm_IsObjectInWorld(m_pServerMgr, hObj))
+#else
 	if (!dResult)
+#endif
 		sm_SetObjectChangeFlag(m_pServerMgr, hObj, CF_MODELINFO);
 
 	return dResult;
