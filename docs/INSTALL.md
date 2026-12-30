@@ -12,7 +12,7 @@ example):
 | Archive | What it is |
 |---|---|
 | `nolfsrc-<version>.tar.gz` | **The one you want.** The game built from source with the modern build's fixes and features. |
-| `nolfsrc-debug-<version>.tar.gz` | The same with debug information. If the game crashes, it writes a backtrace to `nolfsrc.log`. |
+| `nolfsrc-debug-<version>.tar.gz` | The same with debug information. It writes more to the log, `nolfsrc.log`, and if the game crashes, it writes a backtrace there. |
 
 To try changes before the next release, there is the
 [nightly](https://github.com/nolffan/nolfsrc/releases/tag/nightly): the
@@ -235,8 +235,8 @@ If you get stuck in the level geometry, `mpclip` lets you fly out.
 | `defaults.cfg`, `defctrls.cfg` | The default settings and controls. The modern build has its own (for example, the mouse wheel changes weapons); the archive includes them. |
 | `Custom/` | Mods: a `.rez` archive here can be picked in the launcher's custom archives, and loads after `nolfsrc.rez`. |
 | `launcher.ini` | The launcher's settings (its Advanced options, the custom archives to load, the command line), in the modern build; the original kept them in the Windows registry. |
-| `modern.log` | The modern build's log, emptied each run. Attach it when you report a problem. |
-| `NetHost.txt`, `modern-server.log` | The dedicated server's settings, and its log in the modern build (below). |
+| `nolfsrc.log` | The log, emptied each run. The debug build writes more to it than the release build. Attach it when you report a problem. |
+| `NetHost.txt`, `nolfsrc-server.log` | The dedicated server's settings, and its log in the modern build (below). |
 
 ## Multiplayer
 
@@ -281,7 +281,7 @@ The modern build adds to that:
 - `-MasterServer <host>` names the master server the game is listed on
   (default `master.333networks.com`; `none` lists it nowhere), which the
   server's console shows when it starts;
-- everything the console shows also goes to `modern-server.log`.
+- everything the console shows also goes to `nolfsrc-server.log`.
 
 The server answers on UDP port 27888 (or the `-NetPort` you give it): let
 it through the firewall for players on other machines. It runs until Stop

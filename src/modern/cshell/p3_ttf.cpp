@@ -188,7 +188,7 @@ static bool P3_TTF_Add(const char *szFile, char *szFace)
 	return bOK;
 }
 
-// To the console and modern.log
+// To the console and the log
 static void P3_TTF_Note(const char *szFormat, const char *a, const char *b)
 {
 	char szLine[512];

@@ -7,12 +7,11 @@
 // ----------------------------------------------------------------------- //
 //
 // Compiled once into each game DLL, by cshell/p2_log.cpp and
-// object/p2_log.cpp, and into the dedicated server, NolfServ.exe
-// (nolfserv/p6_server.cpp), and lithtech.exe (engine/p2_log.cpp): the
-// copies share nothing but the file and the process, so "first line of this run" is a process-wide flag kept in an
-// environment variable all of them see. Another process-wide variable can
-// name another file: the dedicated server sets it (M-P6-11), so that its
-// log and that of a game on the same machine do not empty each other.
+// object/p2_log.cpp, into the dedicated server, NolfServ.exe
+// (nolfserv/p6_server.cpp), and into lithtech.exe (engine/p2_log.cpp).
+// The file is the debug build's nolfsrc.log: src/nolfsrc/nolfsrc_logfile.h
+// opens it, and empties it at the first line of a run, whichever copy (or
+// the debug build's NOLFSRC_LOG) writes it.
 
 #include <windows.h>
 #include <stdio.h>
@@ -22,19 +21,14 @@
 #include <string.h>
 // Beside this file: the engine's include paths do not reach src/modern.
 #include "p2_log.h"
-
-#define MODERN_LOG_STARTED_VAR "NOLFSRC_MODERN_LOG_STARTED"
-#define MODERN_LOG_FILE_VAR    "NOLFSRC_MODERN_LOG_FILE"
+#include "nolfsrc_logfile.h"
 
 void ModernLog(const char* pFormat, ...)
 {
 	char    szLine[1024];
-	char    szFlag[4];
-	char    szFile[MAX_PATH];
 	va_list ap;
 	FILE*   pFile;
 	int     nLen;
-	BOOL    bFirst;
 
 	if (!pFormat) return;
 
@@ -48,26 +42,8 @@ void ModernLog(const char* pFormat, ...)
 
 	// Two threads writing at the same instant could interleave their lines;
 	// for a log of rare events that is good enough.
-	bFirst = (GetEnvironmentVariable(MODERN_LOG_STARTED_VAR, szFlag, sizeof(szFlag)) == 0);
-	if (bFirst)
-	{
-		SetEnvironmentVariable(MODERN_LOG_STARTED_VAR, "1");
-	}
-
-	if (!GetEnvironmentVariable(MODERN_LOG_FILE_VAR, szFile, sizeof(szFile)) ||
-	    strlen(szFile) >= sizeof(szFile))
-	{
-		strcpy(szFile, MODERN_LOG_FILE);
-	}
-
-	pFile = fopen(szFile, bFirst ? "w" : "a");
+	pFile = NolfsrcLogOpen();
 	if (!pFile) return;
-
-	if (bFirst)
-	{
-		time_t now = time(NULL);
-		fprintf(pFile, "NOLF modern build log, %s", ctime(&now));
-	}
 
 	fprintf(pFile, "%s\n", szLine);
 	fclose(pFile);

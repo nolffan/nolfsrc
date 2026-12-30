@@ -12,10 +12,14 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
-- **Startup timings in `modern.log`.** The log now says how long each
+- **One log file: `nolfsrc.log`.** The log was `modern.log`; the debug
+  build also wrote `nolfsrc.log`. Now all builds write to `nolfsrc.log`,
+  and the debug build writes more to it. The dedicated server's log is
+  `nolfsrc-server.log`. (M-P2-19)
+- **Startup timings in `nolfsrc.log`.** The log now says how long each
   step of the start takes, from the start of the game to the first movie:
   the resource files, the renderer, the music, the sound and so on. If the
-  game is slow to start (issue #91), attach `modern.log` to the report.
+  game is slow to start (issue #91), attach `nolfsrc.log` to the report.
   (M-P2-18)
 - **The torch and the lighter are no longer blindingly bright.** The torch
   made what it lit flat white; its light is now half as strong, and the
@@ -375,7 +379,7 @@ Since the first public release:
 - **The dedicated server, `NolfServ.exe`**, is built from source and in the
   game directory of every build; `linux-server.sh` runs it with Wine,
   without a display if need be ([`docs/INSTALL.md`](docs/INSTALL.md), "A
-  dedicated server"). In the modern build it logs to `modern-server.log`,
+  dedicated server"). In the modern build it logs to `nolfsrc-server.log`,
   starts unattended from its command line, shows its master server, and has
   four retail bugs fixed. (M-P6-11 to M-P6-14)
 - **Crouch toggle.** Game options > "Toggle crouch": one press of Duck
@@ -562,7 +566,7 @@ Since the first public release:
 - **`SetPos` and `GetPos`.** (M-P2-14)
 - **Big head mode** (`BigHeadMode`) and **trigger volumes**
   (`DisplayTriggers`). (M-P2-10, M-P2-11)
-- **A log file**, `modern.log`. (M-P2-07)
+- **A log file**, `nolfsrc.log`. (M-P2-07, M-P2-19)
 - **Speed-run helpers:** the mission, level and loading state at fixed
   addresses, for timers. (M-P2-12)
 
@@ -598,7 +602,7 @@ Since the first public release:
 - The server list shows compatible servers by default. (M-P6-03)
 - The modern build plays with retail 1.003 players and servers. (M-P6-04)
 - **The dedicated server** (`NolfServ.exe`, `linux-server.sh`):
-  - logs its console to `modern-server.log`; (M-P6-11)
+  - logs its console to `nolfsrc-server.log`; (M-P6-11)
   - starts without its setup wizard with `-nowiz` wherever that is on the
     command line, and takes the level list as `-NetLevel <world>` (or
     `-NetCALevel`) once per world; (M-P6-12)

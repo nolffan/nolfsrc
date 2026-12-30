@@ -53,4 +53,4 @@ Every change since the retail game is in [`CHANGELOG.md`](https://github.com/{{R
 
 ## Testing
 
-The game is a 32-bit Windows program. It is tested on Linux with Wine and Proton; Windows has had less testing. Please report problems in the [issues](https://github.com/{{REPO}}/issues), with the `modern.log` from the game directory attached.
+The game is a 32-bit Windows program. It is tested on Linux with Wine and Proton; Windows has had less testing. Please report problems in the [issues](https://github.com/{{REPO}}/issues), with the `nolfsrc.log` from the game directory attached.

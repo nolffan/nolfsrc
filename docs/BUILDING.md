@@ -507,7 +507,11 @@ Without `NOLFSRC_DEBUG` the macros expand to nothing, arguments included, so
 they can stay in the source; never put a side effect in their arguments. Log
 lines go to `nolfsrc.log` in the game's working directory (`$NOLFSRC_LOG`
 names another file), stamped with the time and source position, and to
-`OutputDebugString` (`WINEDEBUG=+debugstr` shows them).
+`OutputDebugString` (`WINEDEBUG=+debugstr` shows them). The modern build's
+own log lines (`ModernLog`, M-P2-07) go to the same file, in the release
+build too: the only difference between the builds is how much they write.
+The first line of each run empties the file
+(`src/nolfsrc/nolfsrc_logfile.h`).
 
 `lithtech.exe` installs a crash handler in the debug build
 (`src/nolfsrc/nolfsrc_crash.h`, from `WinMain`): an unhandled exception

@@ -6,17 +6,19 @@
 //
 // ----------------------------------------------------------------------- //
 //
-// ModernLog() appends one line to modern.log in the game's working
-// directory. The file is emptied by the first line written in each run of
-// the game, whichever DLL writes it, and every line is flushed at once (the
-// file is opened and closed per line), so nothing is lost if the game then
-// crashes. Both CShell.dll and Object.lto have it: include
-// "cshell/p2_log.h" from either.
+// ModernLog() appends one line to nolfsrc.log in the game's working
+// directory: the one log, which the debug build's NOLFSRC_LOG lines and
+// crash backtraces also go to (src/nolfsrc/nolfsrc_logfile.h). The file is
+// emptied by the first line written in each run of the game, whichever DLL
+// writes it, and every line is flushed at once (the file is opened and
+// closed per line), so nothing is lost if the game then crashes. CShell.dll,
+// Object.lto, lithtech.exe and NolfServ.exe have it.
 //
-// Unlike src/nolfsrc/nolfsrc_debug.h's NOLFSRC_LOG, which exists only in the
-// debug build, this is always on in the modern build: keep it for things
-// worth knowing after the fact (a fix that had to step in, an address a tool
-// needs), not per-frame chatter.
+// Unlike NOLFSRC_LOG, which exists only in the debug build, this is always
+// on in the modern build: the release build writes these lines only, the
+// debug build these and more. Keep it for things worth knowing after the
+// fact (a fix that had to step in, an address a tool needs), not per-frame
+// chatter.
 
 #ifndef __P2_LOG_H__
 #define __P2_LOG_H__
@@ -36,6 +38,6 @@ void ModernLogStartup(const char* pPhase, int bLast);
 #define MODERN_LOG_LAUNCHER_VAR "NOLFSRC_LAUNCHER_STARTED"
 
 // The log's file name (for messages that point the player at it).
-#define MODERN_LOG_FILE "modern.log"
+#define MODERN_LOG_FILE "nolfsrc.log"
 
 #endif // __P2_LOG_H__

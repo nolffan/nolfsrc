@@ -13,7 +13,7 @@
 
 // ModernLog() (M-P2-07): the game DLLs' log, with the same "first line of
 // the run empties it" rule, shared with the Object.lto this server loads;
-// P6_InitServerLog() points both at modern-server.log.
+// P6_InitServerLog() points both at nolfsrc-server.log.
 #include "cshell/p2_log_body.h"
 
 // GSM_MasterName: the master server a game with no MasterServer setting
@@ -23,7 +23,7 @@
 
 void P6_InitServerLog()
 {
-	SetEnvironmentVariable(MODERN_LOG_FILE_VAR, P6_SERVER_LOG_FILE);
+	SetEnvironmentVariable(NOLFSRC_LOG_FILE_VAR, P6_SERVER_LOG_FILE);
 }
 
 

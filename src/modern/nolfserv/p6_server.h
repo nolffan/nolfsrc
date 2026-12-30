@@ -16,10 +16,10 @@
 
 class CServerDlg;
 
-// M-P6-11: the server's log is modern-server.log, not the game's
-// modern.log: its lines, and those of the game DLLs it loads, go there.
+// M-P6-11: the server's log is nolfsrc-server.log, not the game's
+// nolfsrc.log: its lines, and those of the game DLLs it loads, go there.
 // Call it first thing.
-#define P6_SERVER_LOG_FILE "modern-server.log"
+#define P6_SERVER_LOG_FILE "nolfsrc-server.log"
 void P6_InitServerLog();
 
 // M-P6-11: one line of the server's console into the log, as

@@ -67,12 +67,13 @@ CServerApp* GetTheApp()
 BOOL CServerApp::InitInstance()
 {
 #ifdef NOLFSRC_DEBUG
-	// a backtrace in nolfsrc.log for any crash in the process: this program,
+	// a backtrace in the log (nolfsrc.log, or in the modern build
+	// nolfsrc-server.log) for any crash in the process: this program,
 	// server.dll, the game's server DLL
 	NOLFSRC_INSTALL_CRASH_HANDLER();
 #endif
 #ifdef NOLFSRC_MODERN
-	// M-P6-11: the server logs to modern-server.log
+	// M-P6-11: the server logs to nolfsrc-server.log
 	P6_InitServerLog();
 #endif
 	AfxEnableControlContainer();
