@@ -1142,9 +1142,26 @@ static void d9_DrawClamped(D3DPRIMITIVETYPE eType, const D9Vertex* pVerts, int n
     for (int i = 0; i < 8; i++)
         d9_TSS(i, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
     d9_RS(D3DRS_FOGTABLEMODE, D3DFOG_NONE);
+    // The depths are final: d9_Project has put them in the depth range
+    // already, and the weapon's in front of it (0..MR_CLOSE_DEPTH, where the
+    // scene's range starts). The viewport's range must not touch them.
+    // Drivers differ on what it does to a transformed vertex: Wine's and
+    // DXVK take its depth as it is, but others clamp it to MinZ..MaxZ, so
+    // that the whole weapon had the one depth, MR_CLOSE_DEPTH, and its back
+    // faces drawn last showed through its front (issue #78, an AMD Radeon
+    // RX 7900 XT). With 0..1 every driver keeps them as they are.
+    D3DVIEWPORT9 vp;
+    s_pDev->GetViewport(&vp);
+    const float fMinZ = vp.MinZ, fMaxZ = vp.MaxZ;
+    vp.MinZ = 0.0f;
+    vp.MaxZ = 1.0f;
+    s_pDev->SetViewport(&vp);
     s_pDev->SetFVF(D9_TFVF);
     s_pDev->DrawPrimitiveUP(eType == D3DPT_LINELIST ? D3DPT_LINELIST : D3DPT_TRIANGLELIST,
                             nOut / nPer, s_TVerts, sizeof(D9TVertex));
+    vp.MinZ = fMinZ;
+    vp.MaxZ = fMaxZ;
+    s_pDev->SetViewport(&vp);
     d9_RS(D3DRS_FOGTABLEMODE, D3DFOG_LINEAR);
 }
 

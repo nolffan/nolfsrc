@@ -12,6 +12,9 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **Direct3D 9: the weapon is not drawn inside out.** On some graphics
+  drivers (an AMD Radeon RX 7900 XT), `d3d9.ren` drew the player's weapon
+  inside out: the hand over the gun, parts of the gun missing (issue #78).
 - **A message when the game's data is not installed.** The game does not
   include the data of No One Lives Forever. Without it, the game asked for
   a disc or ended without a word. Now it says that the data is not
