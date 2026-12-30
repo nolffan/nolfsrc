@@ -7,6 +7,13 @@
 #include "InterfaceMgr.h"
 #include "GameClientShell.h"
 #include "VarTrack.h"
+#ifdef NOLFSRC_MODERN
+#include "cshell/p3_ui.h"
+
+// M-P3-23: an intelligence item's model, larger than in retail: in the
+// middle of a wide screen, at its retail size, it looked small
+#define P3_POPUP_MODEL_SCALE	1.5f
+#endif
 
 VarTrack	g_vtPopupAdjust;
 
@@ -139,6 +146,18 @@ void CPopupText::ShowText(int nStringId)
 	int height = m_rcRect.bottom - m_rcRect.top;
 	width = (int)(g_pInterfaceResMgr->GetXRatio() * (LTFLOAT)width);
 	height = (int)(g_pInterfaceResMgr->GetYRatio() * (LTFLOAT)height);
+#ifdef NOLFSRC_MODERN
+	// M-P3-23: the layout's rectangle is in the centred 4:3 area, at the
+	// page's scale, as retail at 640x480: under the model, which is in the
+	// middle of the screen (by the X ratio, the text took the whole width
+	// of a wide screen, from its left edge); the text at P3_TextScale
+	m_pos.x = g_pInterfaceResMgr->GetXOffset() + P3_MenuLen(m_rcRect.left);
+	m_pos.y = P3_MenuLen(m_rcRect.top);
+	width = P3_MenuLen(m_rcRect.right - m_rcRect.left);
+	height = P3_MenuLen(m_rcRect.bottom - m_rcRect.top);
+	m_pForeFont = g_pInterfaceResMgr->P3GetStoryFont();
+	m_nLineHeight = m_pForeFont->GetHeight();
+#endif
 
 	m_dwWidth = 0;
 	m_dwHeight = 0;
@@ -257,8 +276,19 @@ void CPopupText::CreateScaleFX(char *szFXName)
 		pSFX = debug_new(CBaseScaleFX);
 		// This assumes that flag_reallyclose is always used with
 		// these fx.
+#ifdef NOLFSRC_MODERN
+		CScaleFX scaleFX = *pScaleFX;
+		if (scaleFX.eType == SCALEFX_MODEL)
+		{
+			scaleFX.vInitialScale *= P3_POPUP_MODEL_SCALE;
+			scaleFX.vFinalScale *= P3_POPUP_MODEL_SCALE;
+		}
+		g_pFXButeMgr->CreateScaleFX(&scaleFX, g_vPos, LTVector(0, 0, 1),
+			LTNULL, LTNULL, pSFX);
+#else
 		g_pFXButeMgr->CreateScaleFX(pScaleFX, g_vPos, LTVector(0, 0, 1),
 			LTNULL, LTNULL, pSFX);
+#endif
 		m_SFXArray.Add(pSFX);
 #ifdef NOLFSRC_MODERN
 		// M-P3-15: the background comes close enough to fill the screen

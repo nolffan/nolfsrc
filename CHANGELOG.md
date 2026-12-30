@@ -41,6 +41,10 @@ Since the first public release:
   small text. They are now in the middle 4:3 area, at least at the size of
   the original at 640x480 (larger with a larger HUD size), and a long
   subtitle scrolls again, as in the original. (M-P3-23)
+- **Intelligence items: text under the item, larger item.** The text of an
+  intelligence item was at the left of a wide screen, small, while the
+  item turns in the middle. The text is now under the item, at the size of
+  the subtitles, and the item is shown 1.5 times larger. (M-P3-23)
 - **The "Sound filters" option works.** This option in Performance options
   puts an echo on the sounds in tunnels, caves and small rooms, and muffles
   the sounds under water. The modern build did nothing with it, because the
