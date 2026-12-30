@@ -139,6 +139,16 @@ static SharedTexture* mr_SpriteFrame(LTObject* pObj)
 // sky's): pCam gives its position and axes.
 static void mr_DrawSpriteWith(LTObject* pObj, const MRCamera* pCam)
 {
+    // The rotatable kind is not drawn really-close (the lighter's flame
+    // glow, `PVLighterSprite`): the game turns a face-camera sprite towards
+    // the camera's world position from the sprite's camera-space one
+    // (CBaseScaleFX::UpdateRot), so its rotation means nothing. d3d.ren
+    // draws the rotatable kind in world space whatever its flags, so the
+    // glow was somewhere near the world's origin, out of sight; turned in
+    // camera space it was a quad across the view, and as a billboard at its
+    // scale it fills the screen (issue #107). The flame keeps its models.
+    if ((pObj->m_Flags & FLAG_ROTATEABLESPRITE) && (pObj->m_Flags & FLAG_REALLYCLOSE))
+        return;
     SharedTexture* pFrame = mr_SpriteFrame(pObj);
     if (!pFrame)
         return;
@@ -183,8 +193,6 @@ static void mr_DrawSpriteWith(LTObject* pObj, const MRCamera* pCam)
         M.m[3][0] = M.m[3][1] = M.m[3][2] = 0.0f;
         M.m[3][3] = 1.0f;
         rd_PushMatrix();
-        if (pObj->m_Flags & FLAG_REALLYCLOSE)
-            rd_LoadIdentity();
         mr_MultMatrix(M);
         rd_Begin(RD_QUADS);
         rd_TexCoord2f(u0, v0); rd_Vertex3f(-W, H, 0);

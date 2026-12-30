@@ -38,6 +38,8 @@ in.
 * [`ci_SetLightRadius` does not check its object handle](#ci_setlightradius-does-not-check-its-object-handle)
 * [`ci_GetSurfaceDims` writes through unchecked pointers](#ci_getsurfacedims-writes-through-unchecked-pointers)
 * [`sm_WriteObjectFiles` dereferences the first file identifier unchecked](#sm_writeobjectfiles-dereferences-the-first-file-identifier-unchecked)
+* [The torch makes what it lights flat white](#the-torch-makes-what-it-lights-flat-white) (M-P5-35)
+* [The lighter's flame glow is turned towards the wrong point](#the-lighters-flame-glow-is-turned-towards-the-wrong-point) (M-P5-35)
 * [Error messages that name the wrong function](#error-messages-that-name-the-wrong-function)
 * [`CSoundMgr::GetReverbProperties`: damping is guarded by the wrong flag](#csoundmgrgetreverbproperties-damping-is-guarded-by-the-wrong-flag)
 * [`CObjBase::InitFields` leaves `m_StandingLink` uninitialised](#cobjbaseinitfields-leaves-m_standinglink-uninitialised)
@@ -2356,3 +2358,43 @@ With `DebugLevel` 1 or more and `ErrorLog 1`, `error.log` gets
 
 In the scripted T01S01 and M03S01 runs, the modern build before the fix
 wrote 11 and 9 of these lines. Reported by StenApp (issue #94).
+
+### The torch makes what it lights flat white
+`CFlashLight::Update` (CShell.dll) · `src/game/ClientShellDLL/FlashLight.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, M-P5-35, refs issue
+> #107): the light adds half as much. The release build keeps the retail
+> colour.
+
+Each frame, `Update` gives the torch's dynamic light a random colour from
+235 to 255 (red and green) and from 200 to 235 (blue). The engine adds
+2 x colour - 255 to the lightmap of each surface in the light's radius,
+with a falloff of 1 - (d/r)^2. Thus the torch adds nearly full white
+(+215 to +255) over most of its circle, and the surface goes to the
+colour of its texture: a flat white disc with a hard edge on a dark wall.
+The three renderers (`d3d.ren`, `d3d9.ren`, `opengl.ren`) all show it.
+The beam (`FLPolyBeam`) is not the cause: without it, the disc stays.
+Reported by nolffan (issue #107).
+
+### The lighter's flame glow is turned towards the wrong point
+`CBaseScaleFX::UpdateRot` (CShell.dll) · `src/game/ClientShellDLL/BaseScaleFX.cpp`
+
+> **✅ FIXED in the modern build** (M-P5-35, refs issue #107): the modern
+> renderers (`src/modern/render/mr_sprites.cpp`) do not draw a
+> really-close rotatable sprite, as `d3d.ren` in effect does not. The game
+> code is unchanged.
+
+The lit lighter shows the scale effect `PVLighterSprite` (`FX.txt`), an
+orange flicker sprite with `ReallyClose 1`, `Rotate 1` and `FaceCamera 1`.
+A really-close object has its position in camera space. `UpdateRot` turns
+a face-camera rotatable sprite towards the camera: it takes the direction
+from the sprite's position to the camera's position in the world. For a
+really-close sprite these two are in different spaces, so the rotation it
+gives means nothing.
+
+`d3d.ren` draws a rotatable sprite in world space and does not examine the
+really-close flag for it (0x10060010). Thus the glow is drawn near the
+world's origin, where the player does not see it, and the lit lighter shows
+only its flame models. The modern renderers placed it in camera space with
+the wrong rotation: an orange quad across the view, with a column of light
+where it was nearly edge-on. Reported by nolffan (issue #107).

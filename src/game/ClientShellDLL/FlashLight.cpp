@@ -255,7 +255,16 @@ void CFlashLight::Update()
     g_pLTClient->SetLightRadius(m_hLight, fLightRadius);
 
     LTVector vColor = LTVector(GetRandom(235.0f, 255.0f), GetRandom(235.0f, 255.0f), GetRandom(200.0f, 235.0f));;
+#ifdef NOLFSRC_MODERN
+	// The light adds 2 x colour - 255 to what it lights, with a falloff of
+	// 1 - (d/r)^2: near white (235-255) adds nearly full white over most
+	// of the circle, so the surfaces in it went flat white (RETAIL_BUGS.md;
+	// issue #107). The light adds half of that (colour 127.5 + half of the
+	// rest); the beam keeps the colour.
+    LTVector vLightColor = (LTVector(127.5f, 127.5f, 127.5f) + (vColor - LTVector(127.5f, 127.5f, 127.5f)) * 0.5f) / 255.0f;
+#else
     LTVector vLightColor = vColor / 255.0f;
+#endif
 
     g_pLTClient->SetLightColor(m_hLight, vLightColor.x, vLightColor.y, vLightColor.z);
 

@@ -12,6 +12,11 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **The torch and the lighter are no longer blindingly bright.** The torch
+  made what it lit flat white; its light is now half as strong, and the
+  lit surfaces keep their texture. With the default renderer, the lit
+  lighter put an orange haze and a column of light over half of the view
+  (issue #107); now it looks as in the original. (M-P5-35)
 - **Back and Continue: a click on the arrow works.** In the menus, the
   mouse had to be exactly on the word "Back" (or "OK", "Continue", "Next");
   the arrow behind it did nothing (issue #60). Now the arrow and the word
