@@ -52,6 +52,10 @@
 // M-P7-10: the controller's buttons that close a popup
 #include "cshell/p7_pad.h"
 #endif
+#ifdef NOLFSRC_MODERN
+// M-P2-18: the startup timings in the log (issue #91)
+#include "cshell/p2_log.h"
+#endif
 
 // TESTING DYNAMIC LIGHT IN INTERFACE
 /*
@@ -1295,6 +1299,14 @@ void CInterfaceMgr::UpdateSplashScreenState()
     g_pLTClient->EndOptimized2D();
     g_pLTClient->End3D();
 
+#ifdef NOLFSRC_MODERN
+	static LTBOOL s_bSplashLogged = LTFALSE;
+	if (!s_bSplashLogged)
+	{
+		ModernLogStartup("splash screen shown", 0);
+		s_bSplashLogged = LTTRUE;
+	}
+#endif
     static LTBOOL bDidFadeOut = LTFALSE;
 
 	if (!m_bScreenFade)
@@ -1307,6 +1319,9 @@ void CInterfaceMgr::UpdateSplashScreenState()
 	}
 	else if (bDidFadeOut && m_fCurFadeTime <= 0.0f)
 	{
+#ifdef NOLFSRC_MODERN
+		ModernLogStartup("splash screen faded out", 0);
+#endif
 		ChangeState(GS_MOVIE);
 		//SwitchToFolder(FOLDER_ID_MAIN);
 	}
@@ -5422,6 +5437,9 @@ void CInterfaceMgr::NextMovie()
 
 	if (!(GetAdvancedOptions() & AO_MOVIES) || g_vtDisableMovies.GetFloat())
 	{
+#ifdef NOLFSRC_MODERN
+		ModernLogStartup("main menu (the movies are off)", 1);
+#endif
 		SwitchToFolder(FOLDER_ID_MAIN);
 		return;
 	}
@@ -5438,10 +5456,17 @@ void CInterfaceMgr::NextMovie()
 	{
 		m_nCurMovie = 0;
 		m_hMovie = LTNULL;
+#ifdef NOLFSRC_MODERN
+		ModernLogStartup("main menu (no movie to play)", 1);
+#endif
 		SwitchToFolder(FOLDER_ID_MAIN);
 		return;
 	}
 
+#ifdef NOLFSRC_MODERN
+	if (m_nCurMovie == 0)
+		ModernLogStartup("first movie starts", 1);
+#endif
  	m_nCurMovie++;
 }
 

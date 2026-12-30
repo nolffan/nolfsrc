@@ -67,6 +67,10 @@
 // M-P3-27: "Press any key to continue." after loading
 #include "cshell/p3_loadprompt.h"
 #endif
+#ifdef NOLFSRC_MODERN
+// M-P2-18: the startup timings in the log (issue #91)
+#include "cshell/p2_log.h"
+#endif
 
 #ifdef STRICT
 	WNDPROC g_pfnMainWndProc = NULL;
@@ -715,6 +719,9 @@ void CGameClientShell::InitSound()
 
 	if ( dwProviderID != SOUND3DPROVIDERID_NONE )
 	{
+#ifdef NOLFSRC_MODERN
+        ModernLogStartup("sound: the 3D sound providers are listed", 0);
+#endif
         g_pLTClient->GetSound3DProviderLists( pSound3DProviderList, LTFALSE );
 		if ( !pSound3DProviderList )
 		{
@@ -784,8 +791,17 @@ void CGameClientShell::InitSound()
 
 	// Go initialize the sounds...
 
+#ifdef NOLFSRC_MODERN
+    ModernLogStartup("sound starts", 0);
+#endif
     m_bUseReverb = LTFALSE;
+#ifdef NOLFSRC_MODERN
+    m_resSoundInit = g_pLTClient->InitSound(&soundInfo);
+    ModernLogStartup("sound ready", 0);
+    if (m_resSoundInit == LT_OK)
+#else
     if ((m_resSoundInit = g_pLTClient->InitSound(&soundInfo)) == LT_OK)
+#endif
 	{
 		if (soundInfo.m_dwResults & INITSOUNDINFORESULTS_REVERB)
 		{
@@ -918,6 +934,9 @@ uint32 CGameClientShell::OnEngineInitialized(RMode *pMode, LTGUID *pAppGuid)
 		HookWindow();
 	}
 
+#ifdef NOLFSRC_MODERN
+	ModernLogStartup("game initialisation starts", 0);
+#endif
 	// Initialize all the global bute mgrs...
 
 	if (!m_GlobalMgr.Init())
@@ -927,6 +946,9 @@ uint32 CGameClientShell::OnEngineInitialized(RMode *pMode, LTGUID *pAppGuid)
 
 	// Initialize global console variables...
 
+#ifdef NOLFSRC_MODERN
+	ModernLogStartup("game attributes read", 0);
+#endif
     g_vtFOVXNormal.Init(g_pLTClient, "FovX", NULL, 90.0f);
     g_vtFOVYNormal.Init(g_pLTClient, "FovY", NULL, 78.0f);
 
@@ -1074,6 +1096,9 @@ uint32 CGameClientShell::OnEngineInitialized(RMode *pMode, LTGUID *pAppGuid)
     LTBOOL bNetworkGameStarted = LTFALSE;
 
 	// Initialize the renderer
+#ifdef NOLFSRC_MODERN
+	ModernLogStartup("renderer starts", 0);
+#endif
     LTRESULT hResult = g_pLTClient->SetRenderMode(pMode);
 	if (hResult != LT_OK)
 	{
@@ -1133,6 +1158,9 @@ uint32 CGameClientShell::OnEngineInitialized(RMode *pMode, LTGUID *pAppGuid)
 		}
 	}
 
+#ifdef NOLFSRC_MODERN
+	ModernLogStartup("renderer ready", 0);
+#endif
 	// Setup the global transparency color
 
 	g_hColorTransparent = SETRGB_T(255,0,255);
@@ -1146,6 +1174,9 @@ uint32 CGameClientShell::OnEngineInitialized(RMode *pMode, LTGUID *pAppGuid)
 	{
         m_Music.Init(g_pLTClient);
 	}
+#ifdef NOLFSRC_MODERN
+	ModernLogStartup("music (DirectMusic) ready", 0);
+#endif
 
 
 	// Interface stuff...
@@ -1359,6 +1390,9 @@ uint32 CGameClientShell::OnEngineInitialized(RMode *pMode, LTGUID *pAppGuid)
 	m_bFadeBodies = (LTBOOL)GetConsoleInt("FadeBodies",0);
 
 #ifdef NOLFSRC_MODERN
+	ModernLogStartup("interface ready", 0);
+#endif
+#ifdef NOLFSRC_MODERN
 	// M-P2-01: the developer console and the rest of P2's client side
 	P2_OnEngineInitialized();
 #endif
@@ -1375,6 +1409,7 @@ uint32 CGameClientShell::OnEngineInitialized(RMode *pMode, LTGUID *pAppGuid)
 #ifdef NOLFSRC_MODERN
 	// M-P1-08, M-P1-12: CursorCenter off, one-time config upgrade
 	P1Config_AfterInit();
+	ModernLogStartup("game initialised", 0);
 #endif
 
 	return LT_OK;

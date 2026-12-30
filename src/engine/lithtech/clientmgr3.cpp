@@ -105,6 +105,9 @@
 #include "ltcodes.h"           // LT_OK
 #include "de_error.h"          // RETURN_ERROR (CClientMgr::Init)
 #include "iltstream.h"         // ILTStream -- the demo file, slots 0x08/0x24
+#ifdef NOLFSRC_MODERN
+#include "..\..\modern\cshell\p2_log.h"   // M-P2-18: the startup timings
+#endif
 #include "iclientshell.h"      // the game DLL's shell -- slots 0x30/0x34/0x38/
                                // 0x48/0x5c are reached below
 
@@ -1638,6 +1641,9 @@ LTRESULT CCmgClientMgr::Init(char** pResTrees, uint32 nResTrees, char* pCommands
 		RETURN_ERROR(1, "CClientMgr::Init", LT_CANTLOADGAMERESOURCES);
 	}
 
+#ifdef NOLFSRC_MODERN
+	ModernLogStartup("resource files (.rez) opened", 0);
+#endif
 	dResult = cmg_InitClientShellDE(this);
 	if (dResult != LT_OK)
 	{
@@ -1645,6 +1651,9 @@ LTRESULT CCmgClientMgr::Init(char** pResTrees, uint32 nResTrees, char* pCommands
 		return dResult;
 	}
 
+#ifdef NOLFSRC_MODERN
+	ModernLogStartup("game code (CShell.dll) loaded", 0);
+#endif
 	cmg_InitConsole();
 	con_Sub41b830();
 
@@ -1662,6 +1671,9 @@ LTRESULT CCmgClientMgr::Init(char** pResTrees, uint32 nResTrees, char* pCommands
 		}
 	}
 
+#ifdef NOLFSRC_MODERN
+	ModernLogStartup("input ready", 0);
+#endif
 	g_pConsoleClientMgr = (CClientMgrView*)this;
 	cm_ParseConsoleCommands(this, pCommands, 2);
 	cm_RunPlusCommands(this, 2);
@@ -1677,6 +1689,9 @@ LTRESULT CCmgClientMgr::Init(char** pResTrees, uint32 nResTrees, char* pCommands
 	cm_ParseConsoleCommands(this, pCommands, 1);
 	cm_RunPlusCommands(this, 1);
 
+#ifdef NOLFSRC_MODERN
+	ModernLogStartup("configuration (autoexec.cfg) run", 0);
+#endif
 	m_bConsoleReady   = 1;
 	m_pCollisionInfo  = LTNULL;
 
@@ -1691,6 +1706,9 @@ LTRESULT CCmgClientMgr::Init(char** pResTrees, uint32 nResTrees, char* pCommands
 
 	rcScreen.Init(0, 0, mode.m_Width, mode.m_Height);
 	m_Sub11f0.Init(m_pSub4c0, &rcScreen);
+#ifdef NOLFSRC_MODERN
+	ModernLogStartup("engine initialised (with the video player)", 0);
+#endif
 
 	return dResult;
 }

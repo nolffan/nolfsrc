@@ -24,6 +24,17 @@
 // printf-style; a trailing newline is added.
 void ModernLog(const char* pFormat, ...);
 
+// M-P2-18: one startup timing line (issue #91), "Startup: <seconds since
+// Windows started the process> (+<seconds since the line before>) <phase>".
+// Call it from code that runs once per start. bLast marks the last phase:
+// later calls write nothing, so a phase that runs again later (a sound
+// restart from the options) is not logged then.
+void ModernLogStartup(const char* pPhase, int bLast);
+
+// The variable in which the modern launcher gives the game the time that
+// it started, as 16 hex digits of a FILETIME (UTC).
+#define MODERN_LOG_LAUNCHER_VAR "NOLFSRC_LAUNCHER_STARTED"
+
 // The log's file name (for messages that point the player at it).
 #define MODERN_LOG_FILE "modern.log"
 

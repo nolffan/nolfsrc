@@ -12,6 +12,11 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **Startup timings in `modern.log`.** The log now says how long each
+  step of the start takes, from the start of the game to the first movie:
+  the resource files, the renderer, the music, the sound and so on. If the
+  game is slow to start (issue #91), attach `modern.log` to the report.
+  (M-P2-18)
 - **The torch and the lighter are no longer blindingly bright.** The torch
   made what it lit flat white; its light is now half as strong, and the
   lit surfaces keep their texture. With the default renderer, the lit

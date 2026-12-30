@@ -684,6 +684,17 @@ BOOL LaunchGame(char* sCmdLine, BOOL bMultiplayer)
 	char sLine[MAX_PATH + 48];
 	sprintf(sLine, "\"%s\" -cmdfile nolfcmds.txt", sExe);
 
+	// M-P2-18: the time the launcher started, for the startup timings that
+	// the game writes to modern.log (issue #91). The game inherits it:
+	// MODERN_LOG_LAUNCHER_VAR in src/modern/cshell/p2_log.h.
+	FILETIME ftCreate, ftExit, ftKernel, ftUser;
+	if (GetProcessTimes(GetCurrentProcess(), &ftCreate, &ftExit, &ftKernel, &ftUser))
+	{
+		char sStarted[24];
+		sprintf(sStarted, "%08lX%08lX", (unsigned long)ftCreate.dwHighDateTime, (unsigned long)ftCreate.dwLowDateTime);
+		SetEnvironmentVariable("NOLFSRC_LAUNCHER_STARTED", sStarted);
+	}
+
 	if (!CreateProcess(sExe, sLine, NULL, NULL, FALSE,
 			CREATE_DEFAULT_ERROR_MODE | CREATE_NEW_PROCESS_GROUP, NULL, NULL, &si, &pi))
 	{

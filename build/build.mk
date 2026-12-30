@@ -606,6 +606,7 @@ LITHTECH_SRC := lithtech.cpp ..\server\msgterm.cpp ..\server\sdkforce.cpp ..\ser
 LITHTECH_SRC += $(if $(MODERN),..\..\modern\engine\p7_gamepad.cpp)
 LITHTECH_SRC += $(if $(MODERN),..\..\modern\engine\p1_mousebutton.cpp)
 LITHTECH_SRC += $(if $(MODERN),..\..\modern\engine\p1_filters.cpp)
+LITHTECH_SRC += $(if $(MODERN),..\..\modern\engine\p2_log.cpp)
 LITHTECH_OD_SRC := ..\server\localdriver.cpp
 LITHTECH_GX_SRC := controlfile.cpp
 lithtech_flags = $(subst /O2,$(strip \

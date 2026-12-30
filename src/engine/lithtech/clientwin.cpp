@@ -94,6 +94,9 @@
 #include "ltbasedefs.h"
 #include "ltlink.h"
 #include "nolfsrc_crash.h"     // debug build only: crash backtraces (src/nolfsrc/)
+#ifdef NOLFSRC_MODERN
+#include "..\..\modern\cshell\p2_log.h"   // M-P2-18: the startup timings
+#endif
 
 // windows.h renames engine methods out from under the SDK headers.
 #undef PostMessage
@@ -752,6 +755,9 @@ int clu_dsi_RunClientApp(HINSTANCE hInstance, CluCommandLineArgs* pArgs)
 		return -1;
 	}
 
+#ifdef NOLFSRC_MODERN
+	ModernLogStartup("ltmsg.dll loaded", 0);
+#endif
 	pGlob->m_hInstance = hInstance;
 	pGlob->m_pClassName = "LithTech";
 	pGlob->m_pClientMgr = clu_sub_410a70();
@@ -791,6 +797,9 @@ int clu_dsi_RunClientApp(HINSTANCE hInstance, CluCommandLineArgs* pArgs)
 		pGlob->m_hInstance,
 		NULL);
 
+#ifdef NOLFSRC_MODERN
+	ModernLogStartup("window made", 0);
+#endif
 	if (!clu_dsi_InitGame(pGlob, pArgs))
 		goto shutdown;
 
@@ -1716,6 +1725,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 	NOLFSRC_INSTALL_CRASH_HANDLER();   // debug build only
 #ifdef NOLFSRC_MODERN
 	P1_DeclareDpiAware();
+	ModernLogStartup("lithtech.exe starts", 0);
 #endif
 
 	args.m_pArgs = NULL;
@@ -1756,6 +1766,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 		return -1;
 	}
 
+#ifdef NOLFSRC_MODERN
+	ModernLogStartup("command line read", 0);
+#endif
 	nRet = clu_dsi_RunClientApp(hInstance, &args);
 
 	if (g_nCluNumRuns > 1)
