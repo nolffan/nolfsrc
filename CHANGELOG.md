@@ -45,6 +45,9 @@ Since the first public release:
   intelligence item was at the left of a wide screen, small, while the
   item turns in the middle. The text is now under the item, at the size of
   the subtitles, and the item is shown 1.5 times larger. (M-P3-23)
+- **Weapon icons clear of the ammo count.** With the large weapon icons at
+  a large HUD size, the last icon was on the ammo count. The icons now stay
+  above it, and get a little smaller if they must. (M-P3-12)
 - **The "Sound filters" option works.** This option in Performance options
   puts an echo on the sounds in tunnels, caves and small rooms, and muffles
   the sounds under water. The modern build did nothing with it, because the

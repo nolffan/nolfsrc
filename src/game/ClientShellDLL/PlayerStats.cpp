@@ -4435,6 +4435,29 @@ void CPlayerStats::P3DrawBoundWeapons(HSURFACE hScreen, float fScale)
 	int w = (int)g_pInterfaceResMgr->GetScreenWidth();
 	int y = (int)g_pInterfaceResMgr->GetScreenHeight()/2 - 5*nIconSize;
 
+	// The column stays above the ammo display, in the same corner: large
+	// icons at a large HUD size made a column as tall as the screen, its
+	// last icon on the ammo count. The column goes up first; if its top
+	// is then at the screen's top, the icons are made smaller to fit.
+	if (m_nIconSize > 0)
+	{
+		int nOffsetY = m_AmmoTextOffset.y;
+		if (m_AmmoIconOffset.y < nOffsetY) nOffsetY = m_AmmoIconOffset.y;
+		if (m_bUseAmmoBar && m_AmmoBarOffset.y < nOffsetY) nOffsetY = m_AmmoBarOffset.y;
+		int nAmmoTop = (int)((float)m_AmmoBasePos.y * g_pInterfaceResMgr->GetYRatio())
+			+ (int)((float)nOffsetY * fScale) - (int)(4.0f * fScale);
+		if (y + 10*nIconSize > nAmmoTop)
+		{
+			y = nAmmoTop - 10*nIconSize;
+			if (y < 0)
+			{
+				y = 0;
+				nIconSize = (nAmmoTop > 10) ? nAmmoTop / 10 : 1;
+				fScale = (float)nIconSize / (float)m_nIconSize;
+			}
+		}
+	}
+
 	HLTCOLOR hTextColor = kWhite;
 	if (m_fWeaponAlpha < 1.0f)
 	{
