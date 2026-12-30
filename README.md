@@ -8,17 +8,17 @@ the LithTech 2.2 engine (`lithtech.exe`, `server.dll`, the Direct3D renderer
 2000-era compilers.
 
 <p align="center">
-  <img src="screenshots/01-main-menu.jpg" alt="The main menu" width="49%">
-  <img src="screenshots/02-unity-headquarters.jpg" alt="UNITY headquarters" width="49%">
-  <img src="screenshots/03-morocco-rooftops.jpg" alt="Misfortune in Morocco: the rooftops of Marrakech" width="49%">
-  <img src="screenshots/04-morocco-alley.jpg" alt="Misfortune in Morocco: a guard in an alley, with his shadow" width="49%">
-  <img src="screenshots/05-berlin-by-night.jpg" alt="Berlin by Night" width="49%">
-  <img src="screenshots/06-plane.jpg" alt="Unexpected Turbulence: on board the plane" width="49%">
-  <img src="screenshots/07-fireplace.jpg" alt="The Dive: a room with a fireplace" width="49%">
-  <img src="screenshots/08-alpine-village.jpg" alt="Alpine Intrigue: a village in the German Alps" width="49%">
+  <img src="screenshots/00-main-menu.jpg" alt="The main menu" width="49%">
+  <img src="screenshots/01-unity-hq.jpg" alt="UNITY headquarters" width="49%">
+  <img src="screenshots/02-morocco-monkey-conversation.jpg" alt="Misfortune in Morocco: a man offers a monkey in a courtyard. Subtitle: Sorry, I don't want a monkey." width="49%">
+  <img src="screenshots/03-berlin-cutscene.jpg" alt="Berlin by Night: the gate of the STASI records and research facility, with the mission text" width="49%">
+  <img src="screenshots/04-unexpected-turb-combat.jpg" alt="Unexpected Turbulence: a fight on board the plane, with the screen red from damage" width="49%">
+  <img src="screenshots/05-inn-combat.jpg" alt="Two armed men at the end of a panelled corridor in an inn" width="49%">
+  <img src="screenshots/06-boss-fight.jpg" alt="A boss fight: an enemy in a lightning shield, with his health bar at the top" width="49%">
+  <img src="screenshots/07-sub-stealth.jpg" alt="A submarine base: two guards beyond a corner. Subtitle: Well, then, don't count on anybody being here to unload the sub." width="49%">
 </p>
 
-<p align="center"><sub>The modern build at 1920x1080: the Direct3D 9 renderer with antialiasing, model shadows, 32-bit textures and 16x anisotropic filtering.</sub></p>
+<p align="center"><sub>The modern build at 3840x2160.</sub></p>
 
 The engine source in `src/engine/` is a reconstruction: Monolith never
 released it, so it was written to recompile to the retail machine code. The
