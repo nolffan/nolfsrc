@@ -89,7 +89,7 @@ LTBOOL CBaseSelectionFolder::Build()
 
     m_pName = CreateTextItem(IDS_SPACER,LTNULL,LTNULL,LTTRUE,pFont);
     m_pName->Enable(LTFALSE);
-	m_pName->SetFixedWidth(m_NameRect.right - m_NameRect.left);
+	m_pName->SetFixedWidth(P3_TO_SCREEN(m_NameRect.right - m_NameRect.left));
     AddFixedControl(m_pName,NamePos,LTFALSE);
 
 
@@ -101,7 +101,7 @@ LTBOOL CBaseSelectionFolder::Build()
 		pFont = GetMediumFont();
 	else
 		pFont = GetLargeFont();
-    m_pDescription = CreateStaticTextItem(IDS_SPACER,LTNULL,LTNULL,(m_DescriptionRect.right - m_DescriptionRect.left),0,LTTRUE,pFont);
+    m_pDescription = CreateStaticTextItem(IDS_SPACER,LTNULL,LTNULL,P3_TO_SCREEN(m_DescriptionRect.right - m_DescriptionRect.left),0,LTTRUE,pFont);
     m_pDescription->Enable(LTFALSE);
     AddFixedControl(m_pDescription,DescriptionPos,LTFALSE);
 
@@ -621,17 +621,20 @@ int CBaseSelectionFolder::AddToSlot(int nItemId, int nNameId, LTBOOL bRequired)
         pBmp->Create(g_pLTClient,"interface\\slot_lock.pcx");
 	else
         pBmp->Create(g_pLTClient,"interface\\slot_full.pcx");
+#ifdef NOLFSRC_MODERN
+	pBmp->SetScale(P3_MenuScale());	// M-P3-23: at the text's scale
+#endif
 		
 
 	LTIntPt offset(0,0);
-	int nWidth = (m_ListRect.right - m_ListRect.left) + (2*m_SlotOffset.x);
+	int nWidth = P3_TO_SCREEN((m_ListRect.right - m_ListRect.left) + (2*m_SlotOffset.x));
 	int nHeight = Max(pBmp->GetHeight(),pCtrl->GetHeight()) + 2;
 	CGroupCtrl*	pGroup = CreateGroup(nWidth,nHeight,nNameId);
 
 	offset.y = (nHeight - pBmp->GetHeight()) / 2;
 	pGroup->AddControl(pBmp,offset);
 
-	offset.x = pBmp->GetWidth() + 4;
+	offset.x = pBmp->GetWidth() + P3_TO_SCREEN(4);
 	offset.y = (nHeight - pCtrl->GetHeight()) / 2;
 	pGroup->AddControl(pCtrl,offset,LTTRUE);
 
@@ -672,7 +675,7 @@ int CBaseSelectionFolder::AddToSlot(int nItemId, int nNameId, LTBOOL bRequired)
 		slotPos.x -= m_SlotOffset.x;
 		slotPos.y -= m_SlotOffset.y;
 
-		m_PageRect.top += (nHeight + 2);
+		m_PageRect.top += (P3_TO_PAGE(nHeight) + 2);	// M-P3-23: nHeight is on the screen
 		m_UpArrowPos.y = m_PageRect.top + g_UpArrowOffset.y;
 
 		if (m_pUpArrow)
@@ -722,7 +725,7 @@ int CBaseSelectionFolder::AddToSlot(int nItemId, int nNameId, LTBOOL bRequired)
 			slotPos.x -= m_SlotOffset.x;
 			slotPos.y -= m_SlotOffset.y;
 
-			m_PageRect.top += (nHeight + 2);
+			m_PageRect.top += (P3_TO_PAGE(nHeight) + 2);	// M-P3-23: nHeight is on the screen
 			m_UpArrowPos.y = m_PageRect.top + g_UpArrowOffset.y;
 
 			if (m_pUpArrow)
@@ -753,17 +756,20 @@ int CBaseSelectionFolder::AddEmptySlot()
 	CLTGUITextItemCtrl* pCtrl = CreateTextItem(IDS_EMPTY_SLOT,LTNULL,LTNULL,LTFALSE,pFont);
 	CBitmapCtrl *pBmp = debug_new(CBitmapCtrl);
     pBmp->Create(g_pLTClient,"interface\\slot_empty.pcx");
+#ifdef NOLFSRC_MODERN
+	pBmp->SetScale(P3_MenuScale());	// M-P3-23: at the text's scale
+#endif
 		
 
 	LTIntPt offset(0,0);
-	int nWidth = (m_ListRect.right - m_ListRect.left) + (2*m_SlotOffset.x);
+	int nWidth = P3_TO_SCREEN((m_ListRect.right - m_ListRect.left) + (2*m_SlotOffset.x));
 	int nHeight = Max(pBmp->GetHeight(),pCtrl->GetHeight()) + 2;
 	CGroupCtrl*	pGroup = CreateGroup(nWidth,nHeight,LTNULL);
 
 	offset.y = (nHeight - pBmp->GetHeight()) / 2;
 	pGroup->AddControl(pBmp,offset);
 
-	offset.x = pBmp->GetWidth() + 4;
+	offset.x = pBmp->GetWidth() + P3_TO_SCREEN(4);
 	offset.y = (nHeight - pCtrl->GetHeight()) / 2;
 	pGroup->AddControl(pCtrl,offset,LTTRUE);
 
@@ -774,7 +780,7 @@ int CBaseSelectionFolder::AddEmptySlot()
 	slotPos.x -= m_SlotOffset.x;
 	slotPos.y -= m_SlotOffset.y;
 
-	m_PageRect.top += (nHeight + 2);
+	m_PageRect.top += (P3_TO_PAGE(nHeight) + 2);	// M-P3-23: nHeight is on the screen
 	m_UpArrowPos.y = m_PageRect.top + g_UpArrowOffset.y;;
 	if (m_pUpArrow)
 	{
@@ -807,17 +813,20 @@ void CBaseSelectionFolder::RemoveFromSlot(int nItemId)
 	CLTGUITextItemCtrl* pCtrl = CreateTextItem(IDS_EMPTY_SLOT,LTNULL,LTNULL,LTFALSE,pFont);
 	CBitmapCtrl *pBmp = debug_new(CBitmapCtrl);
     pBmp->Create(g_pLTClient,"interface\\slot_empty.pcx");
+#ifdef NOLFSRC_MODERN
+	pBmp->SetScale(P3_MenuScale());	// M-P3-23: at the text's scale
+#endif
 		
 
 	LTIntPt offset(0,0);
-	int nWidth = (m_ListRect.right - m_ListRect.left) + (2*m_SlotOffset.x);
+	int nWidth = P3_TO_SCREEN((m_ListRect.right - m_ListRect.left) + (2*m_SlotOffset.x));
 	int nHeight = Max(pBmp->GetHeight(),pCtrl->GetHeight()) + 2;
 	CGroupCtrl*	pGroup = CreateGroup(nWidth,nHeight,LTNULL);
 
 	offset.y = (nHeight - pBmp->GetHeight()) / 2;
 	pGroup->AddControl(pBmp,offset);
 
-	offset.x = pBmp->GetWidth() + 4;
+	offset.x = pBmp->GetWidth() + P3_TO_SCREEN(4);
 	offset.y = (nHeight - pCtrl->GetHeight()) / 2;
 	pGroup->AddControl(pCtrl,offset,LTTRUE);
 

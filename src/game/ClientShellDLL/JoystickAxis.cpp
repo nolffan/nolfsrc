@@ -228,7 +228,7 @@ CCycleCtrl *CJoystickAxisBase::BuildAxisOption(ILTClient *pClientDE, CBaseFolder
 	}
 
 	// Create the control
-	CCycleCtrl *pCtrl=pDestFolder->AddCycleItem(hDisplayString, 0, 75, 25, pnDestValue, LTFALSE, g_pInterfaceResMgr->GetSmallFont());
+	CCycleCtrl *pCtrl=pDestFolder->AddCycleItem(hDisplayString, 0, P3_TO_SCREEN(75), P3_TO_SCREEN(25), pnDestValue, LTFALSE, g_pInterfaceResMgr->GetSmallFont());
 #ifdef NOLFSRC_MODERN
 	pClientDE->FreeString(hDisplayString);	// fixed: the control copies it (RETAIL_BUGS.md)
 #endif

@@ -18,6 +18,9 @@ CLTGUITextItemCtrl::CLTGUITextItemCtrl()
 	m_dwHeight			= 0;
 	m_bFixedWidth		= LTFALSE;
 	m_nSelIndex			= -1;
+#ifdef NOLFSRC_MODERN
+	m_bP3TwoLines		= LTFALSE;
+#endif
 }
 
 CLTGUITextItemCtrl::~CLTGUITextItemCtrl()
@@ -161,6 +164,19 @@ void CLTGUITextItemCtrl::CalculateSize()
 		return;
 	}
 
+#ifdef NOLFSRC_MODERN
+	if (m_bP3TwoLines && !m_bFixedWidth)
+	{
+		int nW1, nW2, nH1, nH2;
+		char szA[256], szB[256];
+		if (P3TwoLines(&nW1, &nW2, &nH1, &nH2, szA, szB, sizeof(szA)))
+		{
+			m_dwWidth = (uint32)(nW1 > nW2 ? nW1 : nW2);
+			m_dwHeight = (uint32)(nH1 + nH2);
+			return;
+		}
+	}
+#endif
 	// One pt and one shared m_dwHeight store after the if/else: two
 	// branch-local pts, each storing m_dwHeight itself, allocate the else
 	// branch's loads differently from shipped.
@@ -191,6 +207,19 @@ void CLTGUITextItemCtrl::Render(HSURFACE hDestSurf)
 
 	HLTCOLOR color = GetCurrentColor();
 
+#ifdef NOLFSRC_MODERN
+	if (m_bP3TwoLines && !m_bFixedWidth)
+	{
+		int nW1, nW2, nH1, nH2;
+		char szA[256], szB[256];
+		if (P3TwoLines(&nW1, &nW2, &nH1, &nH2, szA, szB, sizeof(szA)))
+		{
+			m_pFont->Draw(szA, hDestSurf, m_pos.x, m_pos.y, LTF_JUSTIFY_LEFT, color);
+			m_pFont->Draw(szB, hDestSurf, m_pos.x, m_pos.y + nH1, LTF_JUSTIFY_LEFT, color);
+			return;
+		}
+	}
+#endif
 	if (m_bFixedWidth)
 	{
 		m_pFont->DrawFormat(m_stringArray[m_nSelIndex], hDestSurf, m_pos.x, m_pos.y, m_dwWidth, color);
@@ -200,6 +229,44 @@ void CLTGUITextItemCtrl::Render(HSURFACE hDestSurf)
 		m_pFont->Draw(m_stringArray[m_nSelIndex], hDestSurf, m_pos.x, m_pos.y, LTF_JUSTIFY_LEFT, color);
 	}
 }
+
+#ifdef NOLFSRC_MODERN
+// nolfsrc M-P3-23: the current string split at its last space into szA and
+// szB (each nLen bytes), with each part's size in the current font. False
+// when there is no space to split at.
+LTBOOL CLTGUITextItemCtrl::P3TwoLines(int *pnW1, int *pnW2, int *pnH1, int *pnH2, char *szA, char *szB, int nLen)
+{
+	if (!m_pFont || !m_pClientDE || m_nSelIndex < 0 || m_nSelIndex >= (int)m_stringArray.GetSize())
+		return LTFALSE;
+	char *szText = m_pClientDE->GetStringData(m_stringArray[m_nSelIndex]);
+	if (!szText)
+		return LTFALSE;
+	char *pSpace = strrchr(szText, ' ');
+	if (!pSpace || pSpace == szText || !pSpace[1] || (int)(pSpace - szText) >= nLen || (int)strlen(pSpace + 1) >= nLen)
+		return LTFALSE;
+	strncpy(szA, szText, pSpace - szText);
+	szA[pSpace - szText] = '\0';
+	strcpy(szB, pSpace + 1);
+
+	HSTRING hA = m_pClientDE->CreateString(szA);
+	HSTRING hB = m_pClientDE->CreateString(szB);
+	LTBOOL bOK = (hA && hB);
+	if (bOK)
+	{
+		LTIntPt a = m_pFont->GetTextExtents(hA);
+		LTIntPt b = m_pFont->GetTextExtents(hB);
+		*pnW1 = a.x;
+		*pnH1 = a.y;
+		*pnW2 = b.x;
+		*pnH2 = b.y;
+	}
+	if (hA)
+		m_pClientDE->FreeString(hA);
+	if (hB)
+		m_pClientDE->FreeString(hB);
+	return bOK;
+}
+#endif
 
 // Handle the enter key
 LTBOOL CLTGUITextItemCtrl::OnEnter()

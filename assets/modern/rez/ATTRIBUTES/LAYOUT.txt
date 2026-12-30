@@ -334,9 +334,9 @@ ScaleName9			= "mainoperativetext"
 ScaleName10			= "mainnolftext"
 
 [FolderGallery]
-PageRect			= (110,115,585,335)
-UpArrowPos			= (180,90)
-DownArrowPos		= (180,340)
+PageRect			= (170,115,585,335)
+UpArrowPos			= (240,90)
+DownArrowPos		= (240,340)
 ScaleName0			= "WeaponBackgroundSpr1"
 ScaleName1			= "GreenSelectTextBoxMod9"
 ScaleName2			= "GreenSelectTextBoxMod10"
@@ -377,7 +377,7 @@ ScaleName5			= "HelpTextBoxSpr1"
 ScaleName6			= "HelpTextBoxSpr2"
 
 [FolderOptions]
-PageRect			= (74,148,585,385)
+PageRect			= (59,130,585,385)
 ScaleName0			= "WeaponBackgroundSpr1"
 ScaleName1			= "GreenTextBoxMod1"
 ScaleName2			= "GreenTextBoxMod2"
@@ -389,8 +389,8 @@ ScaleName7			= "InterfaceFlowerMod1"
 
 
 [FolderDisplay]
-FontSize			= 1
-PageRect			= (94,120,585,385)
+FontSize			= 0
+PageRect			= (82,102,585,385)
 ScaleName0			= "WeaponBackgroundSpr1"
 ScaleName1			= "GreenSelectTextBoxMod5"
 ScaleName2			= "GreenSelectTextBoxMod6"
@@ -471,20 +471,18 @@ ScaleName8			= "RoundyMovingMod3"
 ScaleName9			= "RoundyMovingMod4"
 
 [FolderInterface]
-PageRect			= (70,138,585,385)
+PageRect			= (75,125,585,385)
 FontSize			= 0
-ColumnWidth			= 250
+ColumnWidth			= 200
 SliderWidth			= 150
 ScaleName0			= "WeaponBackgroundSpr1"
-ScaleName1			= "GreenTextBoxMod1"
-ScaleName2			= "GreenTextBoxMod2"
+ScaleName1			= "GreenSelectTextBoxMod5"
+ScaleName2			= "GreenSelectTextBoxMod6"
 ScaleName3			= "HorzBarTMod1"
 ScaleName4			= "HorzBarBMod1"
 ScaleName5			= "HelpTextBoxSpr1"
 ScaleName6			= "HelpTextBoxSpr2"
-ScaleName7			= "RoundSelectionSpr6"
-ScaleName8			= "RoundyMovingMod3"
-ScaleName9			= "RoundyMovingMod4"
+ScaleName7			= "InterfaceFlowerMod1"
 
 [FolderPerformance]
 ColumnWidth			= 200
@@ -1258,7 +1256,7 @@ ScaleName6			= "RoundSelectionSpr8"
 
 [FolderJukebox]
 PageRect			= (60,104,300,360)
-FontSize			= 1
+FontSize			= 0
 PieceRect			= (330,78,610,360)
 NowPlayingPos		= (60,380)
 NowPlayingWidth		= 540

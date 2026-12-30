@@ -69,6 +69,23 @@ public:
 	HSURFACE			CreateSurfaceBlank();
 
 	void				ScreenDimsChanged();
+#ifdef NOLFSRC_MODERN
+	void				ScaleMenuFonts();		// M-P3-23
+	// M-P3-23: the font of messages, subtitles, mission text and the
+	// objectives at the HUD's scale; its scale (1 for an engine font)
+	void				P3ScaleMsgFont();
+	LTFLOAT				P3MsgScale();
+	void				P3ScaleChooserFont();	// M-P3-23, M-P3-24
+	LTBOOL				P3ChooserTTF();
+	void				P3ScaleHUDNumFont();	// M-P3-23, M-P3-24: the health, armour and ammo counts
+	// M-P3-23: the medium font's face at the HUD's scale, for the in-game
+	// dialogue and its choices (the medium font itself in other languages)
+	CLTGUIFont			*P3GetDialogueFont();
+	// M-P3-23: the message font's face at P3_TextScale, for the subtitles,
+	// the mission text and the intelligence items' text; its scale
+	CLTGUIFont			*P3GetStoryFont();
+	LTFLOAT				P3StoryScale();
+#endif
 
 
     LTBOOL               IsEnglish()                         { return m_bEnglish; }
@@ -112,6 +129,10 @@ protected:
 	CLTGUIFont			*m_pHUDForeFont;		// Foreground Font used in HUD numeric display
 	CLTGUIFont			*m_pAirFont;			// Font used in HUD for air meter
 	CLTGUIFont			*m_pChooserFont;		// Font used in HUD for choosing weapons/ammo
+#ifdef NOLFSRC_MODERN
+	CLTGUIFont			*m_pP3DialogueFont;		// M-P3-23: see P3GetDialogueFont
+	CLTGUIFont			*m_pP3StoryFont;		// M-P3-23: see P3GetStoryFont
+#endif
 
 	HSURFACE			m_hSurfLoading;			// Loading level surface
 	HSURFACE			m_hSurfUpArrow;			// The up arrow surface

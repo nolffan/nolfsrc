@@ -6,7 +6,17 @@
 #include "MessageBoxCtrl.h"
 #include "vkdefs.h"
 
+#ifdef NOLFSRC_MODERN
+// M-P3-23: the message box at the menu page's scale, as its text: the
+// background image, the edge space and the space round the buttons. The
+// retail scale (m_fScale, for text taller than the box) is on top of that.
+#include "cshell/p3_ui.h"
+#define MB_EDGESPACE	P3_MenuLen(20)
+#define MB_SPACE(n)		P3_MenuLen(n)
+#else
 #define MB_EDGESPACE	20	// The space between the side edges of the message box and the text
+#define MB_SPACE(n)		(n)
+#endif
 #define MB_NOSELECT	-1
 
 //////////////////////////////////////////////////////////////////////
@@ -132,6 +142,15 @@ void CMessageBoxCtrl::Render(HSURFACE hDestSurf)
 	int nMBWidth = GetWidth();
 	int nMBHeight = GetHeight();
 
+#ifdef NOLFSRC_MODERN
+	if (m_fScale <= 1.0f)
+	{
+		// at the page's scale, with the colour key as retail at scale 1
+		LTRect dstRect(m_screenPos.x, m_screenPos.y,m_screenPos.x+nMBWidth, m_screenPos.y+nMBHeight);
+		m_pClientDE->ScaleSurfaceToSurfaceTransparent(hDestSurf, m_hBackgroundSurf,&dstRect,LTNULL,m_hTransColor);
+	}
+	else
+#endif
 	if (m_fScale > 1.0f)
 	{
 		LTRect dstRect(m_screenPos.x, m_screenPos.y,m_screenPos.x+nMBWidth, m_screenPos.y+nMBHeight);
@@ -238,7 +257,7 @@ LTRect CMessageBoxCtrl::GetTextButtonRect(int nIndex)
 	ASSERT(nIndex < (int)m_textButtonArray.GetSize());
 
 	// The top of the bounding box
-	int nTop=GetHeight()-m_nTextButtonVertSpace-m_pFont->GetHeight();
+	int nTop=GetHeight()-MB_SPACE(m_nTextButtonVertSpace)-m_pFont->GetHeight();
 
 	// Get the total width of all of the buttons to be used for centering
 	int nTotalWidth=0;
@@ -251,7 +270,7 @@ LTRect CMessageBoxCtrl::GetTextButtonRect(int nIndex)
 		// If there are more buttons, add the spacing
 		if (i < (int)m_textButtonArray.GetSize()-1)
 		{
-			nTotalWidth+=m_nTextButtonHorzSpace;
+			nTotalWidth+=MB_SPACE(m_nTextButtonHorzSpace);
 		}
 	}
 
@@ -268,7 +287,7 @@ LTRect CMessageBoxCtrl::GetTextButtonRect(int nIndex)
 		nLeft+=size.x;
 
 		// Add the spacing
-		nLeft+=m_nTextButtonHorzSpace;
+		nLeft+=MB_SPACE(m_nTextButtonHorzSpace);
 	}
 
 	// Get the text dimentions for the specified index
@@ -384,10 +403,14 @@ int	CMessageBoxCtrl::GetWidth()
 	{
 		m_pClientDE->GetSurfaceDims (m_hBackgroundSurf, &dwWidth, &dwHeight);
 
+#ifdef NOLFSRC_MODERN
+		dwWidth = (uint32)(P3_MenuScale() * (m_fScale > 1.0f ? m_fScale : 1.0f) * (LTFLOAT)dwWidth);
+#else
 		if (m_fScale > 1.0f)
 		{
 			dwWidth = (uint32)(m_fScale * (LTFLOAT)dwWidth);
 		}
+#endif
 		return dwWidth;
 	}
 	else
@@ -406,10 +429,14 @@ int CMessageBoxCtrl::GetHeight()
 	if (m_hBackgroundSurf)
 	{
 		m_pClientDE->GetSurfaceDims (m_hBackgroundSurf, &dwWidth, &dwHeight);
+#ifdef NOLFSRC_MODERN
+		dwHeight = (uint32)(P3_MenuScale() * (m_fScale > 1.0f ? m_fScale : 1.0f) * (LTFLOAT)dwHeight);
+#else
 		if (m_fScale > 1.0f)
 		{
 			dwHeight = (uint32)(m_fScale * (LTFLOAT)dwHeight);
 		}
+#endif
 		return dwHeight;
 	}
 	else

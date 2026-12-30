@@ -121,7 +121,9 @@ This project builds on the work of others:
   models are its own, used as they are.
 - **ChthonVII's Modernizer fork**: <https://github.com/ChthonVII/nolf1-modernizer>.
   It gathers the crouch toggle and Daniel Gibson's fixes, and sorts out what
-  the different "Patch 4" releases contain.
+  the different "Patch 4" releases contain. ChthonVII also alpha-tested the
+  TrueType fonts: their review found the layout and scaling faults that
+  this release fixes, and gave us AdLib, the original's menu face.
 - **Daniel Gibson**, for the fixes in
   <https://github.com/haekb/nolf1-modernizer/pull/55>: Shift+Esc for the
   console, closing popups with Activate, each weapon keeping its ammo, and
@@ -134,6 +136,13 @@ This project builds on the work of others:
 - **FFmpeg** (<https://ffmpeg.org>), on which the modern build's Bink player
   is built; **zlib**; and **Capstone**, which the tools use to read the
   retail machine code.
+- **A. Carr**, for the freeware AdLib, the face of the original and the
+  modern build's menu items; **the Anton Project Authors**, for Anton, the
+  face of its page titles; **the Noto Project**, for Noto Sans Mono,
+  the face of its lists, help text and console; and **Red Hat** and
+  **Google** (Ascender), for Liberation Sans and Liberation Serif, the
+  faces of its subtitles, in-game messages and weapon and ammo choosers
+  (all SIL Open Font License).
 - **Wine**, **Proton** and **DXVK**, which run the game on Linux and the
   Steam Deck, and **333networks** (<https://333networks.com>), whose
   master server replaces GameSpy's.

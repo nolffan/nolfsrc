@@ -10,6 +10,10 @@
 #include "VKDefs.h"
 #include "GameClientShell.h"
 #include "ClientRes.h"
+#ifdef NOLFSRC_MODERN
+// M-P3-29: the Back and Continue arrows
+#include "cshell/p3_navarrow.h"
+#endif
 extern CGameClientShell* g_pGameClientShell;
 
 LTBOOL      CBaseFolder::m_bReadLayout = LTFALSE;
@@ -163,8 +167,8 @@ LTBOOL CBaseFolder::Init(int nFolderID)
 
 	m_nAlignment = g_pLayoutMgr->GetFolderItemAlign((eFolderID)nFolderID);
 
-	int nWidth = m_HelpRect.right - m_HelpRect.left;
-	int nHeight = m_HelpRect.bottom - m_HelpRect.top;
+	int nWidth = P3_TO_SCREEN(m_HelpRect.right - m_HelpRect.left);
+	int nHeight = P3_TO_SCREEN(m_HelpRect.bottom - m_HelpRect.top);
 	if (!m_hHelpSurf)
 		m_hHelpSurf = g_pLTClient->CreateSurface((uint32)nWidth,(uint32)nHeight);
 
@@ -253,6 +257,23 @@ void CBaseFolder::Escape()
 //	PURPOSE:	Renders the folder to a surface
 //
 // ----------------------------------------------------------------------- //
+
+#ifdef NOLFSRC_MODERN
+// M-P3-29: where the arrow of Back (pCtrl m_pBack) or Continue is: the
+// layout's arrow position (ArrowBackPos, ArrowNextPos), moved as far as the
+// folder has moved the item from the layout's place for it (BackPos,
+// ContinuePos)
+LTIntPt CBaseFolder::P3NavArrowPos(CLTGUICtrl* pCtrl)
+{
+	LTBOOL bNext = (pCtrl == m_pContinue);
+	LTIntPt item = bNext ? m_ContinuePos : m_BackPos;
+	LTIntPt arrow = bNext ? m_ArrowNextPos : m_ArrowBackPos;
+	LTIntPt pos = pCtrl->GetPos();
+	arrow.x += pos.x - item.x;
+	arrow.y += pos.y - item.y;
+	return arrow;
+}
+#endif
 
 LTBOOL CBaseFolder::Render(HSURFACE hDestSurf)
 {
@@ -368,16 +389,13 @@ LTBOOL CBaseFolder::Render(HSURFACE hDestSurf)
 
 
 #ifdef NOLFSRC_MODERN
-	// M-P3-04: the highlighted back/continue arrows, scaled with the page
-	// like the 3D arrows they are drawn over
-	if (m_pBack && m_pBack->IsSelected())
-	{
-		P3_DrawScaled(hDestSurf, g_pInterfaceResMgr->GetSharedSurface(m_sArrowBack), P3_MenuX(m_ArrowBackPos.x), P3_MenuY(m_ArrowBackPos.y), P3_MenuScale(), m_hTransparentColor);
-	}
-	if (m_pContinue && m_pContinue->IsSelected())
-	{
-		P3_DrawScaled(hDestSurf, g_pInterfaceResMgr->GetSharedSurface(m_sArrowNext), P3_MenuX(m_ArrowNextPos.x), P3_MenuY(m_ArrowNextPos.y), P3_MenuScale(), m_hTransparentColor);
-	}
+	// M-P3-29: the back/continue arrows, in place of the 3D arrows and the
+	// bitmaps drawn over them when selected: drawn at the page's scale,
+	// half-transparent white, opaque white when selected
+	if (m_pBack && m_sArrowBack[0])
+		P3_NavArrowDraw(hDestSurf, LTFALSE, P3NavArrowPos(m_pBack), m_pBack->IsSelected());
+	if (m_pContinue && m_sArrowNext[0])
+		P3_NavArrowDraw(hDestSurf, LTTRUE, P3NavArrowPos(m_pContinue), m_pContinue->IsSelected());
 #else
 	if (m_pBack && m_pBack->IsSelected())
 	{
@@ -416,6 +434,11 @@ LTBOOL CBaseFolder::Render(HSURFACE hDestSurf)
 		}
 		size.x=m_controlArray[i]->GetWidth();
 		size.y=m_controlArray[i]->GetHeight();
+#ifdef NOLFSRC_MODERN
+		// M-P3-23: the control is as tall as its text, drawn at the page's
+		// scale; the page is laid out in layout units
+		size.y=P3_LayoutLen(size.y);
+#endif
 
 		if ( y+size.y <= GetPageBottom() )
 		{
@@ -1288,6 +1311,11 @@ void CBaseFolder::CalculateLastDrawn()
 
 		size.x=m_controlArray[i]->GetWidth();
 		size.y=m_controlArray[i]->GetHeight();
+#ifdef NOLFSRC_MODERN
+		// M-P3-23: the control is as tall as its text, drawn at the page's
+		// scale; the page is laid out in layout units
+		size.y=P3_LayoutLen(size.y);
+#endif
 
 		if ( y+size.y <= GetPageBottom() )
 		{
@@ -1343,8 +1371,17 @@ LTBOOL CBaseFolder::GetControlUnderPoint(int xPos, int yPos, int *pnIndex)
 	for (i=0; i < (int)m_fixedControlArray.GetSize(); i++)
 	{
 #ifdef NOLFSRC_MODERN
-		// M-P3-01: the point is on the screen, the control where it is drawn
-		if (P3_PointOnCtrl(m_fixedControlArray[i], xPos, yPos))
+		// M-P3-01: the point is on the screen, the control where it is drawn;
+		// M-P3-29: Back and Continue take the mouse on their arrows too
+		CLTGUICtrl* pFixed = m_fixedControlArray[i];
+		LTBOOL bOn;
+		if (pFixed == m_pBack && m_sArrowBack[0])
+			bOn = P3_PointOnNav(pFixed, P3NavArrowPos(pFixed), xPos, yPos);
+		else if (pFixed == m_pContinue && m_sArrowNext[0])
+			bOn = P3_PointOnNav(pFixed, P3NavArrowPos(pFixed), xPos, yPos);
+		else
+			bOn = P3_PointOnCtrl(pFixed, xPos, yPos);
+		if (bOn)
 		{
 			*pnIndex=-1-i;
             return LTTRUE;
@@ -1467,6 +1504,10 @@ LTBOOL CBaseFolder::PreviousPage(LTBOOL bChangeSelection)
 				break;
 			}
 			int y=m_controlArray[i]->GetHeight();
+#ifdef NOLFSRC_MODERN
+			// M-P3-23: in layout units, as the page
+			y=P3_LayoutLen(y);
+#endif
 
 			if ( height > y )
 			{
@@ -1980,6 +2021,9 @@ void CBaseFolder::CreateUpArrow()
 		m_pUpArrow = debug_new(CBitmapCtrl);
         m_pUpArrow->Create(g_pLTClient,"interface\\ArrowUp.pcx","interface\\ArrowUpH.pcx","interface\\ArrowUpD.pcx", this, FOLDER_CMD_LEFT_ARROW);
 		m_pUpArrow->SetHelpID(IDS_HELP_LEFT);
+#ifdef NOLFSRC_MODERN
+		m_pUpArrow->SetScale(P3_MenuScale());	// M-P3-23: at the page's scale
+#endif
 	}
 }
 
@@ -1990,6 +2034,9 @@ void CBaseFolder::CreateDownArrow()
 		m_pDownArrow = debug_new(CBitmapCtrl);
         m_pDownArrow->Create(g_pLTClient,"interface\\ArrowDn.pcx","interface\\ArrowDnH.pcx","interface\\ArrowDnD.pcx", this, FOLDER_CMD_RIGHT_ARROW);
 		m_pDownArrow->SetHelpID(IDS_HELP_RIGHT);
+#ifdef NOLFSRC_MODERN
+		m_pDownArrow->SetScale(P3_MenuScale());	// M-P3-23: at the page's scale
+#endif
 	}
 }
 
@@ -2230,6 +2277,44 @@ void CBaseFolder::CheckArrows()
 
 }
 
+#ifdef NOLFSRC_MODERN
+// M-P3-30: the main menu and Single player show the same Cate, but each
+// page makes its own model, which starts its animation again: she jumps
+// when the player goes from one page to the other. The page that removes
+// her keeps her animation and its time here, and the other page's Cate
+// goes on from there.
+static LTBOOL	s_bP3CateKept = LTFALSE;
+static uint32	s_nP3CateAnim = 0;
+static uint32	s_nP3CateTime = 0;
+
+static LTBOOL P3_IsCateFolder(int nFolderID)
+{
+	return (nFolderID == FOLDER_ID_SINGLE || nFolderID == P3_MainFolder(FOLDER_ID_MAIN));
+}
+
+static void P3_KeepCate(HOBJECT hChar)
+{
+	LTAnimTracker *pTracker = LTNULL;
+	s_bP3CateKept = LTFALSE;
+	if (!hChar || g_pModelLT->GetMainTracker(hChar, pTracker) != LT_OK || !pTracker)
+		return;
+	s_nP3CateAnim = g_pLTClient->GetModelAnimation(hChar);
+	if (g_pModelLT->GetCurAnimTime(pTracker, s_nP3CateTime) == LT_OK)
+		s_bP3CateKept = LTTRUE;
+}
+
+static void P3_RestoreCate(HOBJECT hChar)
+{
+	LTAnimTracker *pTracker = LTNULL;
+	if (!s_bP3CateKept || !hChar)
+		return;
+	s_bP3CateKept = LTFALSE;
+	g_pLTClient->SetModelAnimation(hChar, s_nP3CateAnim);
+	if (g_pModelLT->GetMainTracker(hChar, pTracker) == LT_OK && pTracker)
+		g_pModelLT->SetCurAnimTime(pTracker, s_nP3CateTime);
+}
+#endif
+
 // ----------------------------------------------------------------------- //
 //
 //	ROUTINE:	CBaseFolder::CreateInterfaceSFX
@@ -2269,6 +2354,10 @@ void CBaseFolder::CreateInterfaceSFX()
 
 	}
 
+#ifdef NOLFSRC_MODERN
+	// M-P3-29: the back/continue arrows are drawn in 2D (Render), not as 3D
+	// sprites
+#else
 	if (m_pBack)
 	{
 		g_pLayoutMgr->GetArrowBackSFX(szFXName,128);
@@ -2285,11 +2374,25 @@ void CBaseFolder::CreateInterfaceSFX()
 			CreateScaleFX(szFXName);
 		}
 	}
+#endif
 
+#ifdef NOLFSRC_MODERN
+	// M-P3-30: Single player has the main menu's background, and today's
+	// main menu's Cate with it
+	eFolderID eCharFolder = (eFolderID)m_nFolderID;
+	if (m_nFolderID == FOLDER_ID_SINGLE)
+		eCharFolder = (eFolderID)P3_MainFolder(FOLDER_ID_MAIN);
+	INT_CHAR *pChar = g_pLayoutMgr->GetFolderCharacter(eCharFolder);
+#else
 	INT_CHAR *pChar = g_pLayoutMgr->GetFolderCharacter((eFolderID)m_nFolderID);
+#endif
 	if (pChar)
 	{
 		CreateCharFX(pChar);
+#ifdef NOLFSRC_MODERN
+		if (P3_IsCateFolder(m_nFolderID))
+			P3_RestoreCate(m_CharSFX.GetObject());
+#endif
 		if (m_CharSFX.GetObject())
 		{
 			int reqID[MAX_INT_ATTACHMENTS];
@@ -2306,13 +2409,21 @@ void CBaseFolder::CreateInterfaceSFX()
 				CreateAttachFX(&acs);
 			}
 
+#ifdef NOLFSRC_MODERN
+			int numAtt = g_pLayoutMgr->GetFolderNumAttachments(eCharFolder);
+#else
 			int numAtt = g_pLayoutMgr->GetFolderNumAttachments((eFolderID)m_nFolderID);
+#endif
 			for (i = 0; i < numAtt; i++)
 			{
 				char szTemp[128];
 				char *pName = LTNULL;
 				char *pSocket = LTNULL;
+#ifdef NOLFSRC_MODERN
+				g_pLayoutMgr->GetFolderAttachment(eCharFolder, i, szTemp, 128);
+#else
 				g_pLayoutMgr->GetFolderAttachment( (eFolderID)m_nFolderID, i, szTemp, 128);
+#endif
 
 				pName = strtok(szTemp,";");
 				pSocket = strtok(NULL,";");
@@ -2334,8 +2445,15 @@ void CBaseFolder::CreateInterfaceSFX()
 
 }
 
+
 void CBaseFolder::RemoveInterfaceSFX()
 {
+#ifdef NOLFSRC_MODERN
+	if (P3_IsCateFolder(m_nFolderID))
+		P3_KeepCate(m_CharSFX.GetObject());
+	else
+		s_bP3CateKept = LTFALSE;
+#endif
 	while (m_SFXArray.GetSize() > 0)
 	{
 		CSpecialFX *pSFX = m_SFXArray[0];
@@ -2580,8 +2698,8 @@ void CBaseFolder::UpdateHelpText()
 	{
 		m_dwCurrHelpID = dwID;
 
-		int nWidth = m_HelpRect.right - m_HelpRect.left;
-		int nHeight = m_HelpRect.bottom - m_HelpRect.top;
+		int nWidth = P3_TO_SCREEN(m_HelpRect.right - m_HelpRect.left);
+		int nHeight = P3_TO_SCREEN(m_HelpRect.bottom - m_HelpRect.top);
         LTRect rect(0,0,nWidth,nHeight);
         g_pLTClient->FillRect(m_hHelpSurf,&rect,kBlack);
 

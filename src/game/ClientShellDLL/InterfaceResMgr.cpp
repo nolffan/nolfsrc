@@ -14,6 +14,7 @@
 #ifdef NOLFSRC_MODERN
 // M-P3: menus and HUD at any resolution
 #include "cshell/p3_ui.h"
+#include "cshell/p3_ttf.h"
 #endif
 
 
@@ -46,6 +47,10 @@ CInterfaceResMgr::CInterfaceResMgr()
     m_pHUDForeFont = LTNULL;
     m_pAirFont = LTNULL;
     m_pChooserFont = LTNULL;
+#ifdef NOLFSRC_MODERN
+	m_pP3DialogueFont = LTNULL;
+	m_pP3StoryFont = LTNULL;
+#endif
 
 	m_Offset.x =  -1;
 	m_Offset.y =  -1;
@@ -203,6 +208,20 @@ void CInterfaceResMgr::Term()
 		debug_delete(m_pChooserFont);
         m_pChooserFont=LTNULL;
 	}
+#ifdef NOLFSRC_MODERN
+	if ( m_pP3DialogueFont )
+	{
+		m_pP3DialogueFont->Term();
+		debug_delete(m_pP3DialogueFont);
+		m_pP3DialogueFont = LTNULL;
+	}
+	if ( m_pP3StoryFont )
+	{
+		m_pP3StoryFont->Term();
+		debug_delete(m_pP3StoryFont);
+		m_pP3StoryFont = LTNULL;
+	}
+#endif
 
 }
 
@@ -387,6 +406,15 @@ LTBOOL CInterfaceResMgr::InitFonts()
             m_pMediumFont=LTNULL;
             return LTFALSE;
 		}
+#ifdef NOLFSRC_MODERN
+		// M-P3-23: the same image again, for the dialogue at the HUD's scale
+		m_pP3DialogueFont = debug_new(CLTGUIFont);
+		if (!SetupFont(m_pP3DialogueFont))
+		{
+			debug_delete(m_pP3DialogueFont);
+			m_pP3DialogueFont = LTNULL;
+		}
+#endif
 
         // *********** Large font
 		g_pLayoutMgr->GetLargeFontBase(g_szFontName,sizeof(g_szFontName));
@@ -419,6 +447,15 @@ LTBOOL CInterfaceResMgr::InitFonts()
             m_pMsgForeFont=LTNULL;
             return LTFALSE;
 		}
+#ifdef NOLFSRC_MODERN
+		// M-P3-23: the same image again, for the text to read (P3GetStoryFont)
+		m_pP3StoryFont = debug_new(CLTGUIFont);
+		if (!SetupFont(m_pP3StoryFont))
+		{
+			debug_delete(m_pP3StoryFont);
+			m_pP3StoryFont = LTNULL;
+		}
+#endif
 
 
         uint32 dwFlags = LTF_INCLUDE_SYMBOLS_1 | LTF_INCLUDE_NUMBERS | LTF_INCLUDE_SYMBOLS_2;
@@ -498,6 +535,11 @@ LTBOOL CInterfaceResMgr::InitFonts()
 //	{
 //      CLTGUIFont::SetWrapMethod(LTFALSE);
 //	}
+
+#ifdef NOLFSRC_MODERN
+	// M-P3-23: the menu fonts at the page's scale
+	ScaleMenuFonts();
+#endif
 
     return LTTRUE;
 
@@ -609,8 +651,196 @@ void CInterfaceResMgr::ScreenDimsChanged()
 #ifdef NOLFSRC_MODERN
 	// M-P1-06: size, centre or un-frame the window for the new mode
 	P1Window_Apply();
+
+	// M-P3-23: the menu fonts follow the page
+	ScaleMenuFonts();
 #endif
 }
+
+#ifdef NOLFSRC_MODERN
+// M-P3-23: the five fonts the menus draw with (and the message boxes, the
+// loading screen, dialogue choices and the credits, which use them too) are
+// drawn at the menu page's scale, the screen's height over
+// 480, as the page itself is. The HUD's fonts are left as they are (the
+// HUD has its own scale, M-P3-12). Bitmap fonts only: the engine fonts of
+// other languages are not affected.
+void CInterfaceResMgr::ScaleMenuFonts()
+{
+	LTFLOAT fScale = P3_MenuScale();
+	CLTGUIFont* apFonts[] = { m_pSmallFont, m_pMediumFont, m_pLargeFont, m_pHelpFont, m_pTitleFont };
+
+	// M-P3-24: the fonts drawn afresh from the TrueType fonts at this scale
+	// (TrueTypeFonts), when they are in use, each fitted to its retail image's
+	// height and to its retail width of a sample text, times the scale;
+	// without them they are the retail images scaled. Only English: other
+	// languages use engine fonts. (The order is P3_TTF_SMALL ...)
+	const int nFonts = sizeof(apFonts) / sizeof(apFonts[0]);
+	static LTFLOAT s_afTTFScale[5] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };	// 0: not drawn from it
+	static int s_anRetailHeight[5] = { 0, 0, 0, 0, 0 };
+	static int s_anRetailWidth[5] = { 0, 0, 0, 0, 0 };
+	static char* s_aszRef[5] = { "P3TTF_SMALL", "P3TTF_MED", "P3TTF_LARGE", "P3TTF_HELP", "P3TTF_TITLE" };
+	LTBOOL bTTF[5] = { LTFALSE, LTFALSE, LTFALSE, LTFALSE, LTFALSE };
+	if (IsEnglish() && P3_TTF_Enabled())
+	{
+		for (int j = 0; j < nFonts; j++)
+		{
+			if (!apFonts[j])
+				continue;
+			if (!s_anRetailHeight[j])
+			{
+				// still the retail image: its height and the sample's
+				// width at scale 1
+				LTFLOAT fOld = apFonts[j]->GetScale();
+				if (fOld <= 0.0f)
+					fOld = 1.0f;
+				s_anRetailHeight[j] = (int)((LTFLOAT)apFonts[j]->GetHeight() / fOld + 0.5f);
+				HSTRING hSample = g_pLTClient->CreateString((char*)P3_TTF_Sample());
+				if (hSample)
+				{
+					s_anRetailWidth[j] = (int)((LTFLOAT)apFonts[j]->GetTextExtents(hSample).x / fOld + 0.5f);
+					g_pLTClient->FreeString(hSample);
+				}
+			}
+			if (s_afTTFScale[j] == fScale)
+				bTTF[j] = LTTRUE;		// already drawn at this scale
+			else if (P3_TTF_MakeFont(apFonts[j], j, fScale, s_anRetailHeight[j], s_anRetailWidth[j], s_aszRef[j]))
+				bTTF[j] = LTTRUE;
+			s_afTTFScale[j] = bTTF[j] ? fScale : s_afTTFScale[j];
+		}
+	}
+
+	for (int i = 0; i < nFonts; i++)
+	{
+		if (apFonts[i] && !bTTF[i])
+			apFonts[i]->SetScale(fScale);
+	}
+
+	P3ScaleMsgFont();
+}
+
+// M-P3-23: the in-game text (messages, subtitles, mission text, the
+// objectives, the multiplayer scores; also the credits' small lines) is
+// drawn at the HUD's scale (M-P3-12), as the HUD it is drawn with. The
+// callers lay it out in screen pixels, and scale their own measures by
+// P3MsgScale. Called before each use, as UIScale can change at any time.
+// So is the chooser font (the weapon and ammo choosers, the sunglasses'
+// mode), and the HUD's numbers (the health, armour and ammo counts).
+// M-P3-24: in English with the TrueType fonts (TrueTypeFonts), each
+// is drawn afresh from its face at that scale (Liberation Sans Bold;
+// Liberation Serif Bold; Liberation Sans Bold), fitted to the retail
+// image's height and to its width of the sample text (the HUD's numbers'
+// image has digits only: no width limit, nRetailWidth -1); otherwise the
+// retail image is scaled.
+struct P3HUDFont
+{
+	LTFLOAT	fScale;			// the scale the font has (0: not set)
+	int		nRetailHeight;	// the retail image's, at scale 1
+	int		nRetailWidth;	// P3_TTF_Sample()'s, at scale 1 (-1: no limit)
+	LTBOOL	bTTF;			// the font is drawn from its TrueType face
+};
+static P3HUDFont s_P3MsgFont = { 0.0f, 0, 0, LTFALSE };
+static P3HUDFont s_P3ChooserFont = { 0.0f, 0, 0, LTFALSE };
+static P3HUDFont s_P3HUDNumFont = { 0.0f, 0, -1, LTFALSE };
+
+static void P3ScaleHUDFont(CLTGUIFont *pFont, P3HUDFont &f, int nWhich, char *szRef, LTBOOL bEnglish, LTFLOAT fScale = 0.0f)
+{
+	if (!pFont)
+		return;
+	if (fScale <= 0.0f)
+		fScale = P3_HUDScale();
+	if (f.fScale == fScale)
+		return;
+
+	if (bEnglish && P3_TTF_Enabled())
+	{
+		if (!f.nRetailHeight)
+		{
+			// still the retail image
+			LTFLOAT fOld = pFont->GetScale();
+			if (fOld <= 0.0f)
+				fOld = 1.0f;
+			f.nRetailHeight = (int)((LTFLOAT)pFont->GetHeight() / fOld + 0.5f);
+			HSTRING hSample = (f.nRetailWidth < 0) ? LTNULL : g_pLTClient->CreateString((char*)P3_TTF_Sample());
+			if (hSample)
+			{
+				f.nRetailWidth = (int)((LTFLOAT)pFont->GetTextExtents(hSample).x / fOld + 0.5f);
+				g_pLTClient->FreeString(hSample);
+			}
+		}
+		if (P3_TTF_MakeFont(pFont, nWhich, fScale, f.nRetailHeight, f.nRetailWidth > 0 ? f.nRetailWidth : 0, szRef))
+		{
+			f.bTTF = LTTRUE;
+			f.fScale = fScale;
+			return;
+		}
+	}
+	// The glyphs drawn from a TrueType face are at their size at scale 1
+	if (!f.bTTF)
+		pFont->SetScale(fScale);
+	f.fScale = fScale;
+}
+
+void CInterfaceResMgr::P3ScaleMsgFont()
+{
+	P3ScaleHUDFont(m_pMsgForeFont, s_P3MsgFont, P3_TTF_MSG, "P3TTF_MSG", IsEnglish());
+}
+
+LTFLOAT CInterfaceResMgr::P3MsgScale()
+{
+	return s_P3MsgFont.fScale > 0.0f ? s_P3MsgFont.fScale : (m_pMsgForeFont ? m_pMsgForeFont->GetScale() : 1.0f);
+}
+
+void CInterfaceResMgr::P3ScaleChooserFont()
+{
+	P3ScaleHUDFont(m_pChooserFont, s_P3ChooserFont, P3_TTF_CHOOSER, "P3TTF_CHOOSER", IsEnglish());
+}
+
+LTBOOL CInterfaceResMgr::P3ChooserTTF()
+{
+	return s_P3ChooserFont.bTTF;
+}
+
+void CInterfaceResMgr::P3ScaleHUDNumFont()
+{
+	P3ScaleHUDFont(m_pHUDForeFont, s_P3HUDNumFont, P3_TTF_HUD, "P3TTF_HUD", IsEnglish());
+}
+
+// The in-game dialogue and its choices were in the medium menu font: at
+// the menu scale, as retail at 640x480, they covered most of the view.
+// They are in the same face (AdLib) at the HUD's scale, as the subtitles.
+static P3HUDFont s_P3DialogueFont = { 0.0f, 0, 0, LTFALSE };
+
+CLTGUIFont* CInterfaceResMgr::P3GetDialogueFont()
+{
+	if (!m_pP3DialogueFont)
+		return m_pMediumFont;
+	P3ScaleHUDFont(m_pP3DialogueFont, s_P3DialogueFont, P3_TTF_MEDIUM, "P3TTF_DIALOGUE", IsEnglish());
+	return m_pP3DialogueFont;
+}
+
+// The subtitles, the mission text and the intelligence items' text are
+// text to read, over cinematics or a picture: at the HUD's scale, as the
+// other in-game text, they were small (half the page's, at the default
+// HUD size). They are in the message font's face at P3_TextScale, at
+// least the size retail has at 640x480, from a second copy of that font.
+static P3HUDFont s_P3StoryFont = { 0.0f, 0, 0, LTFALSE };
+
+CLTGUIFont* CInterfaceResMgr::P3GetStoryFont()
+{
+	if (!m_pP3StoryFont)
+	{
+		P3ScaleMsgFont();
+		return m_pMsgForeFont;
+	}
+	P3ScaleHUDFont(m_pP3StoryFont, s_P3StoryFont, P3_TTF_MSG, "P3TTF_STORY", IsEnglish(), P3_TextScale());
+	return m_pP3StoryFont;
+}
+
+LTFLOAT CInterfaceResMgr::P3StoryScale()
+{
+	return m_pP3StoryFont ? s_P3StoryFont.fScale : P3MsgScale();
+}
+#endif
 
 
 HSURFACE CInterfaceResMgr::GetSurfaceLoading()

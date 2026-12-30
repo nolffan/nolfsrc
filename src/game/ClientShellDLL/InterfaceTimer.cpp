@@ -17,6 +17,10 @@
 #include "iltclient.h"
 #include "ClientRes.h"
 #include "InterfaceResMgr.h"
+#ifdef NOLFSRC_MODERN
+// M-P3: menus and HUD at any resolution
+#include "cshell/p3_ui.h"
+#endif
 
 static void BuildTimeString(char* aBuffer, int nTime);
 
@@ -43,7 +47,13 @@ void CInterfaceTimer::Draw(HSURFACE hScreen)
 	if (m_fTime > 0.0f)
 	{
 		int x = nWidth/2;
+#ifdef NOLFSRC_MODERN
+		// M-P3-23: the title font is drawn at the menu page's scale; its
+		// centre is as far down as in retail, at that scale
+		int y = P3_MenuLen(40);
+#else
 		int y = 40;
+#endif
 
 		// Draw the string to the surface...
 

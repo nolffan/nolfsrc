@@ -63,7 +63,15 @@ LTBOOL CFolderSingle::Build()
 #endif
 #endif
 
+#ifdef NOLFSRC_MODERN
+	// M-P3-23: at the menus' scale "Intelligence gallery" is wider than its
+	// box: on two lines
+	CLTGUITextItemCtrl *pGallery = AddTextItem(IDS_GALLERY,CMD_GALLERY,IDS_HELP_GALLERY);
+	if (pGallery)
+		pGallery->P3SetTwoLines(LTTRUE);
+#else
 	AddTextItem(IDS_GALLERY,CMD_GALLERY,IDS_HELP_GALLERY);
+#endif
 
  	// Make sure to call the base class
 	return CBaseFolder::Build();

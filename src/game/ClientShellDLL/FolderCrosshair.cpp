@@ -88,7 +88,7 @@ LTBOOL CFolderCrosshair::Build()
 	pToggle->SetOnString(IDS_ON);
 	pToggle->SetOffString(IDS_OFF);
 
-	m_pStyle = AddCycleItem(IDS_CH_STYLE,IDS_HELP_CH_STYLE,(kGap-25),25,&m_nStyle);
+	m_pStyle = AddCycleItem(IDS_CH_STYLE,IDS_HELP_CH_STYLE,(kGap-P3_TO_SCREEN(25)),P3_TO_SCREEN(25),&m_nStyle);
 	m_pStyle->AddString(IDS_CH_BASIC);
 	m_pStyle->AddString(IDS_CH_CROSSBAR);
 	m_pStyle->AddString(IDS_CH_DOTCROSS);

@@ -37,6 +37,7 @@ int         P3_MenuY(int y);                // layout y -> screen y
 LTIntPt     P3_MenuPos(LTIntPt pos);
 LTRect      P3_MenuRect(const LTRect &rect);
 int         P3_MenuLen(int n);              // a layout length in pixels
+int         P3_HUDLen(int n);               // a 640x480 length at the HUD's scale, in pixels
 int         P3_LayoutLen(int n);            // a length in pixels in layout units
 
 // A control is kept at its layout position and is put at its place on the
@@ -90,10 +91,19 @@ int         P3_MainFolder(int nFolderID);  // FOLDER_ID_MAIN -> today's main men
 // ---- M-P3-12: HUD scaling
 
 float       P3_HUDScale();
+// M-P3-23: the scale of text to read (subtitles, the mission text, the
+// intelligence items' text): the page's, or the HUD's when that is larger
+float       P3_TextScale();
 // Draw a surface scaled by fScale with its top-left corner at (x, y).
 void        P3_DrawScaled(HSURFACE hDest, HSURFACE hSrc, int x, int y,
                           float fScale, HLTCOLOR hTrans);
 void        P3_DrawScaledSolid(HSURFACE hDest, HSURFACE hSrc, int x, int y, float fScale);
+// M-P3-32: a new surface, hSrc resized by fScale with bilinear filtering
+// (smooth, where the engine's scaling repeats pixels). Pixels of the
+// colour hKey are transparent: they do not colour their neighbours, and a
+// pixel more than half transparent becomes hKey. LTNULL if it could not be
+// made. The caller frees it.
+HSURFACE    P3_MakeSmoothScaled(HSURFACE hSrc, float fScale, HLTCOLOR hKey);
 
 // ---- M-P3-14: frame-rate counter
 

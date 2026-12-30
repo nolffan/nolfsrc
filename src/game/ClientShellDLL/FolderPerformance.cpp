@@ -124,7 +124,7 @@ LTBOOL CFolderPerformance::Build()
 
 	CreateTitle(IDS_TITLE_PERFORMANCE);
 
-	m_pPerformance = AddCycleItem(IDS_OVERALL_PERFORM,IDS_HELP_OVERALL_PERFORM,kGap-25,25,&m_nOverall);
+	m_pPerformance = AddCycleItem(IDS_OVERALL_PERFORM,IDS_HELP_OVERALL_PERFORM,kGap-P3_TO_SCREEN(25),P3_TO_SCREEN(25),&m_nOverall);
 	m_pPerformance->AddString(IDS_PERFORM_HIGH);
 	m_pPerformance->AddString(IDS_PERFORM_MEDIUM);
 	m_pPerformance->AddString(IDS_PERFORM_LOW);

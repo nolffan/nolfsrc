@@ -74,7 +74,7 @@ LTBOOL CFolderGame::Build()
 	//crosshair menu
 	AddTextItem(IDS_CONTROLS_CROSSHAIR, FOLDER_CMD_CROSSHAIR, IDS_HELP_CROSSHAIRMENU);
 
-	CCycleCtrl *pCycle = AddCycleItem(IDS_DISPLAY_SUBTITLES,IDS_HELP_SUBTITLES,kGap-25,25,&m_nSubtitles);
+	CCycleCtrl *pCycle = AddCycleItem(IDS_DISPLAY_SUBTITLES,IDS_HELP_SUBTITLES,kGap-P3_TO_SCREEN(25),P3_TO_SCREEN(25),&m_nSubtitles);
 	pCycle->AddString(IDS_OFF);
 	pCycle->AddString(IDS_ON);
 
@@ -102,13 +102,13 @@ LTBOOL CFolderGame::Build()
 #endif
 
 	// Add the Difficulty option
-	m_pDifficultyCtrl = AddCycleItem(IDS_DIFFICULTY,IDS_HELP_DIFFICULTY,kGap-25,25,&m_nDifficulty);
+	m_pDifficultyCtrl = AddCycleItem(IDS_DIFFICULTY,IDS_HELP_DIFFICULTY,kGap-P3_TO_SCREEN(25),P3_TO_SCREEN(25),&m_nDifficulty);
 	m_pDifficultyCtrl->AddString(IDS_NEW_EASY);
 	m_pDifficultyCtrl->AddString(IDS_NEW_MEDIUM);
 	m_pDifficultyCtrl->AddString(IDS_NEW_HARD);
 	m_pDifficultyCtrl->AddString(IDS_NEW_INSANE);
 
-	pCycle = AddCycleItem(IDS_HUDLAYOUT,IDS_HELP_HUDLAYOUT,kGap-25,25,&m_nLayout);
+	pCycle = AddCycleItem(IDS_HUDLAYOUT,IDS_HELP_HUDLAYOUT,kGap-P3_TO_SCREEN(25),P3_TO_SCREEN(25),&m_nLayout);
 	for (int hl = 0; hl < g_pLayoutMgr->GetNumHUDLayouts(); hl++)
 	{
 		pCycle->AddString(g_pLayoutMgr->GetLayoutName(hl));

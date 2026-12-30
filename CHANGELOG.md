@@ -12,6 +12,42 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **Back and Continue: a click on the arrow works.** In the menus, the
+  mouse had to be exactly on the word "Back" (or "OK", "Continue", "Next");
+  the arrow behind it did nothing (issue #60). Now the arrow and the word
+  are one item. The arrow keeps its original shape and look (half-
+  transparent white, white when selected), and is drawn sharp at every
+  resolution instead of as a scaled 3D sprite. (M-P3-29)
+- **Sharp check boxes.** The check boxes and check marks of the menus (the
+  mission list, the objectives, the equipment selection pages) and of the
+  objectives in play are drawn smooth at every resolution, in their
+  original look, instead of as small pictures made larger. (M-P3-31)
+- **Smooth weapon hotkey icons.** The weapon pictures at the right edge of
+  the screen are made larger with smooth (bilinear) filtering, not as
+  blocky pixels. (M-P3-32)
+- **Sharp scroll and slider arrows.** The up and down arrows of long pages
+  and lists (Configure controls, Select mission and others) are drawn
+  smooth at every resolution. The sliders' arrows (Sound, Game options and
+  others) are drawn smooth too, and are now the size of the page's text
+  and bars, no longer tiny. (M-P3-33)
+- **Cate on the Single player page.** It has the main menu's background, so
+  it now has the main menu's Cate too (the seasonal one when the main menu
+  has her). Her animation goes on from one page to the other, without a
+  jump. (M-P3-30)
+- **Subtitles and mission text in the picture, at a size to read.** The
+  subtitles and the typed mission text ("Meanwhile...") were placed across
+  the whole width of a wide screen: the mission text at the screen's left
+  edge, beside a 4:3 cinematic, and a subtitle in one long, low line of
+  small text. They are now in the middle 4:3 area, at least at the size of
+  the original at 640x480 (larger with a larger HUD size), and a long
+  subtitle scrolls again, as in the original. (M-P3-23)
+- **Intelligence items: text under the item, larger item.** The text of an
+  intelligence item was at the left of a wide screen, small, while the
+  item turns in the middle. The text is now under the item, at the size of
+  the subtitles, and the item is shown 1.5 times larger. (M-P3-23)
+- **Weapon icons clear of the ammo count.** With the large weapon icons at
+  a large HUD size, the last icon was on the ammo count. The icons now stay
+  above it, and get a little smaller if they must. (M-P3-12)
 - **The "Sound filters" option works.** This option in Performance options
   puts an echo on the sounds in tunnels, caves and small rooms, and muffles
   the sounds under water. The modern build did nothing with it, because the
@@ -356,6 +392,45 @@ Since the first public release:
   file the installer writes; `linux-install.sh` and `windows-install.bat`
   check the directory against it first, and stop if a file is missing,
   changed or not part of the release.
+- **Menu text in TrueType fonts.** In English the menus' text is drawn from
+  TrueType fonts, made at the size the screen needs, so it is crisp instead
+  of a scaled-up bitmap, at the size and width of the original text. As in
+  the original, the menus have three looks: menu items, Back and Continue
+  are in AdLib, the original's own face (a freeware AdLib by A. Carr); the
+  page titles are in Anton, a free font near to the original's; lists,
+  option values, the Display options and Jukebox pages and the help line are
+  in Noto Sans Mono (bold); the in-game dialogue and its choices are in
+  AdLib at the HUD's size. The in-game text (subtitles, messages, the typed
+  mission text, objectives, multiplayer scores) is in Liberation Sans Bold,
+  near to the original's plain bold face, at the HUD's size; the weapon and
+  ammo choosers and the sunglasses' mode are in Liberation Serif Bold, near
+  to the original's bold serif. The health, armour and ammo counts are in
+  Liberation Sans Bold too, as are the weapon hotkey numbers, at the HUD's
+  size (with the bitmap fonts, the original digits grow with the HUD now as
+  well). The fonts are in `nolfsrc.rez`, Anton, Noto Sans Mono and
+  Liberation Sans and Serif with their licences (SIL Open Font License).
+  `TrueTypeFonts 0` brings the bitmap fonts back. (M-P3-24)
+- **The developer console in Noto Sans Mono**, a monospaced font sized for
+  the screen, instead of the menus' small font. (M-P3-25)
+- **Menu text grows with the screen.** The menus' text was the same size at
+  every resolution, so on a large screen it was small inside a full-screen
+  menu (and half that again at 4K); it is now drawn at the menu page's
+  scale, as on a 640x480 screen, and check boxes beside it with it; Display
+  options' values line up. Message boxes follow, at the size the page has;
+  the field of view slider, Weapon hotkeys and the multiplayer setup pages
+  line their values up too. In play, the messages at the top left, the text
+  typed over cutscenes, subtitles, the objectives and the weapon icons'
+  numbers grow with the HUD (its size setting is on the Interface page), and
+  a countdown timer is no longer cut off at the top of the screen. The
+  Options and Display options items sit in the middle of their green box,
+  and the Interface page has a box that fits its options. The weapon and
+  ammo choosers (icons, frame and names) and the in-game dialogue with its
+  choices grow with the HUD too, the scroll arrows of long lists grow with
+  the menus, and "Intelligence gallery" is on two lines, as it is too wide
+  for its box; the gallery's mission list is in the middle of its own box.
+  The equipment selection pages work at every resolution: their slots no
+  longer push the list of weapons and gadgets out of its box (at 4K it
+  showed none), and their check marks grow with the text. (M-P3-23)
 - **Black side bars beside the menus** on wide screens, instead of the
   menus' green: the main menu and the other menu pages, the splash, pause,
   failure and loading screens. (M-P3-22)

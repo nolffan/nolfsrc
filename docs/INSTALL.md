@@ -231,7 +231,7 @@ If you get stuck in the level geometry, `mpclip` lets you fly out.
 |---|---|
 | `autoexec.cfg` | Your settings and key bindings, rewritten when the game exits. Delete it to start from the defaults (`defaults.cfg`). |
 | `Save/` | Saved games. |
-| `nolfsrc.rez` | This project's archive: the game's code, built from source, the modern build's own new files (the jukebox's list, the seasonal main menus) and its changes to the game's own data (weapon and layout tables, a few textures). It loads after the game's own archives, so it overrides them. |
+| `nolfsrc.rez` | This project's archive: the game's code, built from source, the modern build's own new files (the jukebox's list, the seasonal main menus, the menus' fonts with their licences) and its changes to the game's own data (weapon and layout tables, a few textures). It loads after the game's own archives, so it overrides them. |
 | `defaults.cfg`, `defctrls.cfg` | The default settings and controls. The modern build has its own (for example, the mouse wheel changes weapons); the archive includes them. |
 | `Custom/` | Mods: a `.rez` archive here can be picked in the launcher's custom archives, and loads after `nolfsrc.rez`. |
 | `launcher.ini` | The launcher's settings (its Advanced options, the custom archives to load, the command line), in the modern build; the original kept them in the Windows registry. |
