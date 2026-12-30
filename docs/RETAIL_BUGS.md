@@ -116,6 +116,8 @@ in.
 * [The rank data's reputation is read as a byte](#the-rank-datas-reputation-is-read-as-a-byte) (M-P5-34)
 * [Links to an object that does not exist](#links-to-an-object-that-does-not-exist) (M-P5-34)
 * [The cursor and the message box close the frame's drawing block](#the-cursor-and-the-message-box-close-the-frames-drawing-block) (M-P5-36)
+* [The server's console messages arrive empty](#the-servers-console-messages-arrive-empty) (M-P5-37)
+* [Each "Loading sprite" line has an empty line after it](#each-loading-sprite-line-has-an-empty-line-after-it) (M-P5-37)
 
 Every entry names the retail address it was read from, the binary, and the
 file that reproduces it. An entry is listed only once its function is
@@ -2417,3 +2419,39 @@ Its `EndOptimized2D` and `End3D` then close the outer block, so the two End
 calls of `RenderCamera` fail with `LT_NOTIN3D` (75). With `DebugLevel` 1 or
 more, `error.log` gets the three errors each frame. The cursor and the box
 still show. Reported by StenApp (issue #89).
+
+### The server's console messages arrive empty
+`sm_BroadcastPrintf` (lithtech.exe, server.dll) · `src/engine/server/smgr.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, M-P5-37, refs issue
+> #99): the text is written first, then the message id. The game prints a
+> `BPrint` to the console only, and not when it is empty.
+
+`ILTServer::BPrint` and the server's console commands (for example
+`serv ShowUsedFiles`) send a text to the clients as the game message
+`STC_BPRINT` (id 0), through `sm_BroadcastPrintf`. That function writes the
+id first and then the text. But the client takes the id of a game message
+from its last byte (`cchandler.cpp`, `sub_47a480`): `SendToClient` writes it
+after the data. Thus the client took the text's terminating 0 as the id,
+which is `STC_BPRINT` by chance, and read the text from the start, where
+the 0 of the id is. Every text arrived empty.
+
+The game client (`CGameClientShell::OnMessage`) adds a `STC_BPRINT` text to
+the messages on the screen and prints it to the console. So each one gave
+an empty line in the console and an empty message, which took the place of
+a real message on the screen. The Game of the Year mission's keyframers
+(`Worlds\GOTY\M16S01`) have keys with test texts ("finished", "suck me
+down"), which they print as their objects move: empty lines in the console,
+with any `DebugLevel`. Reported by StenApp (issue #99).
+
+
+### Each "Loading sprite" line has an empty line after it
+`cm_LoadSprite` (lithtech.exe) · `src/engine/lithtech/cmodelload.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, M-P5-37, refs issue
+> #100): the format has no `\n`.
+
+With `DebugLevel` 2 or more, the client prints `Loading sprite: %s\n` for
+each sprite it loads. The console ends each line itself, so the `\n` gave
+an empty line after each one, in the console and in `error.log`.
+Reported by StenApp (issue #100).

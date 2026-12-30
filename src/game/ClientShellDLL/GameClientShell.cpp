@@ -4765,9 +4765,21 @@ void CGameClientShell::OnMessage(uint8 messageID, HMESSAGEREAD hMessage)
 
 		case STC_BPRINT :
 		{
+#ifdef NOLFSRC_MODERN
+			// M-P5-37 (issue #99): a BPrint is debugging text (iltserver.h):
+			// to the console only, not to the messages on the screen, and
+			// not when it is empty. The engine sent every one empty
+			// (RETAIL_BUGS.md); now it sends the text, and some levels have
+			// test texts on their keyframer keys ("finished").
+			char msg[256];
+			hMessage->ReadStringFL(msg, sizeof(msg));
+			if (msg[0])
+				g_pLTClient->CPrint("%s", msg);
+#else
 			char msg[50];
 			hMessage->ReadStringFL(msg, sizeof(msg));
 			CSPrint(msg);
+#endif
 		}
 		break;
 

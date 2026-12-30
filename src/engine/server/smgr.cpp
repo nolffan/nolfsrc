@@ -7240,8 +7240,17 @@ void sm_BroadcastPrintf(char* pMsg, ...)
 
 	// WriteType<uint8> -- 0x1001393e is that instantiation, the same body as
 	// the word one a byte wide; lithtech.exe expands it at 0x00476074.
+#ifdef NOLFSRC_MODERN
+	// M-P5-37 (issue #99): the client takes a message's id from its LAST byte
+	// (cchandler.cpp, sub_47a480), as SendToClient writes it. Written
+	// first, the id 0 (STC_BPRINT) made the text start with a 0, so every
+	// BPrint arrived empty (RETAIL_BUGS.md). The text, then the id.
+	((CMsgStringView*)msg.m_pMsg)->WriteString(sBuffer);
+	((CPacket*)msg.m_pMsg)->WriteType((uint8)0);
+#else
 	((CPacket*)msg.m_pMsg)->WriteType((uint8)0);
 	((CMsgStringView*)msg.m_pMsg)->WriteString(sBuffer);
+#endif
 
 	sm_BroadcastToClientsEx(g_pServerMgr, 0xd, msg.m_pMsg, 0x80);
 }

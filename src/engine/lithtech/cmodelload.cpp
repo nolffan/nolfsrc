@@ -639,8 +639,16 @@ LTRESULT cm_LoadSpriteQ474(CClientMgrQ474* pMgr, CFileIdentQ474* pIdent,
 			// SECOND time rather than reusing pName.
 			if (g_DebugLevel >= 2)
 			{
+#ifdef NOLFSRC_MODERN
+				// M-P5-37 (issue #100): the console ends each line itself, so
+				// the retail "\n" gave an empty line after each sprite
+				// (RETAIL_BUGS.md)
+				con_ConsolePrint("Loading sprite: %s",
+				                 cm_GetFileNameQ474(pMgr->m_pFileMgr, pIdent));
+#else
 				con_ConsolePrint("Loading sprite: %s\n",
 				                 cm_GetFileNameQ474(pMgr->m_pFileMgr, pIdent));
+#endif
 			}
 
 			pSprite = spr_LoadQ474(pMgr, pStream);

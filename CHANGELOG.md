@@ -12,6 +12,11 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **No empty lines in the console.** The Game of the Year mission put
+  empty lines in the console (issue #99): the engine sent each of the
+  server's console messages empty. They now arrive with their text, in the
+  console only. With `DebugLevel` 2, each "Loading sprite" line also had
+  an empty line after it (issue #100). (M-P5-37)
 - **No drawing errors with a popup or a dialogue.** With an intelligence
   item's popup or a dialogue with choices open, the log got three drawing
   errors each frame (issue #89). (M-P5-36)
