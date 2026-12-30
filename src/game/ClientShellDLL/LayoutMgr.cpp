@@ -1703,9 +1703,10 @@ LTIntPt CLayoutMgr::GetSubtitleFullScreenPos()
 int CLayoutMgr::GetDialoguePosition()
 {
 #ifdef NOLFSRC_MODERN
-	// M-P3-23: the in-game dialogue, decision and menu windows hold the menu
-	// fonts, drawn at the menu scale: their sizes and places scale with them
-	return P3_MenuLen(GetInt(LO_DIALOGUE_TAG, LO_WINDOW_POS));
+	// M-P3-23: the in-game dialogue and decision windows hold the dialogue
+	// font, drawn at the HUD's scale (P3GetDialogueFont): their sizes and
+	// places scale with it. (The menu window's are at the menu scale.)
+	return P3_HUDLen(GetInt(LO_DIALOGUE_TAG, LO_WINDOW_POS));
 #else
 	return GetInt(LO_DIALOGUE_TAG, LO_WINDOW_POS);
 #endif
@@ -1715,7 +1716,7 @@ LTIntPt CLayoutMgr::GetDialogueSize()
 {
 #ifdef NOLFSRC_MODERN
 	LTIntPt pt = GetPoint(LO_DIALOGUE_TAG, LO_WINDOW_SIZE);
-	return LTIntPt(P3_MenuLen(pt.x), P3_MenuLen(pt.y));
+	return LTIntPt(P3_HUDLen(pt.x), P3_HUDLen(pt.y));
 #else
 	return GetPoint(LO_DIALOGUE_TAG, LO_WINDOW_SIZE);
 #endif
@@ -1724,7 +1725,7 @@ LTIntPt CLayoutMgr::GetDialogueTextOffset()
 {
 #ifdef NOLFSRC_MODERN
 	LTIntPt pt = GetPoint(LO_DIALOGUE_TAG, LO_WINDOW_TEXT_OFFSET);
-	return LTIntPt(P3_MenuLen(pt.x), P3_MenuLen(pt.y));
+	return LTIntPt(P3_HUDLen(pt.x), P3_HUDLen(pt.y));
 #else
 	return GetPoint(LO_DIALOGUE_TAG, LO_WINDOW_TEXT_OFFSET);
 #endif
@@ -1775,7 +1776,7 @@ void CLayoutMgr::GetDialogueCloseSound(char *pBuf, int nBufLen)
 int CLayoutMgr::GetDecisionPosition()
 {
 #ifdef NOLFSRC_MODERN
-	return P3_MenuLen(GetInt(LO_DECISION_TAG, LO_WINDOW_POS));
+	return P3_HUDLen(GetInt(LO_DECISION_TAG, LO_WINDOW_POS));
 #else
 	return GetInt(LO_DECISION_TAG, LO_WINDOW_POS);
 #endif
@@ -1786,7 +1787,7 @@ LTIntPt CLayoutMgr::GetDecisionTextOffset()
 {
 #ifdef NOLFSRC_MODERN
 	LTIntPt pt = GetPoint(LO_DECISION_TAG, LO_WINDOW_TEXT_OFFSET);
-	return LTIntPt(P3_MenuLen(pt.x), P3_MenuLen(pt.y));
+	return LTIntPt(P3_HUDLen(pt.x), P3_HUDLen(pt.y));
 #else
 	return GetPoint(LO_DECISION_TAG, LO_WINDOW_TEXT_OFFSET);
 #endif
@@ -1795,7 +1796,7 @@ LTIntPt CLayoutMgr::GetDecisionTextOffset()
 int CLayoutMgr::GetDecisionSpacing()
 {
 #ifdef NOLFSRC_MODERN
-	return P3_MenuLen(GetInt(LO_DECISION_TAG, LO_WINDOW_SPACING));
+	return P3_HUDLen(GetInt(LO_DECISION_TAG, LO_WINDOW_SPACING));
 #else
 	return GetInt(LO_DECISION_TAG, LO_WINDOW_SPACING);
 #endif

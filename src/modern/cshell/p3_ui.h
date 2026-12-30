@@ -37,6 +37,7 @@ int         P3_MenuY(int y);                // layout y -> screen y
 LTIntPt     P3_MenuPos(LTIntPt pos);
 LTRect      P3_MenuRect(const LTRect &rect);
 int         P3_MenuLen(int n);              // a layout length in pixels
+int         P3_HUDLen(int n);               // a 640x480 length at the HUD's scale, in pixels
 int         P3_LayoutLen(int n);            // a length in pixels in layout units
 
 // A control is kept at its layout position and is put at its place on the

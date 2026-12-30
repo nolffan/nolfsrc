@@ -15,7 +15,10 @@
 // The developer console (M-P3-25) is in Noto Sans Mono too. The message
 // font (messages, subtitles, mission text, objectives, scores: the retail
 // MsgFontFore.pcx, a plain bold grotesque) is in Liberation Sans Bold, at
-// the HUD's scale (M-P3-12) and not the menu scale.
+// the HUD's scale (M-P3-12) and not the menu scale. The chooser font (the
+// weapon and ammo choosers' names and counts, the sunglasses' mode: the
+// retail HUD_chooser.pcx, a bold serif) is in Liberation Serif Bold, at the
+// HUD's scale too.
 //
 // Each font is fitted to its retail bitmap font: its cell is the retail
 // image's height times the menu scale, its capitals are as tall as the
@@ -26,8 +29,8 @@
 // Our fonts are in nolfsrc.rez, in INTERFACE\FONTS\TTF\: AdLib.ttf
 // (freeware), and with their licences (SIL Open Font License 1.1)
 // Anton-Regular.ttf, Anton-OFL.txt, NotoSansMono-Regular.ttf,
-// NotoSansMono-OFL.txt, LiberationSans-Bold.ttf,
-// LiberationSans-OFL.txt. The game reads them
+// NotoSansMono-OFL.txt, LiberationSans-Bold.ttf, LiberationSerif-Bold.ttf,
+// Liberation-OFL.txt. The game reads them
 // through the engine's file functions, and adds them for its own process
 // only, from memory (AddFontMemResourceEx): no font file is written or
 // installed.
@@ -43,7 +46,7 @@
 class CLTGUIFont;
 
 // The retail menu fonts, in CInterfaceResMgr's order; then the message
-// font.
+// font and the chooser font.
 enum
 {
 	P3_TTF_SMALL = 0,
@@ -53,6 +56,7 @@ enum
 	P3_TTF_TITLE,
 	P3_TTF_MENU_FONTS,
 	P3_TTF_MSG = P3_TTF_MENU_FONTS,
+	P3_TTF_CHOOSER,
 	P3_TTF_FONTS
 };
 
@@ -64,8 +68,9 @@ int         P3_TTF_Enabled();
 // width (P3_TTF_MakeFont's nRetailWidth).
 const char *P3_TTF_Sample();
 
-// Font nWhich (P3_TTF_SMALL ... P3_TTF_MSG) remade from its TrueType face
-// for the scale fScale (the menu scale; the HUD scale for P3_TTF_MSG). nRetailHeight is the retail bitmap font's height,
+// Font nWhich (P3_TTF_SMALL ... P3_TTF_CHOOSER) remade from its TrueType
+// face for the scale fScale (the menu scale; the HUD scale for P3_TTF_MSG
+// and P3_TTF_CHOOSER). nRetailHeight is the retail bitmap font's height,
 // nRetailWidth the width of P3_TTF_Sample() in it (both at scale 1; 0 for
 // no width limit). False when the TrueType fonts are not in use or the
 // font could not be drawn; the font is then as it was.

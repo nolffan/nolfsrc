@@ -77,6 +77,11 @@ public:
 	// fixed width text
     void            SetFixedWidth(uint32 width) {m_dwWidth = width; m_bFixedWidth = LTTRUE; CalculateSize(); }
     void            ClearFixedWidth()           {m_bFixedWidth = LTFALSE; CalculateSize(); }
+#ifdef NOLFSRC_MODERN
+	// nolfsrc M-P3-23: the text on two lines, split at its last space (a
+	// long menu item)
+	void			P3SetTwoLines(LTBOOL bTwoLines) {m_bP3TwoLines = bTwoLines; CalculateSize(); }
+#endif
 
 protected:
 	// The selection for this control has changed
@@ -90,6 +95,10 @@ protected:
     uint32          m_dwWidth;              // The width of the control
     uint32          m_dwHeight;             // The height of the control
     LTBOOL           m_bFixedWidth;          // TRUE is we should format the text to fit a set width
+#ifdef NOLFSRC_MODERN
+	LTBOOL			m_bP3TwoLines;			// nolfsrc M-P3-23: see P3SetTwoLines
+	LTBOOL			P3TwoLines(int *pnW1, int *pnW2, int *pnH1, int *pnH2, char *szA, char *szB, int nLen);
+#endif
 
 	int				*m_pnValue;				// Receives the current selection when UpdateData is called
 

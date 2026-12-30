@@ -12,9 +12,37 @@
 #ifdef NOLFSRC_MODERN
 // M-P5-12: quick switch
 #include "cshell/p5_gameplay.h"
+// M-P3-12, M-P3-23, M-P3-24
+#include "cshell/p3_ui.h"
 #endif
 
 extern CGameClientShell* g_pGameClientShell;
+
+#ifdef NOLFSRC_MODERN
+// M-P3-24: the chooser's text (hString, or else szString). Drawn from
+// Liberation Serif Bold it has no shadow in its glyphs, as the retail image
+// has: one is drawn under it, at the HUD's scale.
+static void P3ChooserText(CLTGUIFont *pFont, HSTRING hString, char *szString, HSURFACE hDest,
+						  int x, int y, int justify, HLTCOLOR color, float fScale)
+{
+	if (!pFont || (!hString && !szString))
+		return;
+	if (g_pInterfaceResMgr->P3ChooserTTF())
+	{
+		int nShadow = (int)(fScale + 0.5f);
+		if (nShadow < 1)
+			nShadow = 1;
+		if (hString)
+			pFont->Draw(hString, hDest, x + nShadow, y + nShadow, justify, SETRGB(8,8,8));
+		else
+			pFont->Draw(szString, hDest, x + nShadow, y + nShadow, justify, SETRGB(8,8,8));
+	}
+	if (hString)
+		pFont->Draw(hString, hDest, x, y, justify, color);
+	else
+		pFont->Draw(szString, hDest, x, y, justify, color);
+}
+#endif
 
 
 namespace
@@ -236,6 +264,43 @@ void CWeaponChooser::Draw()
 	}
 
 
+#ifdef NOLFSRC_MODERN
+	// M-P3-12, M-P3-23: the chooser at the HUD's scale (its icons, their gaps
+	// and frame, and its text); M-P3-18: the previous and next weapons beside
+	// the current one
+    HSURFACE hScreen = g_pLTClient->GetScreenSurface();
+    uint32 nScreenHeight, nScreenWidth;
+    g_pLTClient->GetSurfaceDims (hScreen, &nScreenWidth, &nScreenHeight);
+	float yRatio = (float)nScreenHeight / 480.0f;
+	g_pInterfaceResMgr->P3ScaleChooserFont();
+	float fScale = P3_HUDScale();
+	int nIcon = (int)((float)kIconWidth * fScale);
+	int nGap = (int)((float)kIconSpacing * fScale);
+	int nFrame = (int)(3.0f * fScale + 0.5f);
+
+	int x = (int)nScreenWidth / 2;
+	int y = (int) (yRatio * kfIconY);
+
+	CLTGUIFont* pFont = g_pInterfaceResMgr->GetChooserFont();
+	if (pFont)
+		P3ChooserText(pFont, m_hWeaponStr, LTNULL, hScreen, x, y + nIcon + nGap, LTF_JUSTIFY_CENTER, kWhite, fScale);
+
+	x -= (NUM_WEAPON_ICONS * (nIcon + nGap)) / 2;
+	if (m_hWeaponSurf[0] && m_nWeapons[0] != m_nWeapons[kLastWeapon])
+		P3_DrawScaled(hScreen, m_hWeaponSurf[0], x, y, fScale, SETRGB_T(255,0,255));
+	x += (nIcon + nGap);
+	if (m_hWeaponSurf[1])
+	{
+        LTVector vColor = g_pLayoutMgr->GetChooserHighlightColor();
+
+        LTRect rect(x-nFrame,y-nFrame,x+nIcon+nFrame,y+nIcon+nFrame);
+        g_pLTClient->FillRect(hScreen,&rect,SETRGB_T(vColor.x,vColor.y,vColor.z));
+		P3_DrawScaledSolid(hScreen, m_hWeaponSurf[1], x, y, fScale);
+	}
+	x += (nIcon + nGap);
+	if (m_hWeaponSurf[2] && m_nWeapons[2] != m_nWeapons[1])
+		P3_DrawScaled(hScreen, m_hWeaponSurf[2], x, y, fScale, SETRGB_T(255,0,255));
+#else
     HSURFACE hScreen = g_pLTClient->GetScreenSurface();
     uint32 nScreenHeight, nScreenWidth;
     g_pLTClient->GetSurfaceDims (hScreen, &nScreenWidth, &nScreenHeight);
@@ -251,16 +316,10 @@ void CWeaponChooser::Draw()
 	}
 
 	x -= (NUM_WEAPON_ICONS * (kIconWidth + kIconSpacing)) / 2;
-#ifdef NOLFSRC_MODERN
-	// M-P3-18: the previous weapon beside the current one
-	if (m_hWeaponSurf[0] && m_nWeapons[0] != m_nWeapons[kLastWeapon])
-        g_pLTClient->DrawSurfaceToSurfaceTransparent(hScreen, m_hWeaponSurf[0], LTNULL, x, y,SETRGB_T(255,0,255));
-#else
 /*
 	if (m_hWeaponSurf[0] && m_nWeapons[0] != m_nWeapons[kLastWeapon])
         g_pLTClient->DrawSurfaceToSurfaceTransparent(hScreen, m_hWeaponSurf[0], LTNULL, x, y,SETRGB_T(255,0,255));
 */
-#endif
 	x += (kIconWidth + kIconSpacing);
 	if (m_hWeaponSurf[1])
 	{
@@ -279,11 +338,6 @@ void CWeaponChooser::Draw()
 */
 	x += (kIconWidth + kIconSpacing);
 
-#ifdef NOLFSRC_MODERN
-	// M-P3-18: the next weapon beside the current one
-	if (m_hWeaponSurf[2] && m_nWeapons[2] != m_nWeapons[1])
-        g_pLTClient->DrawSurfaceToSurfaceTransparent(hScreen, m_hWeaponSurf[2], LTNULL, x, y,SETRGB_T(255,0,255));
-#else
 /*
 	if (m_hWeaponSurf[2] && m_nWeapons[2] != m_nWeapons[1])
         g_pLTClient->DrawSurfaceToSurfaceTransparent(hScreen, m_hWeaponSurf[2], LTNULL, x, y,SETRGB_T(255,0,255));
@@ -441,6 +495,61 @@ void CAmmoChooser::Draw()
 		return;
 	}
 
+#ifdef NOLFSRC_MODERN
+	// M-P3-12, M-P3-23: the chooser at the HUD's scale (its icons, their gaps
+	// and frame, and its text); M-P3-18: the current ammo and the next one,
+	// the row centred
+	CPlayerStats *pStats = g_pInterfaceMgr->GetPlayerStats();
+
+    HSURFACE hScreen = g_pLTClient->GetScreenSurface();
+    uint32 nScreenHeight, nScreenWidth;
+    g_pLTClient->GetSurfaceDims (hScreen, &nScreenWidth, &nScreenHeight);
+	float yRatio = (float)nScreenHeight / 480.0f;
+	g_pInterfaceResMgr->P3ScaleChooserFont();
+	float fScale = P3_HUDScale();
+	int nIcon = (int)((float)kIconWidth * fScale);
+	int nGap = (int)((float)kIconSpacing * fScale);
+	int nFrame = (int)(3.0f * fScale + 0.5f);
+	int nCountUp = (int)(16.0f * fScale);
+
+	int x = (int)nScreenWidth / 2;
+	int y = (int) (yRatio * kfIconY);
+
+	CLTGUIFont *pFont = g_pInterfaceResMgr->GetChooserFont();
+	P3ChooserText(pFont, m_hAmmoStr, LTNULL, hScreen, x, y + nIcon + nGap, LTF_JUSTIFY_CENTER, kWhite, fScale);
+
+	LTBOOL bNextAmmo = (m_hAmmoSurf[kLastAmmo] && m_nAmmo[kLastAmmo] != m_nAmmo[kCurrAmmo]);
+	if (bNextAmmo)
+		x -= (NUM_AMMO_ICONS * (nIcon + nGap) - nGap) / 2;
+	else
+		x -= nIcon / 2;
+
+	if (m_hAmmoSurf[kCurrAmmo])
+	{
+        LTRect rect(x-nFrame,y-nFrame,x+nIcon+nFrame,y+nIcon+nFrame);
+        g_pLTClient->FillRect(hScreen,&rect,SETRGB_T(220,192,255));
+		P3_DrawScaledSolid(hScreen, m_hAmmoSurf[kCurrAmmo], x, y, fScale);
+		int count = pStats->GetAmmoCount(m_nAmmo[kCurrAmmo]);
+		if (count > 0 && count < 1000)
+		{
+			char szStr[5] = "";
+			sprintf(szStr,"%d",count);
+			P3ChooserText(pFont, LTNULL, szStr, hScreen, x + nIcon / 2, y + nIcon - nCountUp, LTF_JUSTIFY_CENTER, kWhite, fScale);
+		}
+	}
+	x += (nIcon + nGap);
+	if (bNextAmmo)
+	{
+		P3_DrawScaled(hScreen, m_hAmmoSurf[kLastAmmo], x, y, fScale, SETRGB_T(255,0,255));
+		int count = pStats->GetAmmoCount(m_nAmmo[kLastAmmo]);
+		if (count > 0 && count < 1000)
+		{
+			char szStr[5] = "";
+			sprintf(szStr,"%d",count);
+			P3ChooserText(pFont, LTNULL, szStr, hScreen, x + nIcon / 2, y + nIcon - nCountUp, LTF_JUSTIFY_CENTER, LTNULL, fScale);
+		}
+	}
+#else
 	CPlayerStats *pStats = g_pInterfaceMgr->GetPlayerStats();
 
     HSURFACE hScreen = g_pLTClient->GetScreenSurface();
@@ -454,17 +563,8 @@ void CAmmoChooser::Draw()
 	CLTGUIFont *pFont = g_pInterfaceResMgr->GetChooserFont();
 	pFont->Draw(m_hAmmoStr,hScreen,x,y+(kIconWidth + kIconSpacing),LTF_JUSTIFY_CENTER,kWhite);
 
-#ifdef NOLFSRC_MODERN
-	// M-P3-18: the current ammo and the next one, the row centred
-	LTBOOL bNextAmmo = (m_hAmmoSurf[kLastAmmo] && m_nAmmo[kLastAmmo] != m_nAmmo[kCurrAmmo]);
-	if (bNextAmmo)
-		x -= (NUM_AMMO_ICONS * (kIconWidth + kIconSpacing) - kIconSpacing) / 2;
-	else
-		x -= kIconWidth / 2;
-#else
 //	x -= (NUM_AMMO_ICONS * (kIconWidth + kIconSpacing)) / 2;
 	x -= kIconWidth / 2;
-#endif
 
 	if (m_hAmmoSurf[kCurrAmmo])
 	{
@@ -480,20 +580,6 @@ void CAmmoChooser::Draw()
 		}
 	}
 	x += (kIconWidth + kIconSpacing);
-#ifdef NOLFSRC_MODERN
-	// M-P3-18: the next ammo beside the current one
-	if (bNextAmmo)
-	{
-        g_pLTClient->DrawSurfaceToSurfaceTransparent(hScreen, m_hAmmoSurf[kLastAmmo], LTNULL, x, y,SETRGB_T(255,0,255));
-		int count = pStats->GetAmmoCount(m_nAmmo[kLastAmmo]);
-		if (count > 0 && count < 1000)
-		{
-			char szStr[5] = "";
-			sprintf(szStr,"%d",count);
-			pFont->Draw(szStr,hScreen,(x+kIconWidth/2),y + kIconWidth - 16,LTF_JUSTIFY_CENTER);
-		}
-	}
-#else
 /*
 	if (m_hAmmoSurf[kLastAmmo])
 	{

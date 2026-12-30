@@ -46,10 +46,11 @@ directory's `custom/`, which the release launcher loads, and it has no
     menu items, Anton (`Anton-Regular.ttf`, `Anton-OFL.txt`), the face of
     titles (M-P3-24), and Noto Sans Mono
     (`NotoSansMono-Regular.ttf`, `NotoSansMono-OFL.txt`), the face of lists,
-    help text and the console (M-P3-24, M-P3-25), and Liberation Sans Bold
-    (`LiberationSans-Bold.ttf`, `LiberationSans-OFL.txt`), the face of the
-    in-game text: subtitles, messages, mission text, objectives, scores
-    (M-P3-24). The game reads them from `nolfsrc.rez`.
+    help text and the console (M-P3-24, M-P3-25), Liberation Sans Bold
+    (`LiberationSans-Bold.ttf`), the face of the in-game text: subtitles,
+    messages, mission text, objectives, scores, and Liberation Serif Bold
+    (`LiberationSerif-Bold.ttf`), the face of the weapon and ammo choosers
+    (M-P3-24); `Liberation-OFL.txt` is the licence of both. The game reads them from `nolfsrc.rez`.
   - Changed retail files, from the recipes: the attribute files
     `ATTRIBUTES/ATTACHMENTS.txt`, `LAYOUT.txt`, `MODELBUTES.txt` and
     `WEAPONS.txt`; the second cosmonaut style's model

@@ -3013,6 +3013,17 @@ void CPlayerStats::DrawSunglass(HSURFACE hScreen, int nLeft, int nTop, int nRigh
 		CLTGUIFont* pFont = g_pInterfaceResMgr->GetChooserFont();
 		if (pFont)
 		{
+#ifdef NOLFSRC_MODERN
+			// M-P3-23: the chooser font at the HUD's scale; M-P3-24: drawn from
+			// Liberation Serif Bold it has no shadow of its own, so one is
+			// drawn under it
+			g_pInterfaceResMgr->P3ScaleChooserFont();
+			if (g_pInterfaceResMgr->P3ChooserTTF())
+			{
+				int nShadow = (int)(P3_HUDScale() + 0.5f);
+				pFont->Draw(m_hModeStr,hScreen,nTextX+nShadow,nTextY+nShadow,LTF_JUSTIFY_LEFT,SETRGB(8,8,8));
+			}
+#endif
 			pFont->Draw(m_hModeStr,hScreen,nTextX,nTextY,LTF_JUSTIFY_LEFT);
 		}
 	}

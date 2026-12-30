@@ -140,8 +140,9 @@ This project builds on the work of others:
   modern build's menu items; **the Anton Project Authors**, for Anton, the
   face of its page titles; **the Noto Project**, for Noto Sans Mono,
   the face of its lists, help text and console; and **Red Hat** and
-  **Google** (Ascender), for Liberation Sans, the face of its subtitles and
-  in-game messages (all three SIL Open Font License).
+  **Google** (Ascender), for Liberation Sans and Liberation Serif, the
+  faces of its subtitles, in-game messages and weapon and ammo choosers
+  (all SIL Open Font License).
 - **Wine**, **Proton** and **DXVK**, which run the game on Linux and the
   Steam Deck, and **333networks** (<https://333networks.com>), whose
   master server replaces GameSpy's.

@@ -421,7 +421,11 @@ LTBOOL CInterfaceMgr::Init()
 
 	dwcs.fAlpha = g_pLayoutMgr->GetDialogueAlpha();
 	dwcs.fDecisionAlpha = g_pLayoutMgr->GetDecisionAlpha();
+#ifdef NOLFSRC_MODERN
+	dwcs.pFont = m_InterfaceResMgr.P3GetDialogueFont();
+#else
 	dwcs.pFont = m_InterfaceResMgr.GetMediumFont();
+#endif
 
 	dwcs.bFrame = (strlen(szDlgFrame) > 0);
 	dwcs.bDecisionFrame = (strlen(szDlgFrame) > 0);

@@ -334,9 +334,9 @@ ScaleName9			= "mainoperativetext"
 ScaleName10			= "mainnolftext"
 
 [FolderGallery]
-PageRect			= (110,115,585,335)
-UpArrowPos			= (180,90)
-DownArrowPos		= (180,340)
+PageRect			= (170,115,585,335)
+UpArrowPos			= (240,90)
+DownArrowPos		= (240,340)
 ScaleName0			= "WeaponBackgroundSpr1"
 ScaleName1			= "GreenSelectTextBoxMod9"
 ScaleName2			= "GreenSelectTextBoxMod10"

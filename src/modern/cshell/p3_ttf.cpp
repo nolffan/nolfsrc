@@ -25,20 +25,21 @@ typedef HANDLE (WINAPI *P3AddFontMemResourceEx_t)(PVOID, DWORD, PVOID, DWORD *);
 // The faces, as the retail images have three: the menu face (medium,
 // large: a heavy grotesque with square counters), the title face (title: a
 // condensed heavy grotesque) and the monospaced face (small, help, the
-// console); and the message font's face (a plain grotesque). Each is read from nolfsrc.rez and added for this process only,
+// console); the message font's face (a plain grotesque) and the chooser
+// font's (a bold serif). Each is read from nolfsrc.rez and added for this process only,
 // from memory; its face name is read from the file.
-enum { P3_FACE_MENU, P3_FACE_TITLE, P3_FACE_MONO, P3_FACE_SANS, P3_TTF_FACES };
+enum { P3_FACE_MENU, P3_FACE_TITLE, P3_FACE_MONO, P3_FACE_SANS, P3_FACE_SERIF, P3_TTF_FACES };
 #define P3_TTF_DIR          "INTERFACE\\FONTS\\TTF\\"
 static const char *s_aszFile[P3_TTF_FACES] =
 {
 	P3_TTF_DIR "AdLib.ttf", P3_TTF_DIR "Anton-Regular.ttf", P3_TTF_DIR "NotoSansMono-Regular.ttf",
-	P3_TTF_DIR "LiberationSans-Bold.ttf"
+	P3_TTF_DIR "LiberationSans-Bold.ttf", P3_TTF_DIR "LiberationSerif-Bold.ttf"
 };
 static char s_aszFace[P3_TTF_FACES][LF_FACESIZE];
 static float s_afCap[P3_TTF_FACES];     // capital height over the em (0: not measured)
-static int s_anLoaded[P3_TTF_FACES] = { -1, -1, -1, -1 };
+static int s_anLoaded[P3_TTF_FACES] = { -1, -1, -1, -1, -1 };
 
-// Each retail font's image (P3_TTF_SMALL ... P3_TTF_MSG): its height, the height
+// Each retail font's image (P3_TTF_SMALL ... P3_TTF_CHOOSER): its height, the height
 // of its capitals and the row of its baseline, in pixels at scale 1, as the
 // retail images (INTERFACE\FONTS\font_*.pcx) have them; and its face.
 struct P3TTFRetail
@@ -55,6 +56,7 @@ static const P3TTFRetail s_aRetail[P3_TTF_FONTS] =
 	{ 14.0f,  7.0f, 10.0f, P3_FACE_MONO,  FW_BOLD   },    // help,   font_help.pcx (the small font's image)
 	{ 32.0f, 22.5f, 27.0f, P3_FACE_TITLE, FW_NORMAL },    // title,  font_title.pcx
 	{ 19.0f, 10.5f, 14.5f, P3_FACE_SANS,  FW_BOLD   },    // message, MsgFontFore.pcx
+	{ 16.0f,  8.0f, 10.0f, P3_FACE_SERIF, FW_BOLD   },    // chooser, HUD_chooser.pcx
 };
 
 // A face's glyphs fitted into a cell: the em (CreateFont's negative height),

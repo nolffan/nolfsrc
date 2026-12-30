@@ -2021,6 +2021,9 @@ void CBaseFolder::CreateUpArrow()
 		m_pUpArrow = debug_new(CBitmapCtrl);
         m_pUpArrow->Create(g_pLTClient,"interface\\ArrowUp.pcx","interface\\ArrowUpH.pcx","interface\\ArrowUpD.pcx", this, FOLDER_CMD_LEFT_ARROW);
 		m_pUpArrow->SetHelpID(IDS_HELP_LEFT);
+#ifdef NOLFSRC_MODERN
+		m_pUpArrow->SetScale(P3_MenuScale());	// M-P3-23: at the page's scale
+#endif
 	}
 }
 
@@ -2031,6 +2034,9 @@ void CBaseFolder::CreateDownArrow()
 		m_pDownArrow = debug_new(CBitmapCtrl);
         m_pDownArrow->Create(g_pLTClient,"interface\\ArrowDn.pcx","interface\\ArrowDnH.pcx","interface\\ArrowDnD.pcx", this, FOLDER_CMD_RIGHT_ARROW);
 		m_pDownArrow->SetHelpID(IDS_HELP_RIGHT);
+#ifdef NOLFSRC_MODERN
+		m_pDownArrow->SetScale(P3_MenuScale());	// M-P3-23: at the page's scale
+#endif
 	}
 }
 

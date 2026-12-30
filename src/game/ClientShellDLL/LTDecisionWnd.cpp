@@ -11,9 +11,9 @@
 ****************************************************************************/
 #include "StdAfx.h"
 #ifdef NOLFSRC_MODERN
-// M-P3-23: the wrapping width at the menu fonts' scale
+// M-P3-23: the wrapping width at the dialogue font's scale, the HUD's
 #include "cshell/p3_ui.h"
-#define P3_WIN_WIDTH(n)	P3_MenuLen(n)
+#define P3_WIN_WIDTH(n)	P3_HUDLen(n)
 #else
 #define P3_WIN_WIDTH(n)	(n)
 #endif
@@ -141,7 +141,11 @@ BOOL CLTDecisionWnd::DrawToSurface(HSURFACE hSurfDest)
 BOOL CLTDecisionWnd::ShowWindow(BOOL bShow, BOOL bPlaySound, BOOL bAnimate)
 {
 
+#ifdef NOLFSRC_MODERN
+	m_pFont = g_pInterfaceResMgr->P3GetDialogueFont();
+#else
 	m_pFont = g_pInterfaceResMgr->GetMediumFont();
+#endif
 
 	if(!bAnimate)
 		return CLTMaskedWnd::ShowWindow(bShow,bPlaySound,bAnimate);
@@ -267,7 +271,11 @@ BOOL CLTDecisionWnd::DisplayText(CStringArray *pcollDecisions, CLTWnd* pWnd, BOO
 	m_nCurSelection = 0;
 	int i;
 
+#ifdef NOLFSRC_MODERN
+	m_pFont = g_pInterfaceResMgr->P3GetDialogueFont();
+#else
 	m_pFont = g_pInterfaceResMgr->GetMediumFont();
+#endif
 
 
 	// Gotta have at least 2 decisions

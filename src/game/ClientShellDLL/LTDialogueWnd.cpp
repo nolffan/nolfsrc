@@ -65,7 +65,11 @@ BOOL CLTDialogueWnd::Init(DIALOGUEWNDCREATESTRUCT* pcs)
 	dwcs.pcollFrames = &m_collFrames;
 	dwcs.prcFrame = &m_rcFrame;
 	dwcs.prcTotal = &m_rcTotal;
+#ifdef NOLFSRC_MODERN
+	dwcs.pFont = g_pInterfaceResMgr->P3GetDialogueFont();
+#else
 	dwcs.pFont = g_pInterfaceResMgr->GetMediumFont();
+#endif
 
 	dwcs.bFrame = pcs->bDecisionFrame;
 	dwcs.fAlpha = pcs->fDecisionAlpha;
@@ -216,9 +220,23 @@ BOOL CLTDialogueWnd::SetPic(char *szBitmap)
 // ----------------------------------------------------------------------- //
 BOOL CLTDialogueWnd::ShowWindow(BOOL bShow, BOOL bPlaySound, BOOL bAnimate)
 {
+#ifdef NOLFSRC_MODERN
+	// M-P3-23: the window's size and place are at the HUD's scale, which the
+	// player can change at any time: taken again each time it opens
+	if (bShow && !m_bVisible && !m_bOpening && !m_bClosing)
+	{
+		LTIntPt sz = g_pLayoutMgr->GetDialogueSize();
+		m_yPos = g_pLayoutMgr->GetDialoguePosition();
+		MoveWindow(m_xPos, m_yPos, sz.x, sz.y);
+	}
+#endif
 		// Center us
 	MoveWindow((g_pGameClientShell->GetScreenWidth()-m_nWidth)/2,m_yPos);
+#ifdef NOLFSRC_MODERN
+	m_pFont = g_pInterfaceResMgr->P3GetDialogueFont();
+#else
 	m_pFont = g_pInterfaceResMgr->GetMediumFont();
+#endif
 
 	if(!bAnimate)
 		return CLTMaskedWnd::ShowWindow(bShow,bPlaySound,bAnimate);

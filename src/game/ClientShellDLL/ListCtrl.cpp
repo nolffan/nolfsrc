@@ -72,6 +72,13 @@ LTBOOL CListCtrl::Create ( int nHeight, LTBOOL bUseArrows, int nArrowOffset)
 			debug_delete(m_pDown);
             m_pDown = LTNULL;
 		}
+#ifdef NOLFSRC_MODERN
+		// M-P3-23: the arrows at the page's scale, as the list's text
+		if (m_pUp)
+			m_pUp->SetScale(P3_MenuScale());
+		if (m_pDown)
+			m_pDown->SetScale(P3_MenuScale());
+#endif
 
 	}
 

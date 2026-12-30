@@ -76,6 +76,11 @@ int P3_MenuLen(int n)
 	return (int)((float)n * P3_MenuScale());
 }
 
+int P3_HUDLen(int n)
+{
+	return (int)((float)n * P3_HUDScale());
+}
+
 // Mouse points reach the folders as the retail game passes them: relative
 // to the menu area's offset (CInterfaceMgr subtracts it).
 void P3_PointToCtrl(CLTGUICtrl *pCtrl, int &x, int &y)
