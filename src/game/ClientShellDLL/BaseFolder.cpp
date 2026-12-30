@@ -2277,6 +2277,44 @@ void CBaseFolder::CheckArrows()
 
 }
 
+#ifdef NOLFSRC_MODERN
+// M-P3-30: the main menu and Single player show the same Cate, but each
+// page makes its own model, which starts its animation again: she jumps
+// when the player goes from one page to the other. The page that removes
+// her keeps her animation and its time here, and the other page's Cate
+// goes on from there.
+static LTBOOL	s_bP3CateKept = LTFALSE;
+static uint32	s_nP3CateAnim = 0;
+static uint32	s_nP3CateTime = 0;
+
+static LTBOOL P3_IsCateFolder(int nFolderID)
+{
+	return (nFolderID == FOLDER_ID_SINGLE || nFolderID == P3_MainFolder(FOLDER_ID_MAIN));
+}
+
+static void P3_KeepCate(HOBJECT hChar)
+{
+	LTAnimTracker *pTracker = LTNULL;
+	s_bP3CateKept = LTFALSE;
+	if (!hChar || g_pModelLT->GetMainTracker(hChar, pTracker) != LT_OK || !pTracker)
+		return;
+	s_nP3CateAnim = g_pLTClient->GetModelAnimation(hChar);
+	if (g_pModelLT->GetCurAnimTime(pTracker, s_nP3CateTime) == LT_OK)
+		s_bP3CateKept = LTTRUE;
+}
+
+static void P3_RestoreCate(HOBJECT hChar)
+{
+	LTAnimTracker *pTracker = LTNULL;
+	if (!s_bP3CateKept || !hChar)
+		return;
+	s_bP3CateKept = LTFALSE;
+	g_pLTClient->SetModelAnimation(hChar, s_nP3CateAnim);
+	if (g_pModelLT->GetMainTracker(hChar, pTracker) == LT_OK && pTracker)
+		g_pModelLT->SetCurAnimTime(pTracker, s_nP3CateTime);
+}
+#endif
+
 // ----------------------------------------------------------------------- //
 //
 //	ROUTINE:	CBaseFolder::CreateInterfaceSFX
@@ -2338,10 +2376,23 @@ void CBaseFolder::CreateInterfaceSFX()
 	}
 #endif
 
+#ifdef NOLFSRC_MODERN
+	// M-P3-30: Single player has the main menu's background, and today's
+	// main menu's Cate with it
+	eFolderID eCharFolder = (eFolderID)m_nFolderID;
+	if (m_nFolderID == FOLDER_ID_SINGLE)
+		eCharFolder = (eFolderID)P3_MainFolder(FOLDER_ID_MAIN);
+	INT_CHAR *pChar = g_pLayoutMgr->GetFolderCharacter(eCharFolder);
+#else
 	INT_CHAR *pChar = g_pLayoutMgr->GetFolderCharacter((eFolderID)m_nFolderID);
+#endif
 	if (pChar)
 	{
 		CreateCharFX(pChar);
+#ifdef NOLFSRC_MODERN
+		if (P3_IsCateFolder(m_nFolderID))
+			P3_RestoreCate(m_CharSFX.GetObject());
+#endif
 		if (m_CharSFX.GetObject())
 		{
 			int reqID[MAX_INT_ATTACHMENTS];
@@ -2358,13 +2409,21 @@ void CBaseFolder::CreateInterfaceSFX()
 				CreateAttachFX(&acs);
 			}
 
+#ifdef NOLFSRC_MODERN
+			int numAtt = g_pLayoutMgr->GetFolderNumAttachments(eCharFolder);
+#else
 			int numAtt = g_pLayoutMgr->GetFolderNumAttachments((eFolderID)m_nFolderID);
+#endif
 			for (i = 0; i < numAtt; i++)
 			{
 				char szTemp[128];
 				char *pName = LTNULL;
 				char *pSocket = LTNULL;
+#ifdef NOLFSRC_MODERN
+				g_pLayoutMgr->GetFolderAttachment(eCharFolder, i, szTemp, 128);
+#else
 				g_pLayoutMgr->GetFolderAttachment( (eFolderID)m_nFolderID, i, szTemp, 128);
+#endif
 
 				pName = strtok(szTemp,";");
 				pSocket = strtok(NULL,";");
@@ -2386,8 +2445,15 @@ void CBaseFolder::CreateInterfaceSFX()
 
 }
 
+
 void CBaseFolder::RemoveInterfaceSFX()
 {
+#ifdef NOLFSRC_MODERN
+	if (P3_IsCateFolder(m_nFolderID))
+		P3_KeepCate(m_CharSFX.GetObject());
+	else
+		s_bP3CateKept = LTFALSE;
+#endif
 	while (m_SFXArray.GetSize() > 0)
 	{
 		CSpecialFX *pSFX = m_SFXArray[0];

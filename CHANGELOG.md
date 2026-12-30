@@ -18,6 +18,10 @@ Since the first public release:
   are one item. The arrow keeps its original shape and look (half-
   transparent white, white when selected), and is drawn sharp at every
   resolution instead of as a scaled 3D sprite. (M-P3-29)
+- **Cate on the Single player page.** It has the main menu's background, so
+  it now has the main menu's Cate too (the seasonal one when the main menu
+  has her). Her animation goes on from one page to the other, without a
+  jump. (M-P3-30)
 - **The "Sound filters" option works.** This option in Performance options
   puts an echo on the sounds in tunnels, caves and small rooms, and muffles
   the sounds under water. The modern build did nothing with it, because the
