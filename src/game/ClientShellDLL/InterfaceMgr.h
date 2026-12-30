@@ -325,6 +325,10 @@ class CInterfaceMgr
 		void	SetLoadLevelPhoto(char *pszPhoto);
 
 		void	UpdateCursor();
+#ifdef NOLFSRC_MODERN
+		// M-P5-36: bInBlock, called inside a Start3D/StartOptimized2D block
+		void	UpdateCursor(LTBOOL bInBlock);
+#endif
 
 		//only used if playing a multiplayer game and has chosen to start a new one
 		void	StartingNewGame() {m_bStartedNew = LTTRUE;}

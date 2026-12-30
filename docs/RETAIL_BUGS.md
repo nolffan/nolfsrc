@@ -115,6 +115,7 @@ in.
 * [Animation trackers are removed before they are added](#animation-trackers-are-removed-before-they-are-added) (M-P5-34)
 * [The rank data's reputation is read as a byte](#the-rank-datas-reputation-is-read-as-a-byte) (M-P5-34)
 * [Links to an object that does not exist](#links-to-an-object-that-does-not-exist) (M-P5-34)
+* [The cursor and the message box close the frame's drawing block](#the-cursor-and-the-message-box-close-the-frames-drawing-block) (M-P5-36)
 
 Every entry names the retail address it was read from, the binary, and the
 file that reproduces it. An entry is listed only once its function is
@@ -2398,3 +2399,21 @@ world's origin, where the player does not see it, and the lit lighter shows
 only its flame models. The modern renderers placed it in camera space with
 the wrong rotation: an orange quad across the view, with a column of light
 where it was nearly edge-on. Reported by nolffan (issue #107).
+
+### The cursor and the message box close the frame's drawing block
+`CInterfaceMgr::Draw`, `CInterfaceMgr::UpdateCursor` (CShell.dll) · `src/game/ClientShellDLL/InterfaceMgr.cpp`
+
+> **✅ FIXED in the modern build** (`NOLFSRC_MODERN`, M-P5-36, refs issue
+> #89): in `Draw()`, the message box and the cursor are drawn in the open
+> block.
+
+`CGameClientShell::RenderCamera` opens a block with `Start3D` and
+`StartOptimized2D`, and calls `CInterfaceMgr::Draw` in it. When a message
+box shows, `Draw` opens a second block for it. When the software cursor
+shows (a dialogue with choices, such as Mr. Smith's in `T01S03`; in the
+modern build also an intelligence item's popup), `UpdateCursor` opens a
+second block for it. The second `Start3D` fails with `LT_ALREADYIN3D` (74).
+Its `EndOptimized2D` and `End3D` then close the outer block, so the two End
+calls of `RenderCamera` fail with `LT_NOTIN3D` (75). With `DebugLevel` 1 or
+more, `error.log` gets the three errors each frame. The cursor and the box
+still show. Reported by StenApp (issue #89).

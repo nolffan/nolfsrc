@@ -12,6 +12,9 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **No drawing errors with a popup or a dialogue.** With an intelligence
+  item's popup or a dialogue with choices open, the log got three drawing
+  errors each frame (issue #89). (M-P5-36)
 - **One log file: `nolfsrc.log`.** The log was `modern.log`; the debug
   build also wrote `nolfsrc.log`. Now all builds write to `nolfsrc.log`,
   and the debug build writes more to it. The dedicated server's log is

@@ -3030,6 +3030,19 @@ LTBOOL CInterfaceMgr::Draw()
 		UpdateScreenFade();
 	}
 
+#ifdef NOLFSRC_MODERN
+	// M-P5-36 (issue #89): Draw() runs inside the block that
+	// CGameClientShell::RenderCamera opens. A second Start3D failed
+	// (LT_ALREADYIN3D), and the End calls after it closed the outer block,
+	// so RenderCamera's own End calls failed (LT_NOTIN3D). Draw in the
+	// open block (RETAIL_BUGS.md).
+	if (m_MessageBox.IsVisible())
+	{
+        m_MessageBox.Draw(g_pLTClient->GetScreenSurface());
+	}
+
+	UpdateCursor(LTTRUE);
+#else
 	if (m_MessageBox.IsVisible())
 	{
         g_pLTClient->Start3D();
@@ -3040,6 +3053,7 @@ LTBOOL CInterfaceMgr::Draw()
 	}
 
 	UpdateCursor();
+#endif
 
     return LTTRUE;
 }
@@ -5542,6 +5556,40 @@ void CInterfaceMgr::ShowDemoScreens(LTBOOL bQuit)
 }
 
 
+#ifdef NOLFSRC_MODERN
+void CInterfaceMgr::UpdateCursor()
+{
+	UpdateCursor(LTFALSE);
+}
+
+// M-P5-36: bInBlock, called inside a Start3D/StartOptimized2D block (from
+// Draw()): draw in it, and do not open or close one.
+void CInterfaceMgr::UpdateCursor(LTBOOL bInBlock)
+{
+	LTBOOL bHWC = (GetConsoleInt("HardwareCursor",0) > 0 && GetConsoleInt("DisableHardwareCursor",0) == 0);
+	if (bHWC != m_bUseHardwareCursor)
+		UseHardwareCursor(bHWC);
+	if (m_bUseCursor && !m_bUseHardwareCursor)
+	{
+		if (!bInBlock)
+		{
+			g_pLTClient->Start3D();
+			g_pLTClient->StartOptimized2D();
+		}
+		int curX = m_CursorPos.x + g_pInterfaceResMgr->GetXOffset();
+		int curY = m_CursorPos.y + g_pInterfaceResMgr->GetYOffset();
+
+		g_pLTClient->DrawSurfaceToSurfaceTransparent(g_pLTClient->GetScreenSurface(), m_InterfaceResMgr.GetSurfaceCursor(), LTNULL,
+												   curX, curY, hDefaultTransColor);
+
+		if (!bInBlock)
+		{
+			g_pLTClient->EndOptimized2D();
+			g_pLTClient->End3D();
+		}
+	}
+}
+#else
 void CInterfaceMgr::UpdateCursor()
 {
 	LTBOOL bHWC = (GetConsoleInt("HardwareCursor",0) > 0 && GetConsoleInt("DisableHardwareCursor",0) == 0);
@@ -5562,6 +5610,7 @@ void CInterfaceMgr::UpdateCursor()
 
 	}
 }
+#endif
 
 // Find the filename in the missing filename result..
 const char *FindFilename(const char *pFileName)
