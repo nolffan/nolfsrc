@@ -27,8 +27,10 @@
 #ifdef NOLFSRC_MODERN
 // M-P3: menus and HUD at any resolution
 #include "cshell/p3_ui.h"
-// M-P3-23: the menu page's scale the weapon numbers were made at
+// M-P3-23: the scale the weapon numbers were made at
 static float s_fP3NumberScale = 0.0f;
+// M-P3-24: whether they were made from P3NumberFont (else from a menu font)
+static LTBOOL s_bP3NumbersHUDFont = LTFALSE;
 // M-P3-32: the weapon hotkey icons resized smoothly (bilinear) to the
 // HUD's scale, and that scale; made again when it, or the icons, change
 static HSURFACE s_ahP3SmoothIcon[10];
@@ -42,6 +44,32 @@ static void P3FreeSmoothIcons()
 		s_ahP3SmoothIcon[n] = LTNULL;
 	}
 	s_fP3SmoothScale = 0.0f;
+}
+// M-P3-24: the weapon numbers' font, drawn from the TrueType face at the
+// HUD's scale, in Liberation Sans Bold, the HUD's numbers' face (as tall as
+// the medium font for large icons, else as the small font): AdLib's "2" has
+// a flat side and looked cut off, where the retail fonts' are round; NULL
+// when the TrueType fonts are not in use
+#include "cshell/p3_ttf.h"
+static CLTGUIFont *P3NumberFont(LTBOOL bLarge, float fScale)
+{
+	static CLTGUIFont *s_apFont[2] = { LTNULL, LTNULL };
+	static float s_afScale[2] = { 0.0f, 0.0f };
+	static LTBOOL s_abMade[2] = { LTFALSE, LTFALSE };
+	if (!g_pInterfaceResMgr->IsEnglish())
+		return LTNULL;
+	int k = bLarge ? 1 : 0;
+	if (s_afScale[k] != fScale)
+	{
+		if (!s_apFont[k])
+			s_apFont[k] = new CLTGUIFont;
+		s_afScale[k] = fScale;
+		// the retail small and medium images are 14 and 20 rows high
+		s_abMade[k] = s_apFont[k] && P3_TTF_MakeFont(s_apFont[k], P3_TTF_HUD,
+													 fScale, bLarge ? 20 : 14, 0,
+													 bLarge ? "P3TTF_NUMBERS_LARGE" : "P3TTF_NUMBERS", true);
+	}
+	return s_abMade[k] ? s_apFont[k] : LTNULL;
 }
 #endif
 #ifdef NOLFSRC_MODERN
@@ -4148,7 +4176,8 @@ void CPlayerStats::UpdateWeaponBindings()
 		}
 
 #ifdef NOLFSRC_MODERN
-		// M-P3-23: made again when the menu fonts change scale
+		// M-P3-23: made again when the menu fonts change scale (also when
+		// the HUD's scale changes: see P3DrawBoundWeapons)
 		if (m_hNumberSurf[i] && (bLarge != m_bLargeNumbers || s_fP3NumberScale != P3_MenuScale()))
 #else
 		if (m_hNumberSurf[i] && bLarge != m_bLargeNumbers)
@@ -4161,11 +4190,14 @@ void CPlayerStats::UpdateWeaponBindings()
 		{
 #ifdef NOLFSRC_MODERN
 			// M-P3-23: the number as the menu font draws it, at the menu
-			// page's scale (a font from the TrueType faces has no other
-			// size); P3DrawBoundWeapons draws it at the HUD's scale
+			// page's scale; P3DrawBoundWeapons draws it at the HUD's scale.
+			// M-P3-24: with the TrueType fonts, P3DrawBoundWeapons makes it
+			// again from a font at the HUD's scale, so that it is not made
+			// smaller (which loses columns of its pixels)
 			CLTGUIFont* pNumFont = bLarge ? g_pInterfaceResMgr->GetMediumFont() : g_pInterfaceResMgr->GetSmallFont();
 			m_hNumberSurf[i] = g_pInterfaceResMgr->CreateSurfaceFromString(pNumFont,szTriggers[i],kTransBlack);
 			s_fP3NumberScale = P3_MenuScale();
+			s_bP3NumbersHUDFont = LTFALSE;
 #else
 			if (bLarge)
 				m_hNumberSurf[i] = g_pInterfaceResMgr->CreateSurfaceFromString(g_pInterfaceResMgr->GetMediumFont(),szTriggers[i],kTransBlack);
@@ -4410,13 +4442,29 @@ void CPlayerStats::P3DrawBoundWeapons(HSURFACE hScreen, float fScale)
 		hTextColor = SETRGB(fade,fade,fade);
 	}
 
+	// M-P3-24: with the TrueType fonts the numbers are made at the HUD's
+	// scale, again when it changes
+	CLTGUIFont *pNumFont = P3NumberFont(m_bLargeNumbers, fScale);
+	if (pNumFont && (!s_bP3NumbersHUDFont || s_fP3NumberScale != fScale))
+	{
+		for (int n = 0; n < 10; n++)
+		{
+			if (m_hNumberSurf[n])
+				g_pLTClient->DeleteSurface(m_hNumberSurf[n]);
+			m_hNumberSurf[n] = g_pInterfaceResMgr->CreateSurfaceFromString(pNumFont,szTriggers[n],kTransBlack);
+		}
+		s_fP3NumberScale = fScale;
+		s_bP3NumbersHUDFont = LTTRUE;
+	}
+
 	// M-P3-23: the number's place and its shadow's, and the number itself,
-	// at the HUD's scale (the number is made at the menu page's)
-	int nTextOffset = nIconSize - (int)(8.0f * fScale);
-	if (m_bLargeNumbers)
-		nTextOffset -= (int)(8.0f * fScale);
+	// at the HUD's scale. The number is right-aligned in the icon's corner,
+	// its shadow inside the icon too: a fixed place (retail: 8 pixels from
+	// the right edge, 16 for large numbers) puts a wider digit off the
+	// screen's edge.
 	int nShadow = (fScale > 1.0f) ? (int)(fScale + 0.5f) : 1;
 	float fNumScale = fScale / ((s_fP3NumberScale > 0.0f) ? s_fP3NumberScale : 1.0f);
+	int nMargin = (int)(fScale + 0.5f);
 	for (int i = 0; i < 10; i++)
 	{
 		if (m_pbHaveWeapon && m_pbHaveWeapon[m_nBoundWeapons[i]] && m_hWeaponSurf[i])
@@ -4448,8 +4496,11 @@ void CPlayerStats::P3DrawBoundWeapons(HSURFACE hScreen, float fScale)
 				g_pLTClient->DrawSurfaceToSurface(hScreen, s_ahP3SmoothIcon[i], LTNULL, x, y);
 			else
 				P3_DrawScaledSolid(hScreen, m_hWeaponSurf[i], x, y, fScale);
-			if (GetConsoleInt("BindingNumbers",1) > 0)
+			if (GetConsoleInt("BindingNumbers",1) > 0 && m_hNumberSurf[i])
 			{
+				uint32 nNumW = 0, nNumH = 0;
+				g_pLTClient->GetSurfaceDims(m_hNumberSurf[i], &nNumW, &nNumH);
+				int nTextOffset = nIconSize - (int)((float)nNumW * fNumScale) - nShadow - nMargin;
 				g_pLTClient->SetOptimized2DBlend(LTSURFACEBLEND_MASK);
 				g_pLTClient->SetOptimized2DColor(hTextColor);
 				P3_DrawScaledSolid(hScreen,m_hNumberSurf[i],x+nTextOffset+nShadow,y+nShadow,fNumScale);

@@ -386,11 +386,11 @@ Since the first public release:
   near to the original's plain bold face, at the HUD's size; the weapon and
   ammo choosers and the sunglasses' mode are in Liberation Serif Bold, near
   to the original's bold serif. The health, armour and ammo counts are in
-  Liberation Sans Bold too, at the HUD's size (with the bitmap fonts, the
-  original digits grow with the HUD now as well). The fonts are in
-  `nolfsrc.rez`, Anton, Noto Sans Mono and Liberation Sans and Serif with
-  their licences (SIL Open Font License). `TrueTypeFonts 0` brings the
-  bitmap fonts back. (M-P3-24)
+  Liberation Sans Bold too, as are the weapon hotkey numbers, at the HUD's
+  size (with the bitmap fonts, the original digits grow with the HUD now as
+  well). The fonts are in `nolfsrc.rez`, Anton, Noto Sans Mono and
+  Liberation Sans and Serif with their licences (SIL Open Font License).
+  `TrueTypeFonts 0` brings the bitmap fonts back. (M-P3-24)
 - **The developer console in Noto Sans Mono**, a monospaced font sized for
   the screen, instead of the menus' small font. (M-P3-25)
 - **Menu text grows with the screen.** The menus' text was the same size at

@@ -75,10 +75,14 @@ const char *P3_TTF_Sample();
 // face for the scale fScale (the menu scale; the HUD scale for P3_TTF_MSG,
 // P3_TTF_CHOOSER and P3_TTF_HUD). nRetailHeight is the retail bitmap font's height,
 // nRetailWidth the width of P3_TTF_Sample() in it (both at scale 1; 0 for
-// no width limit). False when the TrueType fonts are not in use or the
-// font could not be drawn; the font is then as it was.
+// no width limit). bWholeInk: each glyph is as wide as its ink, which can
+// reach past its step (a bold made from a regular face does), and steps by
+// that (for a lone glyph that must not be cut, as the weapon hotkey
+// numbers). False when the TrueType fonts are not in use or the font could
+// not be drawn; the font is then as it was.
 bool        P3_TTF_MakeFont(CLTGUIFont *pFont, int nWhich, float fScale,
-							int nRetailHeight, int nRetailWidth, const char *szRefName);
+							int nRetailHeight, int nRetailWidth, const char *szRefName,
+							bool bWholeInk = false);
 
 // M-P3-25: the developer console's font (M-P2-01), Noto Sans Mono at a size
 // for nScreenHeight, remade when that changes; NULL when the TrueType fonts

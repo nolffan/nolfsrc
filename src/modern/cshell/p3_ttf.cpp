@@ -372,9 +372,9 @@ static P3TTFCell P3_TTF_Fit(HDC hDC, int nFace, int nCell, float fCap, float fBa
 	return c;
 }
 
-static bool P3_TTF_MakeFace(CLTGUIFont *pFont, int nFace, const P3TTFCell &cell, const char *szRefName);
+static bool P3_TTF_MakeFace(CLTGUIFont *pFont, int nFace, const P3TTFCell &cell, const char *szRefName, bool bWholeInk = false);
 
-bool P3_TTF_MakeFont(CLTGUIFont *pFont, int nWhich, float fScale, int nRetailHeight, int nRetailWidth, const char *szRefName)
+bool P3_TTF_MakeFont(CLTGUIFont *pFont, int nWhich, float fScale, int nRetailHeight, int nRetailWidth, const char *szRefName, bool bWholeInk)
 {
 	if (!pFont || nWhich < 0 || nWhich >= P3_TTF_FONTS || !P3_TTF_Enabled())
 		return false;
@@ -397,7 +397,7 @@ bool P3_TTF_MakeFont(CLTGUIFont *pFont, int nWhich, float fScale, int nRetailHei
 	DeleteDC(hDC);
 	ModernLog("TrueTypeFonts: %s in %s: cell %d, em %d, width %d, baseline %d; sample %d wide (at most %d)",
 			  szRefName, s_aszFace[r.nFace], cell.nCell, cell.nEm, cell.nWidth, cell.nBase, cell.nSample, nMaxWidth);
-	return P3_TTF_MakeFace(pFont, r.nFace, cell, szRefName);
+	return P3_TTF_MakeFace(pFont, r.nFace, cell, szRefName, bWholeInk);
 }
 
 CLTGUIFont *P3_TTF_ConsoleFont(int nScreenHeight)
@@ -433,7 +433,7 @@ CLTGUIFont *P3_TTF_ConsoleFont(int nScreenHeight)
 }
 
 // The font remade from face nFace, fitted to the cell.
-static bool P3_TTF_MakeFace(CLTGUIFont *pFont, int nFace, const P3TTFCell &cell, const char *szRefName)
+static bool P3_TTF_MakeFace(CLTGUIFont *pFont, int nFace, const P3TTFCell &cell, const char *szRefName, bool bWholeInk)
 {
 	HDC hDC = CreateCompatibleDC(NULL);
 	if (!hDC)
@@ -484,6 +484,11 @@ static bool P3_TTF_MakeFace(CLTGUIFont *pFont, int nFace, const P3TTFCell &cell,
 		}
 		if (nAdvance < 1)
 			nAdvance = 1;
+		// bWholeInk: the glyph is its ink's width, and a pixel more for the
+		// ink a bold made from a regular face spreads past what GDI reports
+		// (tmOverhang)
+		int nInkExtra = bWholeInk ? (tm.tmOverhang > 0 ? (int)tm.tmOverhang : 1) : 0;
+		nRight += nInkExtra;
 		uint32 nBox = (uint32)(nLeft + nRight) + 2 * P3_TTF_PAD;
 		if (x + nBox > P3_TTF_SHEET_WIDTH && x > 0)
 		{
@@ -499,6 +504,11 @@ static bool P3_TTF_MakeFace(CLTGUIFont *pFont, int nFace, const P3TTFCell &cell,
 		aX[i] = (uint32)aDrawX[i];
 		aY[i] = y + P3_TTF_PAD;
 		aW[i] = (uint32)nAdvance;
+		if (bWholeInk)
+		{
+			aX[i] = x + P3_TTF_PAD;
+			aW[i] = (uint32)(nLeft + nRight);
+		}
 		x += nBox;
 		if (x > nWidest)
 			nWidest = x;
