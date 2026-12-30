@@ -184,6 +184,11 @@ here: please report how it goes.
 
 ## First start
 
+- **"The game's data is not installed".** nolfsrc does not include the
+  game's data, and it does not download it. If you see this message, or the
+  game ends at once in Steam's Game Mode, run the install script of your
+  system first (see above), with the images of your own discs. The game
+  also writes the message to `nolfsrc.log`, next to `NOLF.exe`.
 - **Screen.** The game starts full screen, at a resolution that fits your
   screen. Choose the resolution and window mode in Options > Display (or the
   launcher's Display button). Window mode can be Full screen, Window or

@@ -12,6 +12,11 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **A message when the game's data is not installed.** The game does not
+  include the data of No One Lives Forever. Without it, the game asked for
+  a disc or ended without a word. Now it says that the data is not
+  installed and that the install script copies it from your discs, and it
+  writes this to `nolfsrc.log` (issue #102). (M-P1-40)
 - **FX.txt: no duplicate keys.** Two impact effects gave a key twice; the
   second line did nothing and is gone (issue #95). (M-P5-39)
 - **No flag errors as characters enter and leave a level.** With

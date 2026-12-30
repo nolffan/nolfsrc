@@ -12,6 +12,9 @@
 #include "regmgr.h"
 #include "RezFind.h"
 #include "launcher.h"
+#ifdef NOLFSRC_MODERN
+#include "..\..\modern\launcher\p1_notinstalled.h"
+#endif
 
 
 // Globals...
@@ -54,6 +57,18 @@ BOOL CheckCd(HWND hWnd)
 		CWaitCursor wait;
 		if (FindCd(&bOtherCd)) return(TRUE);
 	}
+
+#ifdef NOLFSRC_MODERN
+	// M-P1-40 (issue #102): no data in the game directory and no disc. The
+	// data is not installed: nolfsrc does not include it, and the install
+	// scripts copy it from the player's discs. Say so, and do not ask for
+	// a disc. A drive with the other disc still gets the retail message.
+	if (!bOtherCd)
+	{
+		P1_ReportStartError(hWnd, g_csCaption, P1_TEXT_NOT_INSTALLED);
+		return(FALSE);
+	}
+#endif
 
 	while (1)
 	{

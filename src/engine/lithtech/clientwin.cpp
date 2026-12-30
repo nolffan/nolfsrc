@@ -96,6 +96,7 @@
 #include "nolfsrc_crash.h"     // debug build only: crash backtraces (src/nolfsrc/)
 #ifdef NOLFSRC_MODERN
 #include "..\..\modern\cshell\p2_log.h"   // M-P2-18: the startup timings
+#include "..\..\modern\launcher\p1_notinstalled.h"   // M-P1-40
 #endif
 
 // windows.h renames engine methods out from under the SDK headers.
@@ -1757,6 +1758,13 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
 	if (!clu_dsi_BuildCommandLine(&args))
 	{
+#ifdef NOLFSRC_MODERN
+		// M-P1-40 (issue #102): no arguments at all (the empty list fails to
+		// allocate). lithtech.exe was started without NOLF.exe, which names
+		// the archives. Retail exits without a word.
+		if (g_nCluArgCount == 0)
+			P1_ReportStartError(NULL, "No One Lives Forever", P1_TEXT_NO_ARCHIVES);
+#endif
 		if (args.m_pArgs)
 			clu_sub_429080(args.m_pArgs);
 

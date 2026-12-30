@@ -66,6 +66,16 @@ esac
 HERE="$(pwd)"
 # a game directory built without the retail game (NODISCS=1) does not play
 if [ -f NOT-PLAYABLE.txt ]; then cat NOT-PLAYABLE.txt >&2; exit 1; fi
+# the game's data is not installed: nolfsrc does not include it (M-P1-40)
+if [ ! -f nolf.rez ] && [ ! -f NOLF.REZ ]; then
+    cat >&2 <<'EOF'
+linux-run.sh: the game's data is not installed in this folder (no nolf.rez).
+nolfsrc does not include the data of No One Lives Forever. Copy it from
+your own discs of the Game of the Year Edition: run ./linux-install.sh in
+this folder with your disc images. docs/INSTALL.md in nolfsrc tells how.
+EOF
+    exit 1
+fi
 WINEPREFIX="${WINEPREFIX:-$HOME/.wine-nolf}"
 WINEDEBUG="${WINEDEBUG:-fixme-all}"
 export WINEPREFIX WINEDEBUG

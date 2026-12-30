@@ -70,6 +70,7 @@
 #ifdef NOLFSRC_MODERN
 // M-P2-18: the startup timings in the log (issue #91)
 #include "cshell/p2_log.h"
+#include "launcher/p1_notinstalled.h"   // M-P1-40
 #endif
 
 #ifdef STRICT
@@ -936,6 +937,20 @@ uint32 CGameClientShell::OnEngineInitialized(RMode *pMode, LTGUID *pAppGuid)
 
 #ifdef NOLFSRC_MODERN
 	ModernLogStartup("game initialisation starts", 0);
+
+	// M-P1-40 (issue #102): the game's data is not installed: only nolfsrc's
+	// own archives opened, without the retail ones. Retail stopped on the
+	// first attribute file that it could not read.
+	{
+		ILTStream* pStream = LTNULL;
+		if (g_pLTClient->OpenFile(P1_INSTALL_CHECK_FILE, &pStream) != LT_OK || !pStream)
+		{
+			ModernLog("Start error: %s is not in the game's archives: the game's data is not installed", P1_INSTALL_CHECK_FILE);
+			g_pLTClient->ShutdownWithMessage("%s", P1_TEXT_NOT_INSTALLED);
+			return LT_ERROR;
+		}
+		pStream->Release();
+	}
 #endif
 	// Initialize all the global bute mgrs...
 

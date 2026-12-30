@@ -107,6 +107,7 @@
 #include "iltstream.h"         // ILTStream -- the demo file, slots 0x08/0x24
 #ifdef NOLFSRC_MODERN
 #include "..\..\modern\cshell\p2_log.h"   // M-P2-18: the startup timings
+#include "..\..\modern\launcher\p1_notinstalled.h"   // M-P1-40
 #endif
 #include "iclientshell.h"      // the game DLL's shell -- slots 0x30/0x34/0x38/
                                // 0x48/0x5c are reached below
@@ -1625,6 +1626,11 @@ LTRESULT CCmgClientMgr::Init(char** pResTrees, uint32 nResTrees, char* pCommands
 
 	if (nResTrees == 0)
 	{
+#ifdef NOLFSRC_MODERN
+		// M-P1-40 (issue #102): lithtech.exe started without NOLF.exe, which
+		// names the archives. Retail exits without a word.
+		P1_ReportStartError(LTNULL, "No One Lives Forever", P1_TEXT_NO_ARCHIVES);
+#endif
 		SetupError(LT_NOGAMERESOURCES);
 		cmg_Sub41fc90(this, LT_NOGAMERESOURCES | ERROR_SHUTDOWN);
 		RETURN_ERROR(1, "CClientMgr::Init", LT_NOGAMERESOURCES);
@@ -1636,6 +1642,10 @@ LTRESULT CCmgClientMgr::Init(char** pResTrees, uint32 nResTrees, char* pCommands
 	fm_AddTrees(m_pFileMgr, pResTrees, nResTrees, treeTypes, &nTreesAdded);
 	if (nTreesAdded == 0)
 	{
+#ifdef NOLFSRC_MODERN
+		// M-P1-40 (issue #102): none of the archives opens.
+		P1_ReportStartError(LTNULL, "No One Lives Forever", P1_TEXT_NOT_INSTALLED);
+#endif
 		SetupError(LT_CANTLOADGAMERESOURCES, pResTrees[0]);
 		cmg_Sub41fc90(this, LT_CANTLOADGAMERESOURCES);
 		RETURN_ERROR(1, "CClientMgr::Init", LT_CANTLOADGAMERESOURCES);

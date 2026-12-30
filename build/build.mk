@@ -469,8 +469,9 @@ LAUNCHER_LINKOBJ := launcher gamedlg gamehelp dlgconfig dlgcustom dlghelp dlgsou
 # differ. The retail build keeps its original output and link inputs.
 LAUNCHER_BINS := $(if $(MODERN),NOLFLauncher NOLF,NOLF)
 ifneq ($(MODERN),)
+# (with M-P1-40's message and the log it goes to: p1_notinstalled_body.h)
 $(foreach s,launcherentry gameentry,$(eval $(call compile,$(LAUNCHER)/Release/$(s).obj,$(LAUNCHER),..\..\modern\launcher\$(s).cpp,$(ENV),$(CL),\
-    /nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS /c /FoRelease/,wine-plain)))
+    /nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS /I ..\..\nolfsrc /c /FoRelease/,wine-plain)))
 # M-P1-28: CRegMgr keeping its values in launcher.ini, in place of
 # RegMgr.lib (for NolfServ.exe too)
 $(eval $(call compile,$(LAUNCHER)/Release/p1_settings.obj,$(LAUNCHER),..\..\modern\launcher\p1_settings.cpp,$(ENV),$(CL),\
