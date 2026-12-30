@@ -1,6 +1,14 @@
 --- a/ATTRIBUTES/FX.txt
 +++ b/ATTRIBUTES/FX.txt
-@@ -1419,9 +1419,6 @@
+@@ -972,7 +972,6 @@
+ DLightName0		= "Rocket" 
+ PolyDebrisName0	= "UWRocketDebris"
+ PShowerName0	= "WaterExpMed"
+-ScaleName0		= "RocketExp1"
+ //ScaleName1		= "RocketExp2"
+ //ScaleName2		= "RocketExp3"
+ //ScaleName3		= "GrenadeSmoke1"
+@@ -1419,9 +1418,6 @@
  ScaleName4		= "SleepGasScaleFX5"
  ScaleName5		= "SleepGasScaleFX1"
  ScaleName6		= "SleepGasScaleFX4"
@@ -10,3 +18,11 @@
  
  
  /*
+@@ -1556,7 +1552,6 @@
+ IgnoreLiquid	= 0
+ DoSurfaceFX		= 0
+ ScreenTint		= 0
+-DoSurfaceFX		= 1
+ BlastMark		= 0
+ Sound		    = "Snd\event\jumpinpool.WAV"
+ SoundRadius     = 1000

@@ -119,6 +119,7 @@ in.
 * [The server's console messages arrive empty](#the-servers-console-messages-arrive-empty) (M-P5-37)
 * [Each "Loading sprite" line has an empty line after it](#each-loading-sprite-line-has-an-empty-line-after-it) (M-P5-37)
 * [A character's flags change before it is in the world](#a-characters-flags-change-before-it-is-in-the-world) (M-P5-38)
+* [FX.txt gives two keys twice](#fxtxt-gives-two-keys-twice) (M-P5-39)
 
 Every entry names the retail address it was read from, the binary, and the
 file that reproduces it. An entry is listed only once its function is
@@ -2485,3 +2486,22 @@ when a level starts and ends:
 The refused notice does no harm: an object goes to the clients whole when
 it enters the world, and a leaving object needs no update. Only the errors
 are wrong. Reported by StenApp (issue #97).
+
+### FX.txt gives two keys twice
+`ATTRIBUTES/FX.txt` (game data, `nolf.rez`)
+
+> **✅ FIXED in the modern build** (M-P5-39, refs issue #95): the second
+> lines are removed (`src/modern/data/ATTRIBUTES/FX.txt.patch`). The game
+> uses the same values as before.
+
+Two impact effects give a key twice. The attribute reader (`CButeMgr`)
+keeps the first value and ignores the second:
+
+* `[ImpactFX18]` (`UWRocket`, the rocket under water): `ScaleName0` is
+  `UWRocketScaleFX1`, and later `RocketExp1`, among lines of the normal
+  rocket that are commented out.
+* `[ImpactFX35]` (`Splash`): `DoSurfaceFX` is `0`, and two lines later `1`.
+
+The second lines are left over from edits. The first values are the ones
+that the game has always used, so they stay. Reported by StenApp
+(issue #95).

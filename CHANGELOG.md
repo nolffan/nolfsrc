@@ -12,6 +12,8 @@ covers each change in detail, under its item number (M-P1-01 and so on).
 
 Since the first public release:
 
+- **FX.txt: no duplicate keys.** Two impact effects gave a key twice; the
+  second line did nothing and is gone (issue #95). (M-P5-39)
 - **No flag errors as characters enter and leave a level.** With
   `DebugLevel` set, the log had many `SetObjectUserFlags` and
   `SetObjectChangeFlags` errors at the start and end of each level
