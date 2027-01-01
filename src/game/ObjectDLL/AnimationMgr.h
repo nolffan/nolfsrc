@@ -7,6 +7,8 @@
 
 // CAnimationProp
 
+class CAnimationMgr;
+
 class CAnimationProp
 {
 	public :

@@ -10,8 +10,16 @@
 #include "stddef.h"
 
 
+// VC6's fstream.h has these as global classes; a standard library has them
+// as typedefs in std, which cannot be declared ahead.
+#if defined(_MSC_VER) && _MSC_VER < 1300
 class ostream;
 class istream;
+#else
+#include <iostream>
+using std::ostream;
+using std::istream;
+#endif
 
 
 #ifndef NO_PRAGMA_LIBS
@@ -251,7 +259,9 @@ protected:
 
 
 
+#if defined(_MSC_VER) && _MSC_VER < 1300
 typedef unsigned size_t;
+#endif
 
 
 /*
@@ -1007,7 +1017,9 @@ friend class zDFA;
     int edge, val, next1, next2;
 };
 
+#if defined(_MSC_VER) && _MSC_VER < 1300
 class istream;
+#endif
 
 class zNFA : public zErrHandling {
 friend class zDFA;
@@ -1203,7 +1215,7 @@ template<class T> void zPriorityQueue<T>::dtf(T *p)
 // length string keys.
 
 // Symbol table visit function type
-typedef (*stvf_t)(const char *, void *, void *);
+typedef int (*stvf_t)(const char *, void *, void *);
 // the visit function will be called with a pointer to the key,
 // a pointer to the associated object and a supplementary
 // pointer provided by the user of traverse.
@@ -1380,7 +1392,7 @@ class zFileName : public zErrHandling {
 public:
     enum zFileName_errors { baddrive = -1, colon = -2, noname = -3,
 			badname = -4, badext = -5, badpath = -6, pathlength = -7,
-			nullptr = -8, memory = -9, invalid = -9 };
+			null_ptr = -8, memory = -9, invalid = -9 };
 
 // There are three constructors, a default constructor,
 // one which takes a filename string as an argument,  and optionally
@@ -1823,7 +1835,7 @@ private:
 
 	int sizeup();
 	int sizedown();
-	static chunk;
+	static int chunk;
 
 	void **body;
 	int size, _current;
