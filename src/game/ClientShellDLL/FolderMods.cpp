@@ -594,7 +594,7 @@ void CFolderMods::FillArray()
 			m_nMods[nMID] = SEL_ALLOWED;
 	}
 
-	for (int i=0; i < pMission->nNumAllowedMods; i++)
+	int i; for (i=0; i < pMission->nNumAllowedMods; i++)
 	{
 		nMID = pMission->aAllowedMods[i];
 		m_nMods[nMID] = SEL_ALLOWED;

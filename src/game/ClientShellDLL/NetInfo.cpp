@@ -167,7 +167,7 @@ CNinfoGame* CNinfoMgr::AddGame(const char* sInfo, NetSession* pNetSession, DWORD
 	int nLen   = strlen(sBuf);
 	int nIndex = 0;
 
-	for (int i = nLen-2; i > 0; i--)
+	int i; for (i = nLen-2; i > 0; i--)
 	{
 		if (sBuf[i] == '\\' || sBuf[i] == '/')
 		{

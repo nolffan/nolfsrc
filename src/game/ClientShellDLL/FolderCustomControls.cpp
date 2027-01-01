@@ -911,13 +911,13 @@ uint32 CFolderCustomControls::GetControlType(uint32 deviceType, char *controlNam
 // fill the list of controls with binding data
 void CFolderCustomControls::FillControlList()
 {
-	for (int dev = 0; dev < FOLDER_CONTROLS_NUM_DEVICES; ++dev)
+	int dev; for (dev = 0; dev < FOLDER_CONTROLS_NUM_DEVICES; ++dev)
 	{
         if (!g_pLTClient->GetDeviceName (devices[dev],strDeviceName[dev], sizeof(strDeviceName[dev])) == LT_OK)
 		{
 			continue;
 		}
-		for (int i = 0; i < m_nEntries; i++)
+		int i; for (i = 0; i < m_nEntries; i++)
 		{
 			SAFE_STRCPY (m_pEntries[i].strControlName[dev], "");
 		}
