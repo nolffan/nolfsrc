@@ -24,10 +24,10 @@
 #define SKYPAN_TEXTURE	"Tex\\SkyPan.dtx"
 
 #define ADD_RAMP(num, time, r, g, b, group) \
-	ADD_REALPROP_FLAG(RampTime##num##, time, group)\
-	ADD_COLORPROP_FLAG(RampColor##num##, r, g, b, group)\
-	ADD_STRINGPROP_FLAG(Target##num##, "", group)\
-	ADD_STRINGPROP_FLAG(Message##num##, "", group)
+	ADD_REALPROP_FLAG(RampTime##num, time, group)\
+	ADD_COLORPROP_FLAG(RampColor##num, r, g, b, group)\
+	ADD_STRINGPROP_FLAG(Target##num, "", group)\
+	ADD_STRINGPROP_FLAG(Message##num, "", group)
 
 extern CGameServerShell *g_pGameServerShell;
 

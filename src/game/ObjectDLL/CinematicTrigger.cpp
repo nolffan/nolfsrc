@@ -22,17 +22,17 @@
 #include "ObjectMsgs.h"
 
 #define ADD_DIALOGUE_PROP(num, group) \
-	ADD_REALPROP_FLAG(Delay##num##, 0.0f, group)\
-	ADD_STRINGPROP_FLAG(Dialogue##num##, 0, group)\
-	ADD_STRINGPROP_FLAG(WhoPlaysDialogue##num##, "", group)\
-	ADD_STRINGPROP_FLAG(StartDialogueTriggerTarget##num##, "", group)\
-	ADD_STRINGPROP_FLAG(StartDialogueTriggerMsg##num##, "", group)\
-	ADD_STRINGPROP_FLAG(WhoPlaysDecisions##num##, "", group)\
-	ADD_STRINGPROP_FLAG(Decisions##num##, "", group)\
-	ADD_STRINGPROP_FLAG(Replies##num##, "", group)\
-	ADD_STRINGPROP_FLAG(RepliesTriggerTarget##num##, "", group)\
-	ADD_STRINGPROP_FLAG(RepliesTriggerMsg##num##, "", group)\
-    ADD_BOOLPROP_FLAG(Window##num##, LTFALSE, group)
+	ADD_REALPROP_FLAG(Delay##num, 0.0f, group)\
+	ADD_STRINGPROP_FLAG(Dialogue##num, 0, group)\
+	ADD_STRINGPROP_FLAG(WhoPlaysDialogue##num, "", group)\
+	ADD_STRINGPROP_FLAG(StartDialogueTriggerTarget##num, "", group)\
+	ADD_STRINGPROP_FLAG(StartDialogueTriggerMsg##num, "", group)\
+	ADD_STRINGPROP_FLAG(WhoPlaysDecisions##num, "", group)\
+	ADD_STRINGPROP_FLAG(Decisions##num, "", group)\
+	ADD_STRINGPROP_FLAG(Replies##num, "", group)\
+	ADD_STRINGPROP_FLAG(RepliesTriggerTarget##num, "", group)\
+	ADD_STRINGPROP_FLAG(RepliesTriggerMsg##num, "", group)\
+    ADD_BOOLPROP_FLAG(Window##num, LTFALSE, group)
 
 
 BEGIN_CLASS(CinematicTrigger)
