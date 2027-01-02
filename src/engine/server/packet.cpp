@@ -72,7 +72,11 @@ class StructBank
 public:
 	uint8  m_pad_00[0x08];
 	uint32 m_Unknown08;                      // +0x08  the grow count
+#ifdef NOLFSRC_64
+	uint8 m_pad_0c[0x14];
+#else
 	uint8  m_pad_0c[0x18 - 0x0c];
+#endif
 	void*  m_pFreeList;                      // +0x18  intrusive free list
 };
 
@@ -125,7 +129,11 @@ public:
 	LTLink* Allocate() { return (LTLink*)sb_Allocate(&m_Bank); }
 #endif
 
+#ifdef NOLFSRC_64
+	void*      m_vptr;
+#else
 	uint8      m_vptr[4];
+#endif
 	StructBank m_Bank;                       // +0x04
 };
 
@@ -136,7 +144,11 @@ extern CLinkNodeBank g_LinkNodeBank;         // 0x10058bc0
 class CLinkMgrView
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0xc48];
+#else
 	uint8      m_pad_00[0x848];
+#endif
 	StructBank m_Bank848;                    // +0x848
 };
 
@@ -146,7 +158,11 @@ class CLinkSObjData
 {
 public:
 	LTLink m_Links;                          // +0x00
+#ifdef NOLFSRC_64
+	uint8 m_pad_0c[0x20];
+#else
 	uint8  m_pad_0c[0x20 - 0x0c];
+#endif
 	class CLinkBaseClass* m_pBaseClass;      // +0x20  the game object
 };
 
@@ -170,9 +186,19 @@ public:
 class CLinkedObject
 {
 public:
+#ifdef NOLFSRC_64
+	// Not an object's field: with type 2 the linked end is a SoundInstance,
+	// whose m_pObjectRef this is, and in 64 bits that has its own offset.
+	uint8 m_pad_00[0x60];
+#else
 	uint8            m_pad_00[0x38];
+#endif
 	InterObjectLink* m_pLink38;              // +0x038
+#ifdef NOLFSRC_64
+	uint8 m_pad_3c[0x1e8];
+#else
 	uint8            m_pad_3c[0x188 - 0x3c];
+#endif
 	CLinkSObjData*   m_pSData;               // +0x188
 };
 
@@ -280,11 +306,23 @@ void sm_BreakInterObjectLink(CLinkMgrView* pMgr, CLinkedObject* pOwner,
 class CLinkSound
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x20];
+#else
 	uint8            m_pad_00[0x10];
+#endif
 	LTBOOL           m_bKill;                // +0x10
+#ifdef NOLFSRC_64
+	uint8 m_pad_14[0x18];
+#else
 	uint8            m_pad_14[0x20 - 0x14];
+#endif
 	float            m_fTimer;               // +0x20  seconds left
+#ifdef NOLFSRC_64
+	uint8 m_pad_24[0x18];
+#else
 	uint8            m_pad_24[0x34 - 0x24];
+#endif
 	uint32           m_PlaySoundFlags;       // +0x34  PLAYSOUND_*
 	InterObjectLink* m_pObjectRef;           // +0x38
 };
@@ -386,7 +424,11 @@ void sm_BreakAttachments(CLinkMgrView* pMgr, CLinkedObject* pObject,
 class CBspWorldData
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x48];
+#else
 	uint8    m_pad_00[0x34];
+#endif
 	LTPlane* m_pPlane;                       // 0x34
 	uint32   m_Flags;                        // 0x38  bit 0 gates the poly test
 };
@@ -397,19 +439,35 @@ class CBspVert
 {
 public:
 	LTVector* m_pVec;                        // 0x00
+#ifdef NOLFSRC_64
+	uint8 m_pad_04[0x18];
+#else
 	uint8     m_pad_04[0x18 - 0x04];
+#endif
 };
 
 class CBspPolyOwner
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x20];
+#else
 	uint8          m_pad_00[0x18];
+#endif
 	LTVector       m_Center;                 // 0x18  the bounding sphere
 	float          m_Radius;                 // 0x24
 	CBspWorldData* m_pParent;                // 0x28
+#ifdef NOLFSRC_64
+	uint8 m_pad_2c[0x28];
+#else
 	uint8          m_pad_2c[0x50 - 0x2c];
+#endif
 	uint16         m_nVerts;                 // 0x50
+#ifdef NOLFSRC_64
+	uint8 m_pad_52[0x6];
+#else
 	uint8          m_pad_52[0x54 - 0x52];
+#endif
 	CBspVert       m_Verts[1];               // 0x54  runs on past the record
 };
 
@@ -418,7 +476,11 @@ class CBspNode
 public:
 	CBspPolyOwner* m_pOwner;                 // 0x00
 	CBspNode*      m_pChild[2];              // 0x04  [0] behind, [1] in front
+#ifdef NOLFSRC_64
+	uint8 m_pad_0c[0x12];
+#else
 	uint8          m_pad_0c[0x16 - 0x0c];
+#endif
 	uint8          m_Flags;                  // 0x16
 };
 
@@ -695,3 +757,10 @@ int bspq_IntersectLineRec(CBspNode* pNode, CBspLineQuery* pQuery,
 		pNode = pNode->m_pChild[nSide == 0];
 	}
 }
+
+#ifdef NOLFSRC_64
+#include <stddef.h>
+static_assert(offsetof(CLinkedObject, m_pLink38) == offsetof(CLinkSound, m_pObjectRef), "one field, two views");
+static_assert(offsetof(CLinkedObject, m_pSData) == 0x250, "where LTObject has it (layout64.cpp)");
+static_assert(sizeof(InterObjectLink) == 0x28, "CServerMgr::Init sizes this bank's records");
+#endif

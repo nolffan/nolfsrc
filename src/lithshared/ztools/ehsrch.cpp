@@ -11,7 +11,11 @@ int zErrHandler::srch(void *ob)
 	while (lo <= hi)
 	{
 		slot = (lo + hi) / 2;
+#ifdef NOLFSRC_64
+		ptrdiff_t diff = (ptrdiff_t)dl[slot].object - (ptrdiff_t)ob;
+#else
 		long diff = (long)dl[slot].object - (long)ob;
+#endif
 		if (diff < 0)
 			lo = slot + 1;
 		else if (diff > 0)

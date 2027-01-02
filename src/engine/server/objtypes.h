@@ -87,7 +87,12 @@ public:
 	void InitFields();                       // 0x10024802
 
 public:
+#ifdef NOLFSRC_64
+	void*    m_TreeLinks[5][4];              // 0x04  worldtree.cpp's CWTLink, five of them
+	uint32   m_nTreeObjType;                 // 0x54
+#else
 	uint8    m_pad_04[0x58 - 0x04];
+#endif
 	// Cleared for every object of every type the first time the manager's
 	// counter comes off -1 (0x1002461c), and touched nowhere else in this
 	// file. A per-object cache stamp of some kind; name ours.
@@ -99,7 +104,11 @@ public:
 	class CAttachMgrView* m_pAttachMgr;      // 0x05c
 	LTLink   m_Link60;                       // 0x060
 	LTLink   m_Link6c;                       // 0x06c  m_pData is the object
+#ifdef NOLFSRC_64
+	void*    m_bLinked6c;                    // 0x078  LTObject's m_pTreeNode78
+#else
 	uint32   m_bLinked6c;                    // 0x078  nonzero while linked
+#endif
 	// The link the object hangs by in its manager's per-type list.
 	// om_CreateObject (0x1002585f) dl_AddHeads it into
 	// CUnknown390::m_Lists[type] with the object as its data.
@@ -148,7 +157,11 @@ public:
 	uint8    m_pad_144[0x150 - 0x144];
 	LTLink   m_Link150;                      // 0x150  m_pData is the object
 	float    m_fLink170Key;                  // 0x15c
+#ifdef NOLFSRC_64
+	uint8 m_pad_160[0x14];
+#else
 	uint8    m_pad_160[0x170 - 0x160];
+#endif
 	LTLink   m_Link170;                      // 0x170  m_pData is the object
 	void*    m_pUnknown17c;                  // 0x17c
 	uint16   m_n180;                         // 0x180
@@ -233,7 +246,11 @@ public:
 	// iterator (`??_H`) COMDAT that the shipped image has no counterpart
 	// for. Every function still matches either way — this only keeps an
 	// unmatchable 34-byte helper out of the object.
+#ifdef NOLFSRC_64
+	LTLink   m_Links1b4[5];                  // 0x1b4
+#else
 	uint8    m_Links1b4[0x1f0 - 0x1b4];      // 0x1b4
+#endif
 	// The transform pair the world-model retransform rebuilds; which of the
 	// two is the inverse is not established here, because the builder at
 	// 0x10011986 is not reconstructed.
@@ -257,7 +274,11 @@ public:
 	CObjContainer();                         // 0x10025630
 
 	uint16 m_ContainerCode;                  // 0x270
+#ifdef NOLFSRC_64
+	uint8 m_pad_272[0x6];
+#else
 	uint8  m_pad_272[0x274 - 0x272];
+#endif
 };
 
 // A canvas draws itself, so it carries a callback and the distance it wants
@@ -324,7 +345,11 @@ public:
 
 	void*    m_pUnknown1a8;                  // 0x1a8
 	void*    m_pUnknown1ac;                  // 0x1ac
+#ifdef NOLFSRC_64
+	uint8 m_Storage[0x40];
+#else
 	uint8    m_Storage[0x1ec - 0x1b0];       // 0x1b0
+#endif
 	void*    m_pCursorA;                     // 0x1ec
 	void*    m_pCursorB;                     // 0x1f0
 	LTVector m_v1f4;                         // 0x1f4

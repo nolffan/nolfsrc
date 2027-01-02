@@ -368,7 +368,11 @@ public:
 	// UNDECODED: +0x00..+0x67.  rezmgr.h's declaration order does not land
 	// m_bLowerCaseUsed on 0x68 by itself, so no field names are invented
 	// for this span -- only the two flags the code actually reads are named.
+#ifdef NOLFSRC_64
+	void* m_pad_00[0x90 / 8];
+#else
 	unsigned char m_pad_00[0x68];
+#endif
 	BOOLRz48      m_bLowerCaseUsed;                      // +0x68
 	BOOLRz48      m_bItemByIDUsed;                       // +0x6c
 };

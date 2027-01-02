@@ -692,7 +692,11 @@ LTRESULT LMessageImpl::WriteHStringFormatted(int messageCode, ...)
 
 	va_start(marker, messageCode);
 
+#ifdef NOLFSRC_64
+	return ((IMessageWrite*)this)->WriteFormattedHString((char*)(size_t)messageCode, &marker);
+#else
 	return ((IMessageWrite*)this)->WriteFormattedHString((char*)messageCode, &marker);
+#endif
 }
 
 LTRESULT LMessageImpl::WriteHStringArgList(int messageCode, va_list* pList)

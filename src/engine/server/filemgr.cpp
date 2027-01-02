@@ -124,7 +124,11 @@ public:
 	// 0xd4 is the size the open asks the allocator for, and it is the class's
 	// own size and not a literal: it reaches the allocator as `push $0xd4`
 	// out of a `new`, which is five bytes where a literal 1 would be two.
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x110];
+#else
 	uint8 m_pad_00[0xd4];
+#endif
 };
 
 // The record fs_OpenTree builds and fs_CloseTree tears down: this is
@@ -178,7 +182,11 @@ void fs_TermModule()
 class CFileBankRec
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x18];
+#else
 	uint8           m_pad_00[0x10];
+#endif
 	CFileTreeNode*  m_pTreeNode;             // +0x10
 };
 
@@ -201,7 +209,11 @@ public:
 	uint32 GetType();                        // 0x1003a640
 
 	char*  m_pName;                          // +0x00
+#ifdef NOLFSRC_64
+	uint8 m_pad_04[0x8];
+#else
 	uint8  m_pad_04[0x08 - 0x04];
+#endif
 	uint32 m_Time;                           // +0x08
 	uint32 m_nSize;                          // +0x0c
 };
@@ -231,7 +243,11 @@ class CFileWalk
 public:
 	COpenTree*         m_pTree;              // +0x000
 	struct _finddata_t m_Find;               // +0x004
+#ifdef NOLFSRC_64
+	intptr_t           m_hFind;              // +0x11c
+#else
 	long               m_hFind;              // +0x11c
+#endif
 	CRezDir*           m_pDir;               // +0x120
 	CRezTyp*           m_pTyp;               // +0x124
 	CRezItm*           m_pItm;               // +0x128
@@ -497,7 +513,11 @@ void fs_Init(CFileMgr* pFileMgr, CServerMgr* pMgr)
 	pFileMgr->m_pServerMgr = pMgr;
 
 	sb_FreeChunks(&pFileMgr->m_Bank.m_Bank, 1);
+#ifdef NOLFSRC_64
+	sb_Init2(&pFileMgr->m_Bank.m_Bank, 0x20, 0x40, 0x200);
+#else
 	sb_Init2(&pFileMgr->m_Bank.m_Bank, 0x14, 0x40, 0x200);
+#endif
 }
 
 // The loop's pNext is declared (and read) before pTree: lithtech.exe keeps
@@ -668,8 +688,13 @@ void fs_CloseTree(void* pTree)
 // fs_OpenStreamInTree.
 int ar_FindFile(COpenTree* pTree, char* pFilename, CFileFindState* pState)
 {
+#ifdef NOLFSRC_64
+	intptr_t           hFind;
+	intptr_t           nRet;
+#else
 	long               hFind;
 	long               nRet;
+#endif
 	char               szPath[500];
 	struct _finddata_t fd;
 
@@ -872,7 +897,11 @@ FileEntry* fs_BuildFileList(void** pTrees, int nTrees, char* pDirName)
 			else
 				sprintf(szPath, "%s\\%s", pDirName, state.m_Name);
 
+#ifdef NOLFSRC_64
+			pEntry = (FileEntry*)dalloc(strlen(szPath) + strlen(state.m_Name) + sizeof(FileEntry) + 2);
+#else
 			pEntry = (FileEntry*)dalloc(strlen(szPath) + strlen(state.m_Name) + 21);
+#endif
 
 			pEntry->m_pBaseFilename = (char*)pEntry + sizeof(FileEntry);
 			pEntry->m_pFullFilename = (char*)pEntry + sizeof(FileEntry) +
@@ -930,7 +959,11 @@ public:
 int fs_OpenTree(char* pName, void** phTree)
 {
 	struct _finddata_t fd;
+#ifdef NOLFSRC_64
+	intptr_t    hFind;
+#else
 	long        hFind;
+#endif
 	uint32      nSize;
 	COpenTree*  pRec;
 

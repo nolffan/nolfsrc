@@ -165,7 +165,11 @@ LTBOOL CModelSub14Q458::WalkQ458(void* pArg1, void* pArg2)
 class CObjSaveIndexViewQ458
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_000[0x13e];
+#else
 	uint8  m_pad_000[0x0ba];
+#endif
 	uint16 m_nSaveIndex;                     // 0x0ba  saveio.cpp:179
 };
 
@@ -175,7 +179,11 @@ public:
 class CUnknown390SaveViewQ458
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_000[0x360];
+#else
 	uint8  m_pad_000[0x220];
+#endif
 	LTList m_Lists[11];                      // 0x220
 };
 
@@ -252,7 +260,12 @@ public:
 	// +0x48 the tree is asked to resolve.  Offsets read at 0x0045b09d
 	// (`lea 0x4(%esi),%eax`) and 0x0045b073 (`add $0x48,%eax`).
 	char   m_Name[0x48 - 0x04];              // 0x04  the section's name
+#ifdef NOLFSRC_64
+	uint8 m_pad_4c[4];                       // IWorldBsp's base ends in padding
+	uint8 m_NodePath[0x8];                   // 0x48
+#else
 	uint8  m_NodePath[0x4c - 0x48];          // 0x48
+#endif
 };
 
 // worldtree2.cpp's CWTLinkN48C -- ltlink.h's LTLink plus the owning node
@@ -260,7 +273,11 @@ public:
 class CWTLinkQ458
 {
 public:
+#ifdef NOLFSRC_64
+	void* m_pad_00[4];
+#else
 	uint8 m_pad_00[0x10];
+#endif
 };
 
 // worldtree2.cpp's CWTNodeN48C, 0x5c bytes.  AddObjectLink is 0x0048cca0,
@@ -270,7 +287,11 @@ class CWTNodeQ458
 public:
 	void AddObjectLinkQ458(CWTLinkQ458* pLink, uint32 nList);   // 0x0048cca0
 
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x88];
+#else
 	uint8 m_pad_00[0x5c];
+#endif
 };
 
 // worldtree2.cpp's CWorldTreeN48C as slot 1 sees it: a vptr whose slot 0
@@ -283,7 +304,11 @@ class CWorldTreeQ458
 public:
 	virtual CWTNodeQ458* FindNodeFromPathQ458(void* pPath) = 0;   // slot 0
 
+#ifdef NOLFSRC_64
+	uint8 m_pad_004[0x10];
+#else
 	uint8       m_pad_004[0x0c - 0x04];
+#endif
 	CWTNodeQ458 m_RootNode;                  // 0x0c
 };
 
@@ -309,11 +334,24 @@ struct WTFindInfoQ458
 	LTVector           m_vCenter;            // +0x04   0x0045aeeb
 	float              m_fRadius;            // +0x10
 	WTBoxCallbackQ458  m_pfnCallback;        // +0x14   0x0045af73
+#ifdef NOLFSRC_64
+	void*              m_n018;               // +0x18
+#else
 	uint32             m_n018;               // +0x18   0x0045af7d
+#endif
 	void*              m_pUserData;          // +0x1c   0x0045af76
+#ifdef NOLFSRC_64
+	void*              m_n020;               // +0x20
+	void*              m_n024;               // +0x24
+#else
 	uint32             m_n020;               // +0x20   0x0045af84
 	uint32             m_n024;               // +0x24   0x0045af9f
+#endif
+#ifdef NOLFSRC_64
+	uint8 m_pad_028[0x20];
+#else
 	uint8              m_pad_028[0x44 - 0x28];
+#endif
 	CWTCodeHolderQ458* m_pCodeHolder;        // +0x44   0x0045af8b
 };
 
@@ -343,7 +381,11 @@ class CBspWalkNodeQ458
 public:
 	CBspPolyOwnerQ458* m_pOwner;             // 0x00
 	CBspWalkNodeQ458*  m_pChild[2];          // 0x04  [0] behind, [1] in front
+#ifdef NOLFSRC_64
+	uint8 m_pad_0c[0x10];
+#else
 	uint8              m_pad_0c[0x14 - 0x0c];
+#endif
 	uint16             m_nPolyIndex;         // 0x14
 	uint8              m_Flags;              // 0x16
 
@@ -353,14 +395,22 @@ public:
 class CBspPolyParentQ458
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x48];
+#else
 	uint8    m_pad_00[0x34];
+#endif
 	LTPlane* m_pPlane;                       // 0x34
 };
 
 class CBspPolyOwnerQ458
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x30];
+#else
 	uint8               m_pad_00[0x28];
+#endif
 	CBspPolyParentQ458* m_pParent;           // 0x28
 };
 
@@ -372,17 +422,33 @@ inline LTPlane* CBspWalkNodeQ458::GetPlane()
 class CBspWorldPolyQ458
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x1a];
+#else
 	uint8  m_pad_00[0x16];
+#endif
 	uint16 m_nIndex;                         // 0x16
+#ifdef NOLFSRC_64
+	uint8 m_pad_18[0x2c];
+#else
 	uint8  m_pad_18[0x30 - 0x18];
+#endif
 };
 
 class CBspWorldViewQ458
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0xc0];
+#else
 	uint8               m_pad_00[0x88];
+#endif
 	CBspWorldPolyQ458*  m_pPolys;            // 0x88   0x0045af5f
+#ifdef NOLFSRC_64
+	uint8 m_pad_8c[0x18];
+#else
 	uint8               m_pad_8c[0x9c - 0x8c];
+#endif
 	CBspWalkNodeQ458*   m_pRoot;             // 0x9c   0x0045aeda
 };
 
@@ -484,7 +550,11 @@ public:
 	void*  m_Unknown04;                      // +0x04
 	void (*m_pFn08)(void*, void*);           // +0x08
 	void (*m_pFn0c)(void*, void*);           // +0x0c
+#ifdef NOLFSRC_64
+	void*  m_Unknown10;                      // +0x10
+#else
 	uint32 m_Unknown10;                      // +0x10
+#endif
 	int  (*m_pFn14)(void*, void*);           // +0x14
 	void*  m_Unknown18;                      // +0x18
 	// Never written by the constructor; 0x0045afa2 is its only store.
@@ -524,8 +594,16 @@ public:
 	// the same run as CObjBase::m_pad_04.  Raw bytes rather than an array
 	// of a class with a constructor, which is objtypes.h's own idiom for
 	// CObjWorldModel::m_Links1b4 and keeps a `??_H` out of the object.
+#ifdef NOLFSRC_64
+	uint8 m_Links[0xa0];
+#else
 	uint8          m_Links[0x054 - 0x004];   // 0x004
+#endif
+#ifdef NOLFSRC_64
+	uint8 m_pad_054[0x1d0];
+#else
 	uint8          m_pad_054[0x1a8 - 0x054];
+#endif
 	IWorldBspQ458* m_pWorldBsp;              // 0x1a8
 };
 
@@ -747,7 +825,11 @@ public:
 	~CTermMessageQ458() {}
 
 	CTermAbstractIOQ458           m_Base;            // +0x00
+#ifdef NOLFSRC_64
+	uint8 m_pad_08[0x78];
+#else
 	uint8                         m_pad_08[0x50 - 0x08];
+#endif
 	CMoArray<uint8, DefaultCache> m_PacketData;      // +0x50
 };
 
@@ -765,7 +847,11 @@ public:
 	void* DeleteQ458(unsigned int nFlags);           // 0x0045a160
 
 	uint32           m_Unknown00;                    // +0x00
+#ifdef NOLFSRC_64
+	void*        m_Unknown04;                // +0x04
+#else
 	uint32           m_Unknown04;                    // +0x04
+#endif
 	uint32           m_Unknown08;                    // +0x08
 	CTermMessageQ458 m_Msg;                          // +0x0c
 };

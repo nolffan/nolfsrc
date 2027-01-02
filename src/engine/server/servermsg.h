@@ -209,7 +209,11 @@ void lmsg_ReadCompRotation(class LMessageImpl* pMsg, LTRotation* pRot);
 class CPosRef
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x1f0];
+#else
 	uint8    m_pad_00[0x144];
+#endif
 	LTVector m_vMin;                         // +0x144
 	LTVector m_vMax;                         // +0x150
 	// Per-axis scale, and the arithmetic says what it holds: the writer
@@ -766,7 +770,11 @@ public:
 	// vtable. si_SetupInterface (smgr.cpp, 0x1002fd9b) fills all of it in
 	// one straight run of stores; the declaration order here is iltserver.h's
 	// and pins each offset, so the shipped store offsets are the check on it.
+#ifdef NOLFSRC_64
+	uint8 m_pad_000[0x10];
+#else
 	uint8           m_pad_000[0x008];
+#endif
 	SharedCommonLT* m_pCommonLT;             // 0x008
 	SPhysicsLT*     m_pPhysicsLT;            // 0x00c
 	class ILTModel*     m_pModelLT;          // 0x010

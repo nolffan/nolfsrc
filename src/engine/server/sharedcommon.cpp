@@ -498,7 +498,11 @@ void sm_BroadcastToClientsEx(CServerMgr* pMgr, int nPacketID,
 class CObjLink60View
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0xb8];
+#else
 	uint8  m_pad_00[0x60];
+#endif
 	LTLink m_Link60;                         // +0x60
 };
 

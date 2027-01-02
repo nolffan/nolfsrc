@@ -15,10 +15,14 @@ void sb_Init(StructBank *pBank, DWORD structSize, DWORD cacheSize)
 	if(pBank->m_AlignedStructSize < sizeof(StructLink))
 		pBank->m_AlignedStructSize = sizeof(StructLink);
 
+#ifdef NOLFSRC_64
+	pBank->m_AlignedStructSize = (pBank->m_AlignedStructSize + 7) & ~7;
+#else
 	if(pBank->m_AlignedStructSize % 4 != 0)
 	{
 		pBank->m_AlignedStructSize += (4 - (pBank->m_AlignedStructSize % 4));
  	}
+#endif
 	
 	pBank->m_nPages = 0;
 	pBank->m_nTotalObjects = 0;

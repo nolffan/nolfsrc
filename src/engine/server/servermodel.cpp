@@ -1,4 +1,7 @@
 // server.dll — the server's ILTModel setter overrides (reconstruction). Build /O1.
+#ifdef NOLFSRC_64
+#include <stddef.h>
+#endif
 #include "servermodel.h"
 #include "servermgr.h"
 #include "de_error.h"
@@ -760,7 +763,11 @@ LTRESULT sm_LoadWorldObjects(CServerMgr* pMgr, ILTStream* pStream,
 			pStream->Read(&nPropFlags, 4);
 			pStream->Read(&nPropLen, 2);
 
+#ifdef NOLFSRC_64
+			pProp = (ObjectProp*)dalloc(nPropLen + offsetof(ObjectProp, m_String) + 3);
+#else
 			pProp = (ObjectProp*)dalloc(nPropLen + 0x5b);
+#endif
 
 			pProp->m_Type = nPropType;
 			strncpy(pProp->m_Name, sPropName, sizeof(pProp->m_Name) - 1);

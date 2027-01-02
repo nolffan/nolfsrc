@@ -44,7 +44,11 @@
 class WorldBspData
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_000[0x48];
+#else
 	uint8    m_pad_000[0x34];
+#endif
 	LTPlane* m_pPlane;                       // 0x34
 	uint32   m_nFlags;                       // 0x38
 };
@@ -59,21 +63,37 @@ public:
 struct WorldPolyVertex
 {
 	LTVector* m_pPos;                        // 0x00
+#ifdef NOLFSRC_64
+	uint8 m_pad_04[0x18];
+#else
 	uint8     m_pad_04[0x18 - 0x04];
+#endif
 };
 
 class WorldPolyOwner
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_000[0x20];
+#else
 	uint8         m_pad_000[0x18];
+#endif
 	// The polygon's bounding sphere, which is what the physics rejects on
 	// before it looks at any edge.
 	LTVector      m_vCentre;                 // 0x18
 	float         m_fRadius;                 // 0x24
 	WorldBspData* m_pParent;                 // 0x28
+#ifdef NOLFSRC_64
+	uint8 m_pad_02c[0x28];
+#else
 	uint8         m_pad_02c[0x50 - 0x2c];
+#endif
 	uint16        m_nVertices;               // 0x50
+#ifdef NOLFSRC_64
+	uint8 m_pad_052[0x6];
+#else
 	uint8         m_pad_052[0x54 - 0x52];
+#endif
 	WorldPolyVertex m_Vertices[1];           // 0x54  as many as m_nVertices
 
 	LTPlane* GetPlane() { return m_pParent->m_pPlane; }
@@ -82,7 +102,11 @@ public:
 class WorldSurface
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x54];
+#else
 	uint8  m_pad_00[0x3c];
+#endif
 	uint16 m_nTextureFlags;                  // 0x3c
 };
 
@@ -92,7 +116,11 @@ public:
 struct WorldPolyRef
 {
 	WorldPolyOwner* m_pOwner;                // 0x00
+#ifdef NOLFSRC_64
+	uint8 m_pad_04[0x23];
+#else
 	uint8           m_pad_04[0x17 - 0x04];
+#endif
 	// Which of the seven box projections applies to this polygon's plane:
 	// one per axis direction for a plane that is axis-aligned, and the
 	// general one for everything else (name ours).
@@ -103,7 +131,11 @@ class WorldPoly
 {
 public:
 	WorldPolyOwner* m_pOwner;                // 0x00
+#ifdef NOLFSRC_64
+	uint8           m_pad_04[0x28];
+#else
 	uint8           m_pad_04[0x28 - 0x04];
+#endif
 	WorldSurface*   m_pSurface;              // 0x28
 
 	LTPlane* GetPlane() { return m_pOwner->m_pParent->m_pPlane; }
@@ -148,7 +180,11 @@ public:
 
 	// The world's name, inline rather than a pointer -- the physics passes
 	// &m_Name to a %s.
+#ifdef NOLFSRC_64
+	char     m_Name[0x12c - 0x008];          // 0x004
+#else
 	char     m_Name[0x0c4 - 0x004];          // 0x004
+#endif
 	LTVector m_vBoxMin;                      // 0x0c4
 	LTVector m_vBoxMax;                      // 0x0d0
 };
@@ -189,12 +225,20 @@ public:
 	                                         //        its +8 points back here)
 	class CClassInfo* m_pClass;              // +0x24  the class manager's record
 	void*  m_Unknown28;                      // +0x28  freed by removal when set
+#ifdef NOLFSRC_64
+	void*  m_Unknown2c;                      // +0x2c  a CMessageRef: nonzero keeps the object out
+#else
 	uint32 m_Unknown2c;                      // +0x2c  nonzero keeps the object out
+#endif
 	                                         //        of the inactive sweep
 	void*  m_pModelFile;                     // +0x30  file identifiers, not names:
 	void*  m_pSkinFile;                      // +0x34  GetModelFilenames resolves both
 	                                         //        through the file manager
+#ifdef NOLFSRC_64
+	uint8 m_pad_38[0x8];
+#else
 	uint8  m_pad_38[0x3c - 0x38];
+#endif
 	LTLink m_StateLink;                      // +0x3c  in the 0x8dc list: actives are
 	                                         //        walked forward, inactives from
 	                                         //        the tail (GetNextObject pair)
@@ -242,12 +286,23 @@ public:
 	virtual void _p3c()=0;
 	virtual LTBOOL FindTracker(LTAnimTracker* pTracker, LTAnimTracker*** pppLink)=0;  // 0x40
 
+#ifdef NOLFSRC_64
+	void*      m_TreeLinks[5][4];            // 0x004  worldtree.cpp's CWTLink, five of them
+#else
 	uint8      m_pad_004[0x054 - 0x004];
+#endif
 	int        m_Unknown54;                  // 0x054  nonzero excludes the object
 	                                         //        from SFX broadcasts
 	int        m_Unknown58;                  // 0x058  -1 gates SetDeactivationTime's
 	                                         //        container bump
+	// The gaps below hold pointers, so a 64-bit build needs them named. The
+	// names are objtypes.h's: CObjBase is the same object (layout64.cpp).
+#ifdef NOLFSRC_64
+	class CAttachMgrView* m_pAttachMgr;      // 0x05c
+	LTLink     m_Link60;                     // 0x060
+#else
 	uint8      m_pad_05c[0x06c - 0x05c];
+#endif
 	LTLink     m_Link6c;                     // 0x06c  in whatever list the flag
 	                                         //        below says it is in
 	// 0x078 — not a flag but the world-tree NODE the object is in, which is
@@ -257,7 +312,11 @@ public:
 	// uint32, which is harmless there because nothing in that file writes it
 	// with anything but zero.
 	void*      m_pTreeNode78;                // 0x078
+#ifdef NOLFSRC_64
+	LTLink     m_Link7c;                     // 0x07c
+#else
 	uint8      m_pad_07c[0x088 - 0x07c];
+#endif
 	uint32     m_Flags;                      // 0x088  FLAG_*
 	uint32     m_Flags2;                     // 0x08c  the second flag word
 	uint32     m_UserFlags;                  // 0x090  the game's user flag word
@@ -294,7 +353,22 @@ public:
 	LTLink     m_StandingLink;               // 0x114  this object's place in the
 	                                         //        list of whatever it stands on
 	uint32     m_ChangeFlags;                // 0x120  what the client must be told
+#ifdef NOLFSRC_64
+	float      m_fLink150Key;                // 0x124
+	float      m_f128;                       // 0x128
+	LTVector   m_v12c;                       // 0x12c
+	LTVector   m_v138;                       // 0x138
+	uint8      m_pad_144[0x150 - 0x144];
+	LTLink     m_Link150;                    // 0x150
+	float      m_fLink170Key;                // 0x15c
+	uint8      m_pad_160[0x170 - 0x160];
+	LTLink     m_Link170;                    // 0x170
+	void*      m_pUnknown17c;                // 0x17c
+	uint16     m_n180;                       // 0x180
+	uint8      m_pad_182[0x188 - 0x182];
+#else
 	uint8      m_pad_124[0x188 - 0x124];
+#endif
 	class SObjData* m_pSData;                // 0x188  engine-side object data
 	LTVector   m_Pos;                        // 0x18c
 	LTVector   m_Dims;                       // 0x198
@@ -338,7 +412,11 @@ public:
 class PolyGridObject : public LTObject
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_1b4[0x38];
+#else
 	uint8  m_pad_1b4[0x1e4 - 0x1b4];
+#endif
 	LTLink m_Records;                        // 0x1e4
 };
 
@@ -363,7 +441,11 @@ void obj_RetransformWorldModel(LTObject* pObj);                     // 0x1001e89
 class WorldModelObject : public LTObject
 {
 public:
+#ifdef NOLFSRC_64
+	LTLink     m_Links1b4[5];                // 0x1b4  as CObjWorldModel has it
+#else
 	uint8    m_pad_1b4[0x1f0 - 0x1b4];
+#endif
 	LTMatrix m_Transform1f0;                 // 0x1f0
 	LTMatrix m_Transform230;                 // 0x230
 };
@@ -391,7 +473,13 @@ int  bsp_IntersectBox(void* pBsp, LTVector* pMin, LTVector* pMax);  // 0x10002ff
 class ContainerInstance : public LTObject
 {
 public:
+#ifdef NOLFSRC_64
+	LTLink     m_Links1b4[5];                // 0x1b4  a container is a world model
+	LTMatrix   m_Transform1f0;               // 0x1f0  with a code at the end
+	LTMatrix   m_Transform230;               // 0x230
+#else
 	uint8  m_pad_1b4[0x270 - 0x1b4];
+#endif
 	uint16 m_ContainerCode;                  // 0x270
 };
 

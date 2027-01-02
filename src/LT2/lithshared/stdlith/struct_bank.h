@@ -21,7 +21,11 @@
 	{
 		struct StructBankPage_t	*m_pNext;
 		unsigned long	m_nObjects; // How many objects are in this page?
+#ifdef NOLFSRC_64
+		void*			m_Data[1];	// so that what is banked is aligned
+#else
 		DWORD			m_Data[1];
+#endif
 	} StructBankPage;
 
 

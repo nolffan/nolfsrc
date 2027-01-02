@@ -9,22 +9,38 @@
 class CWMPart
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x20];
+#else
 	uint8    m_pad_00[0x18];
+#endif
 	LTVector m_vCentre;                      // 0x18
 };
 
 class CWMGeometry
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x80];
+#else
 	uint8     m_pad_00[0x68];
+#endif
 	LTPlane*  m_pPlanes;                     // 0x68
 	uint32    m_nPlanes;                     // 0x6c
+#ifdef NOLFSRC_64
+	uint8 m_pad_70[0x5c];
+#else
 	uint8     m_pad_70[0xa0 - 0x70];
+#endif
 	CWMPart** m_ppParts;                     // 0xa0
 	uint32    m_nParts;                      // 0xa4
 	LTVector* m_pVerts;                      // 0xa8
 	uint32    m_nVerts;                      // 0xac
+#ifdef NOLFSRC_64
+	uint8 m_pad_b0[0x4c];
+#else
 	uint8     m_pad_b0[0xe8 - 0xb0];
+#endif
 	LTVector  m_vOffsete8;                   // 0xe8
 };
 
@@ -38,7 +54,11 @@ class StructBank
 public:
 	uint8  m_pad_00[0x08];
 	uint32 m_GrowCount;                      // +0x08  sb_Grow's argument
+#ifdef NOLFSRC_64
+	uint8 m_pad_0c[0x14];
+#else
 	uint8  m_pad_0c[0x18 - 0x0c];
+#endif
 	void*  m_pFreeList;                      // +0x18
 };
 
@@ -272,18 +292,34 @@ void wm_Transform(LTObject* pObj, LTMatrix* pMat, int bMoveGeometry)
 class CWorldLeafView
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x18];
+#else
 	uint8  m_pad_00[0x14];
+#endif
 	LTLink m_Link14;                         // 0x14
+#ifdef NOLFSRC_64
+	uint8 m_pad_20[0x18];
+#else
 	uint8  m_pad_20[0x30 - 0x20];
+#endif
 };
 
 class CWorldBspView
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0xc0];
+#else
 	uint8            m_pad_00[0x88];
+#endif
 	CWorldLeafView*  m_pLeaves;              // 0x88
 	uint32           m_nLeaves;              // 0x8c
+#ifdef NOLFSRC_64
+	uint8 m_pad_90[0x14];
+#else
 	uint8            m_pad_90[0x9c - 0x90];
+#endif
 	void*            m_pTree9c;              // 0x9c
 };
 
@@ -295,14 +331,22 @@ public:
 class CWorldNodePlanesView
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x48];
+#else
 	uint8    m_pad_00[0x34];
+#endif
 	LTPlane* m_pPlane;                       // 0x34
 };
 
 class CWorldTreeView
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x30];
+#else
 	uint8 m_pad_00[0x28];
+#endif
 	CWorldNodePlanesView* m_pSub28;          // 0x28
 };
 
@@ -316,7 +360,11 @@ public:
 	CWorldTreeView*  m_pTree;                // 0x00
 	CWorldNodeView*  m_pBack;                // 0x04
 	CWorldNodeView*  m_pFront;               // 0x08
+#ifdef NOLFSRC_64
+	uint8 m_pad_0c[0x10];
+#else
 	uint8            m_pad_0c[0x14 - 0x0c];
+#endif
 	uint16           m_nLeaf;                // 0x14  0xffff while the node splits
 	uint16           m_Flags;                // 0x16  either of the low two bits
 	                                         //       ends the walk with nothing
@@ -498,7 +546,11 @@ void wt_InsertPoints(CWorldBspView* pWorld, CWorldNodeView* pNode,
 class CPolyGridView
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_000[0x2c8];
+#else
 	uint8  m_pad_000[0x1e4];
+#endif
 	LTLink m_Link1e4;                        // 0x1e4
 	uint32 m_Width;                          // 0x1f0
 	uint32 m_Height;                         // 0x1f4
@@ -588,11 +640,19 @@ void* obj_LinkIntoWorldTree(CWorldBspView* pWorld, LTObject* pObject)
 	{
 		if (pObject->m_pSData)
 		{
+#ifdef NOLFSRC_64
+			dl_Insert((LTLink*)((CWorldNodeView*)pNode)->m_pad_0c, &pObject->m_Link6c);
+#else
 			dl_Insert((LTLink*)((uint8*)pNode + 0xc), &pObject->m_Link6c);
+#endif
 		}
 		else
 		{
+#ifdef NOLFSRC_64
+			dl_Insert(*(LTLink**)((CWorldNodeView*)pNode)->m_pad_0c, &pObject->m_Link6c);
+#else
 			dl_Insert(*(LTLink**)((uint8*)pNode + 0xc), &pObject->m_Link6c);
+#endif
 
 			if (pObject->m_ObjectType == OT_POLYGRID)
 				pg_PlaceInTree(pWorld, pObject);
@@ -675,3 +735,7 @@ void pg_FreeData(LTObject* pObj)
 		pCur = pNext;
 	}
 }
+
+#ifdef NOLFSRC_64
+static_assert(sizeof(PGRecord) == 0x40, "dsi.cpp sizes this bank's records");
+#endif

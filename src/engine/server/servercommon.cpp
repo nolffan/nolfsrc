@@ -60,7 +60,11 @@ LTRESULT ServerCommonLT::GetAttachmentObjects(HATTACHMENT hAttachment, HOBJECT& 
 class CWorldTrees
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x240];
+#else
 	uint8       m_pad_00[0x18c];
+#endif
 	CFileTree** m_pFileTrees;                // +0x18c  = CServerMgr +0x330
 	uint32      m_nFileTrees;                // +0x190  = CServerMgr +0x334
 };

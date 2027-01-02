@@ -33,7 +33,11 @@
 class CFileRefFlagView
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x10];
+#else
 	uint8 m_pad_00[0x0c];
+#endif
 	uint8 m_Flags;                           // 0x0c  bit 0 = still loading
 };
 
@@ -149,7 +153,11 @@ public:
 	// and cleans up sixteen bytes.
 	__forceinline CDepLinkBank()             // 0x10013fab (as _$E)
 	{
+#ifdef NOLFSRC_64
+		sb_Init2(&m_Bank, sizeof(CDepLink), 0x20, 0x20);
+#else
 		sb_Init2(&m_Bank, 0xc, 0x20, 0x20);
+#endif
 	}
 	virtual ~CDepLinkBank();                 // 0x100140ad
 	// ---- end of the separable addition's first half ----
@@ -238,7 +246,11 @@ void CDepLinkBank::Term()
 	m_Lock.Enter();
 
 	sb_FreeChunks(&m_Bank, 1);
+#ifdef NOLFSRC_64
+	sb_Init(&m_Bank, sizeof(CDepLink), 0x20);
+#else
 	sb_Init(&m_Bank, 0xc, 0x20);
+#endif
 
 	m_Lock.Leave();
 }
@@ -605,7 +617,11 @@ LTRESULT se_LoadModel(CServerMgr* pMgr, char* pFilename, Model** ppModel,
 
 			request.m_Data[0] = 0;
 			request.m_Data[2] = 0;
+#ifdef NOLFSRC_64
+			request.m_Data[3] = (size_t)*ppFile;
+#else
 			request.m_Data[3] = (uint32)*ppFile;
+#endif
 
 			pMgr->m_Thread.m_IncomingQueue.PostMessage(&request);
 
@@ -626,8 +642,13 @@ LTRESULT se_LoadModel(CServerMgr* pMgr, char* pFilename, Model** ppModel,
 
 			done.m_Data[0] = 0;
 			done.m_Data[2] = 0;
+#ifdef NOLFSRC_64
+			done.m_Data[3] = (size_t)*ppFile;
+			done.m_Data[4] = (size_t)*ppModel;
+#else
 			done.m_Data[3] = (uint32)*ppFile;
 			done.m_Data[4] = (uint32)*ppModel;
+#endif
 
 			pMgr->OnModelLoaded(&done);
 
@@ -730,7 +751,11 @@ LTRESULT se_InitModel(CServerMgr* pMgr, LTObject* pObj,
 		pFilename = "models\\default.abc";
 	}
 
+#ifdef NOLFSRC_64
+	nOff      = 0;
+#else
 	nOff      = 0x34;
+#endif
 	pSkinName = pStruct->m_SkinNames[0];
 
 	do
@@ -738,19 +763,35 @@ LTRESULT se_InitModel(CServerMgr* pMgr, LTObject* pObj,
 		if (*pSkinName)
 		{
 			if (!se_LoadFile(pFileMgr, pSkinName, 0,
+#ifdef NOLFSRC_64
+			                 &pObj->m_pSData->m_pSkinFile + nOff))
+#else
 			                 (void**)(nOff + (uint32)pObj->m_pSData)))
+#endif
 			{
 				dsi_ServerError("Couldn't find model skin %s.", pSkinName);
 
 				se_LoadFile(pFileMgr, "skins\\default.dtx", 0,
+#ifdef NOLFSRC_64
+				            &pObj->m_pSData->m_pSkinFile + nOff);
+#else
 				            (void**)(nOff + (uint32)pObj->m_pSData));
+#endif
 			}
 		}
 
+#ifdef NOLFSRC_64
+		nOff      += 1;
+#else
 		nOff      += 4;
+#endif
 		pSkinName += 0x80;
 	}
+#ifdef NOLFSRC_64
+	while (nOff < 2);
+#else
 	while (nOff < 0x3c);
+#endif
 
 	dResult = se_LoadModel(pMgr, pFilename, &pModel, &pFile,
 	                       pStruct->m_CreateFlags & OCS_AUTOLOAD,
@@ -1194,7 +1235,11 @@ LTRESULT se_LoadChildModel(CModelLoadRequest* pReq, Model** ppModel)
 		// from +0x08 to +0x13 m_Cleanups and the word at +0x14 m_pad_014,
 		// so the address is computed here rather than taken from a field
 		// whose name would be misleading.
+#ifdef NOLFSRC_64
+		dl_AddLink(&pModel->m_Sub014,
+#else
 		dl_AddLink((uint8*)pModel + 0x14,
+#endif
 		           dl_MakeLink(&g_ModelHashCleanup, pEntry));
 
 		*ppModel = pModel;
@@ -1584,3 +1629,7 @@ ObjTypeHandlers g_ObjTypeHandlers[11] =
 	{ se_InitContainer,  LTNULL       },     // OT_CONTAINER
 	{ LTNULL,            LTNULL       },     // OT_CANVAS
 };
+
+#ifdef NOLFSRC_64
+static_assert(sizeof(CFileRef) == 0x20, "servermgr.h and filemgr.cpp size their bank's records");
+#endif

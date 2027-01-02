@@ -383,7 +383,11 @@ public:
 	void      SetLowerCaseUsed(BOOL_Q48C b) { m_bLowerCaseUsed = b; }
 
 public:
+#ifdef NOLFSRC_64
+	void* m_pad_0000[0x90 / 8];
+#else
 	unsigned char m_pad_0000[0x68];          // +0x00
+#endif
 	BOOL_Q48C     m_bLowerCaseUsed;          // +0x68
 	BOOL_Q48C     m_bItemByIDUsed;           // +0x6c
 };

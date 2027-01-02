@@ -4,6 +4,9 @@
 // Console variables live in a hash keyed by name, including the terminating
 // zero — which is why the length passed to the lookup is one more than the
 // string length. The file name is ours.
+#ifdef NOLFSRC_64
+#include <stddef.h>
+#endif
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -347,7 +350,11 @@ void con_Term(ConsoleState* pState)
 
 	dhash_Free(pState->m_hVarHash);
 
+#ifdef NOLFSRC_64
+	memset(pState, 0, offsetof(ConsoleState, m_pad_44));
+#else
 	memset(pState, 0, 0x44);
+#endif
 }
 
 
@@ -840,7 +847,11 @@ void con_RunString3(ConsoleState* pState, char* pString, int nSource)
 // that belong to whoever embedded it.
 void cc_InitState(CServerMgr* pMgr, ConsoleState* pState)
 {
+#ifdef NOLFSRC_64
+	memset(pState, 0, offsetof(ConsoleState, m_pad_44));
+#else
 	memset(pState, 0, 0x44);
+#endif
 
 	pState->m_pSavers = LTNULL;
 	pState->m_nSavers = 0;
@@ -1053,14 +1064,22 @@ class CConClassInfo
 {
 public:
 	char*  m_pClassName;                                // +0x00
+#ifdef NOLFSRC_64
+	uint8 m_pad_04[0x38];
+#else
 	uint8  m_pad_04[0x20 - 0x04];
+#endif
 	uint32 m_nObjectSize;                               // +0x20
 };
 
 class CConObjClassView
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x40];
+#else
 	uint8 m_pad_00[0x24];
+#endif
 	CConClassInfo* m_pClass;                           // +0x24  SObjData+0x24
 };
 
@@ -1262,9 +1281,17 @@ void cc_DisableWMPhysics(int argc, char** argv)
 class CConServerView
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x48];
+#else
 	uint8  m_pad_00[0x24];
+#endif
 	HCLASS (*GetClass)(char* pName);                                  // 0x24
+#ifdef NOLFSRC_64
+	uint8 m_pad_28[0x20];
+#else
 	uint8  m_pad_28[0x38 - 0x28];
+#endif
 	void*  (*CreateObjectProps)(HCLASS hClass,
 	                            ObjectCreateStruct* pStruct,
 	                            char* pszProps);                      // 0x38

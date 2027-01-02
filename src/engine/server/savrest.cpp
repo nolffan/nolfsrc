@@ -195,7 +195,11 @@ public:
 class SavClientQ4S
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_000[0x424];
+#else
 	uint8  m_pad_000[0x3c0];
+#endif
 	uint32 m_ClientFlags;                    // 0x3c0  servermgr.h's name
 	char*  m_pName;                          // 0x3c4  servermgr.h's name
 };
@@ -210,9 +214,17 @@ public:
 class SavMessageQ4S
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x58];
+#else
 	uint8  m_pad_00[0x34];
+#endif
 	uint16 m_Unknown34;                      // 0x34  servermsg.h's name
+#ifdef NOLFSRC_64
+	uint8 m_pad_36[0x36];
+#else
 	uint8  m_pad_36[0x54 - 0x36];
+#endif
 	uint8* m_pData;                          // 0x54  servermsg.h's name
 };
 
@@ -231,11 +243,19 @@ public:
 	SavLinkQ4S       m_Links;                // 0x00
 	void*            m_hIdentifier;          // 0x0c
 	float            m_NextUpdate;           // 0x10
+#ifdef NOLFSRC_64
+	uint8 m_pad_14[0xc];
+#else
 	uint8            m_pad_14[0x1c - 0x14];
+#endif
 	SavClientQ4S*    m_pOwningClient;        // 0x1c
 	SavBaseClassQ4S* m_pBaseClass;           // 0x20
 	SavClassDefQ4S*  m_pClass;               // 0x24
+#ifdef NOLFSRC_64
+	uint8 m_pad_28[0x8];
+#else
 	uint8            m_pad_28[0x2c - 0x28];
+#endif
 	SavMessageQ4S*   m_pSaveData;            // 0x2c  (CMessageRef::m_pMsg)
 	void*            m_hFiles[3];            // 0x30
 };
@@ -245,7 +265,11 @@ public:
 class SavWorldBspQ4S
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x8];
+#else
 	uint8 m_pad_00[0x04];
+#endif
 	char  m_Name[0xc4 - 0x04];               // 0x04
 };
 
@@ -253,7 +277,11 @@ public:
 class SavObjectQ4S
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_000[0x108];
+#else
 	uint8            m_pad_000[0x088];
+#endif
 	uint32           m_Flags;                // 0x088
 	uint32           m_Flags2;               // 0x08c
 	uint32           m_UserFlags;            // 0x090
@@ -274,9 +302,17 @@ public:
 	float            m_FrictionCoefficient;  // 0x0dc
 	float            m_Mass;                 // 0x0e0
 	float            m_ForceIgnoreLimitSqr;  // 0x0e4
+#ifdef NOLFSRC_64
+	uint8 m_pad_0e8[0x5c];
+#else
 	uint8            m_pad_0e8[0x120 - 0x0e8];
+#endif
 	uint32           m_ChangeFlags;          // 0x120
+#ifdef NOLFSRC_64
+	uint8 m_pad_124[0x84];
+#else
 	uint8            m_pad_124[0x188 - 0x124];
+#endif
 	SavObjDataQ4S*   m_pSData;               // 0x188
 	float            m_Pos[3];               // 0x18c
 	float            m_Dims[3];              // 0x198
@@ -285,6 +321,15 @@ public:
 		SavWorldBspQ4S* m_pWorldBsp;         // 0x1a8
 		float           m_LightRadius;       // 0x1a8  (OT_LIGHT only)
 	};
+#ifdef NOLFSRC_64
+	uint8            m_pad_1ac[0x2d4 - 0x280];
+	uint16           m_Model1d8;             // 0x1d8  (name ours)
+	uint8            m_pad_1da[0x2e8 - 0x2d6];
+	uint16           m_Model1e8;             // 0x1e8  (name ours)
+	uint8            m_pad_1ea[0x2ec - 0x2ea];
+	uint32           m_Model1ec;             // 0x1ec  (name ours)
+	uint8            m_pad_1f0[0x388 - 0x2f0];
+#else
 	uint8            m_pad_1ac[0x1d8 - 0x1ac];
 	uint16           m_Model1d8;             // 0x1d8  (name ours)
 	uint8            m_pad_1da[0x1e8 - 0x1da];
@@ -292,6 +337,7 @@ public:
 	uint8            m_pad_1ea[0x1ec - 0x1ea];
 	uint32           m_Model1ec;             // 0x1ec  (name ours)
 	uint8            m_pad_1f0[0x270 - 0x1f0];
+#endif
 	uint16           m_Container270;         // 0x270  (name ours)
 };
 
@@ -312,11 +358,23 @@ public:
 class SavServerMgrQ4S
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_000[0xbc0];
+#else
 	uint8         m_pad_000[0x804];
+#endif
 	void*         m_pClassMgr;               // 0x804
+#ifdef NOLFSRC_64
+	uint8 m_pad_808[0x220];
+#else
 	uint8         m_pad_808[0x95c - 0x808];
+#endif
 	uint16        m_SkyObjects[30];          // 0x95c
+#ifdef NOLFSRC_64
+	uint8 m_pad_998[0xe4];
+#else
 	uint8         m_pad_998[0xa2c - 0x998];
+#endif
 	SavFileMgrQ4S m_FileMgr;                 // 0xa2c
 };
 
@@ -746,7 +804,11 @@ public:
 	CMessageRef   m_SaveData;                // 0x2c
 	void*         m_hFile0;                  // 0x30
 	SavFileSlotQ4S m_hFiles12[2];            // 0x34  ctor zeroes both
+#ifdef NOLFSRC_64
+	uint8 m_pad_3c[0x24];
+#else
 	uint8         m_pad_3c[0x50 - 0x3c];
+#endif
 	uint16        m_ClientChangeFlags;       // 0x50
 	uint16        m_NetFlags;                // 0x52
 };
@@ -766,8 +828,16 @@ SavObjDataRestQ4S::SavObjDataRestQ4S()
 class SavModelObjQ4S
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_000[0x2a8];
+#else
 	uint8  m_pad_000[0x1c0];
+#endif
+#ifdef NOLFSRC_64
+	uint8 m_Tracker[0x2c];
+#else
 	uint8  m_Tracker[0x1d8 - 0x1c0];         // 0x1c0  an LTAnimTracker
+#endif
 	uint16 m_n1d8;                           // 0x1d8  (name ours)
 };
 
@@ -1141,7 +1211,11 @@ LTRESULT sav_RestoreObject(CServerMgr* pMgr, ILTStream* pStream,
 		pStream->Read(&nClientFlags, 4);                      // 0x10010cfc
 		pStream->ReadString(szClientName, sizeof(szClientName));  // 0x10010d0f
 
+#ifdef NOLFSRC_64
+		pRec = (SavClientRecQ4S*)dalloc(strlen(szClientName) + sizeof(SavClientRecQ4S));
+#else
 		pRec = (SavClientRecQ4S*)dalloc(strlen(szClientName) + 0x14);
+#endif
 		                                     // 0x10010d19 strlen, 0x10010d22 dalloc
 
 		pRec->m_nClientFlags = nClientFlags;                  // 0x10010d2c

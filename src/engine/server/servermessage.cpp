@@ -915,7 +915,11 @@ class CLTServerWriteView
 public:
 	HMESSAGEWRITE StartHMessageWrite();
 
+#ifdef NOLFSRC_64
+	uint8 m_pad_000[0x448];
+#else
 	uint8       m_pad_000[0x224];
+#endif
 	CServerMgr* m_pServerMgr;                // 0x224
 };
 
@@ -961,7 +965,11 @@ public:
 		return SetSize(size);
 	}
 
+#ifdef NOLFSRC_64
+	void*  m_vptr;                                          // 0x00
+#else
 	uint8  m_vptr[4];                                       // 0x00
+#endif
 	uint8* m_pArray;                                        // 0x04
 	uint32 m_nElements;                                     // 0x08
 	class CCache
@@ -1527,7 +1535,11 @@ public:
 	int         (*m_pfnFail)(CClientFiles* pState, char* pName);          // 0x68
 	class CNetMgrSendView* m_pNetMgr;        // 0x6c
 	class NetConnection*   m_pConnection;    // 0x70
+#ifdef NOLFSRC_64
+	void*         m_pad_74;                  // 0x74  the server manager
+#else
 	uint8         m_pad_74[0x78 - 0x74];
+#endif
 	ILTStream*    m_pStream;                 // 0x78  the file being sent
 	CXferFile*    m_pCurFile;                // 0x7c  its record
 	uint32        m_nChunks;                 // 0x80  chunks sent; 6 stops it
@@ -1598,7 +1610,11 @@ public:
 #endif
 	}
 
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x5a];
+#else
 	uint8  m_pad_00[0x36];
+#endif
 	uint16 m_MaxDataLen;                     // 0x36  the payload limit
 	uint16 m_Unknown38;                      // 0x38  the write cursor
 };
@@ -1640,7 +1656,11 @@ void* ph_CreateHolder(CPacketHolderDesc* pDesc, uint32 nFlags)
 	pState->m_State      = 0;
 	pState->m_Flags      = nFlags;
 	pState->m_fRate      = 0.0f;
+#ifdef NOLFSRC_64
+	pState->m_pad_74     = LTNULL;
+#else
 	*(uint32*)pState->m_pad_74 = 0;
+#endif
 	pState->m_pStream    = LTNULL;
 	pState->m_pCurFile   = LTNULL;
 	pState->m_nChunks    = 0;
@@ -1649,7 +1669,11 @@ void* ph_CreateHolder(CPacketHolderDesc* pDesc, uint32 nFlags)
 	pState->Init(0x1000);
 
 	sb_FreeChunks(&pState->m_FileBank.m_Bank, 1);
+#ifdef NOLFSRC_64
+	sb_Init2(&pState->m_FileBank.m_Bank, sizeof(CXferFile), 0x80, 0x80);
+#else
 	sb_Init2(&pState->m_FileBank.m_Bank, 0x1c, 0x80, 0x80);
+#endif
 
 	memcpy(&pState->m_pfnOpen, pDesc, sizeof(CPacketHolderDesc));
 
@@ -2257,14 +2281,29 @@ LTRESULT CMessageObjectHelper::WriteFormattedString(IMessageWrite* pMsg,
                                             uint32 messageCode,
                                             va_list* pMarker)
 {
+#ifdef NOLFSRC_64
+	uint32 nLen = 0;
+
 	void* pRaw = str_FormatMessage(
+#else
+	void* pRaw = str_FormatMessage(
+#endif
 		clm_GetRecordModule(m_pServerMgr->m_ClassMgr.m_pUnknown08),
+#ifdef NOLFSRC_64
+		messageCode, pMarker, &nLen);
+#else
 		messageCode, pMarker, (uint32*)&pMarker);
+#endif
 
 	if (pRaw)
 	{
+#ifdef NOLFSRC_64
+		pMsg->WriteWord((uint16)nLen);
+		pMsg->WriteRaw(pRaw, nLen);
+#else
 		pMsg->WriteWord((uint16)(uint32)pMarker);
 		pMsg->WriteRaw(pRaw, (uint32)pMarker);
+#endif
 		str_FreeMessage(pRaw);
 	}
 	else
@@ -2288,8 +2327,13 @@ CMessageObjectHelper::CMessageObjectHelper(CServerMgr* pMgr)
 class CPacketHolderView
 {
 public:
+#ifdef NOLFSRC_64
+	uint8  m_pad_00[0xb8];
+	void*  m_n74;                            // 0x74
+#else
 	uint8  m_pad_00[0x74];
 	uint32 m_n74;                            // 0x74
+#endif
 };
 
 // 0x1000e613 and 0x1000e622 — the field at +0x74, guarded both ways: a null
@@ -2297,7 +2341,11 @@ public:
 // both take the holder on the stack and neither uses %ecx, and 0x10027110 --
 // one of the three function pointers the holder's descriptor carries --
 // forwards straight to the first (names ours).
+#ifdef NOLFSRC_64
+void* ph_GetUnknown74(CPacketHolderView* pHolder)
+#else
 uint32 ph_GetUnknown74(CPacketHolderView* pHolder)
+#endif
 {
 	if (pHolder)
 		return pHolder->m_n74;
@@ -2305,7 +2353,11 @@ uint32 ph_GetUnknown74(CPacketHolderView* pHolder)
 	return 0;
 }
 
+#ifdef NOLFSRC_64
+void ph_SetUnknown74(CPacketHolderView* pHolder, void* nValue)
+#else
 void ph_SetUnknown74(CPacketHolderView* pHolder, uint32 nValue)
+#endif
 {
 	if (pHolder)
 		pHolder->m_n74 = nValue;
@@ -2323,3 +2375,8 @@ void* ph_Forward74(void* pHolder, void* pArg)
 
 	return fs_OpenFile(&pMgr->m_FileMgr, (char*)pArg);
 }
+
+#ifdef NOLFSRC_64
+#include <stddef.h>
+static_assert(offsetof(CPacketHolderView, m_n74) == offsetof(CClientFiles, m_pad_74), "one object, two views");
+#endif

@@ -1123,7 +1123,11 @@ public:
     int pack(int *) const;
 
     void format(int = 0) const;
+#ifdef NOLFSRC_64
+	void export_() const;                // a keyword now
+#else
 	void export() const;
+#endif
     void dump() const;
 private:
     void subset_construction(const zNFA&);

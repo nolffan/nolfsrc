@@ -12,6 +12,9 @@
 // so a slow frame does not lose the sends it should have made.
 //
 // The file name is ours.
+#ifdef NOLFSRC_64
+#include <stddef.h>
+#endif
 #include <windows.h>
 #include <math.h>
 #include <string.h>
@@ -334,7 +337,11 @@ int  sub_10001977(CClassMgr* pClassMgr);
 class CClassModuleView
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x8];
+#else
 	uint8       m_pad_00[0x08];
+#endif
 	CModuleRef* m_pModuleRef;                // +0x08
 	ClassDef**  m_pClasses;                  // +0x0c
 	int         m_nClasses;                  // +0x10
@@ -450,7 +457,11 @@ int sub_10001583(char* pFilename, CModuleRef** ppRef)
 	if (!hModule)
 		return 0;
 
+#ifdef NOLFSRC_64
+	pRef = (CModuleRef*)dalloc(sizeof(CModuleRef));
+#else
 	pRef = (CModuleRef*)dalloc(12);
+#endif
 
 	pRef->m_hModule = hModule;
 	pRef->m_nRefs = 1;
@@ -527,7 +538,11 @@ int sub_10001635(char* pFilename, class CUnknown928Obj* pObj,
 		return 1;
 	}
 
+#ifdef NOLFSRC_64
+	pModule = (CClassModuleView*)malloc(sizeof(CClassModuleView));
+#else
 	pModule = (CClassModuleView*)malloc(0x14);
+#endif
 
 	pModule->m_pModuleRef = pRef;
 	pModule->m_pClasses = pfnSetup(&pModule->m_nClasses, pObj, pnVersion);
@@ -552,7 +567,11 @@ int sub_10001635(char* pFilename, class CUnknown928Obj* pObj,
 	}
 #endif
 	sub_100016be(pModule);
+#ifdef NOLFSRC_64
+	w_NullLoadHook(0);
+#else
 	w_NullLoadHook((int)pModule);
+#endif
 
 	pClassMgr->m_pUnknown00 = pModule;
 
@@ -627,7 +646,11 @@ int sub_10034ec6(char* pFilename, char* pFnName, void** ppRec,
 
 	pfnFuncs(&pfnCreate, &pfnDelete);
 
+#ifdef NOLFSRC_64
+	pRec = (CModuleFuncs*)malloc(sizeof(CModuleFuncs));
+#else
 	pRec = (CModuleFuncs*)malloc(12);
+#endif
 
 	pRec->m_pModuleRef = pRef;
 	pRec->m_pfnCreate = pfnCreate;
@@ -727,8 +750,13 @@ void sub_10001ae6(CClassMgr* pClassMgr)
 	{
 		ClassDef* pClass = ppClasses[i];
 
+#ifdef NOLFSRC_64
+		sub_10001b24(pClass, offsetof(ClassDef, m_ConstructFn));
+		sub_10001b24(pClass, offsetof(ClassDef, m_DestructFn));
+#else
 		sub_10001b24(pClass, 0x0c);
 		sub_10001b24(pClass, 0x10);
+#endif
 	}
 }
 
@@ -928,7 +956,11 @@ int sub_10001b54(CClassMgr* pClassMgr)
 class CClassMgrCreateView
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x18];
+#else
 	uint8 m_pad_00[0x0c];
+#endif
 	class IServerShell* (*m_pCreateShell)(class CUnknown928Obj* pArg);
 };
 
@@ -953,7 +985,11 @@ int fs_FindFileInTrees(CFileMgr* pFileMgr, char* pFilename,
 class CFileTreeRecView
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x18];
+#else
 	uint8 m_pad_00[0x0c];
+#endif
 	void* m_pTree;                           // 0x0c
 };
 
@@ -1253,7 +1289,11 @@ int cb_LoadModule(CClassMgr* pClassMgr)
 
 	void* pModule = pClassMgr->m_pServerMgr->m_ClassMgr.m_pUnknown00;
 
+#ifdef NOLFSRC_64
+	pClassMgr->m_Unknown18 = sub_10001741(pModule, "BaseClass");
+#else
 	pClassMgr->m_Unknown18 = (uint32)sub_10001741(pModule, "BaseClass");
+#endif
 
 	if (!pClassMgr->m_Unknown18)
 	{
@@ -1306,7 +1346,11 @@ void cb_ReleaseModule(CModuleRef* pRef)
 // were not allocated through it.
 void cb_FreeModule(void* p)
 {
+#ifdef NOLFSRC_64
+	cb_ReleaseModule(((CClassModuleView*)p)->m_pModuleRef);
+#else
 	cb_ReleaseModule(((CModuleRef**)p)[2]);
+#endif
 
 	free(p);
 }

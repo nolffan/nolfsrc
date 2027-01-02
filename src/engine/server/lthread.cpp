@@ -542,3 +542,7 @@ void LThread::ThreadRun()
 void LThread::ProcessMessage(LThreadMessage* pMsg)
 {
 }
+
+#ifdef NOLFSRC_64
+static_assert(sizeof(LThreadMessage) == 0x40, "svnew.cpp sizes this bank's records");
+#endif

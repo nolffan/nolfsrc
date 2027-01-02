@@ -85,7 +85,11 @@ class CCollElem20F
 public:
 	CCollElem20F();
 
+#ifdef NOLFSRC_64
+	void*  m_a;
+#else
 	uint32 m_a;
+#endif
 	uint16 m_b;
 	float  m_c, m_d, m_e, m_f, m_g, m_h;
 };

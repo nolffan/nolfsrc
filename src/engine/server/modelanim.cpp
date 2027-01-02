@@ -261,7 +261,11 @@ public:
 	class AnimKeyFrame* GetCurKeyFrame();    // 0x10001541
 	class AnimKeyFrame* GetPrevKeyFrame();   // 0x10001562
 
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x30];
+#else
 	uint8             m_pad_00[0x1c];
+#endif
 	class Model*      m_pModel;              // 0x1c
 	CFrameLocatorView m_Prev;                // 0x20
 	CFrameLocatorView m_Cur;                 // 0x28

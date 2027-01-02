@@ -347,11 +347,19 @@ class CSObjDataCtorQ474
 public:
 	CSObjDataCtorQ474();
 
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x50];
+#else
 	uint8            m_pad_00[0x2c];
+#endif
 	CSObjDataRefQ474 m_Ref2c;                // +0x2c
 	void*            m_pModelFile;           // +0x30  untouched
 	CSObjDataRefQ474 m_Files[2];             // +0x34
+#ifdef NOLFSRC_64
+	uint8 m_pad_3c[0x28];
+#else
 	uint8            m_pad_3c[0x54 - 0x3c];
+#endif
 };
 
 inline CSObjDataCtorQ474::CSObjDataCtorQ474()
@@ -406,7 +414,11 @@ LTRESULT sub_100332e8(CServerMgr* pMgr, ObjectCreateStruct* pStruct,
 	((CMsgCursorViewQ474*)&pSData->m_Unknown2c)->Init(LTNULL);
 
 	pSData->m_Unknown28        = LTNULL;                     // 0x004748a1
+#ifdef NOLFSRC_64
+	*(uint32*)pSData->m_pad_4c = 0;
+#else
 	*(uint32*)((uint8*)pSData + 0x4c) = 0;                   // 0x004748a4
+#endif
 	pSData->m_ClientChangeFlags = 0;                         // 0x004748a7
 	pSData->m_NetFlags          = 0;                         // 0x004748ab
 
@@ -428,7 +440,11 @@ LTRESULT sub_100332e8(CServerMgr* pMgr, ObjectCreateStruct* pStruct,
 	// named length, a `(uint32)` cast, `&m_Name[0]` and a name local
 	// leave it.
 	nAutoLoad = (uint8)(*(volatile uint32*)&pStruct->m_CreateFlags & 0xff); // 0x004748af
+#ifdef NOLFSRC_64
+	*(uint32*)pSData->m_pad_4c =
+#else
 	*(uint32*)((uint8*)pSData + 0x4c) =
+#endif
 		nAutoLoad & OCS_AUTOLOAD;                            // 0x004748c0
 
 	// The NULL store is in BOTH arms, not one statement ahead of the test:
@@ -560,7 +576,11 @@ public:
 	LTLink* Allocate() { return (LTLink*)sm_sb_AllocateQ474(&m_Bank); }
 #endif
 
+#ifdef NOLFSRC_64
+	void*      m_vptr;
+#else
 	uint8      m_vptr[4];
+#endif
 	StructBank m_Bank;                       // +0x04
 };
 

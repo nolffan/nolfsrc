@@ -487,7 +487,11 @@ public:
 	CRezFileX720(CRezMgrX720* pRezMgr);                             // 0x00490210
 
 private:
+#ifdef NOLFSRC_64
+	BYTE_X720 m_pad_0c[0x40 - 0x18];
+#else
 	BYTE_X720 m_pad_0c[0x24 - 0x0c];
+#endif
 };
 
 class CRezFileDirectoryEmulationX720 : public CBaseRezFileX720
@@ -496,7 +500,11 @@ public:
 	CRezFileDirectoryEmulationX720(CRezMgrX720* pRezMgr, int nMaxOpenFiles);  // 0x004905e0
 
 private:
+#ifdef NOLFSRC_64
+	BYTE_X720 m_pad_0c[0x60 - 0x18];
+#else
 	BYTE_X720 m_pad_0c[0x38 - 0x0c];
+#endif
 };
 
 class CBaseRezFileListX720 : public CVirtBaseListX720

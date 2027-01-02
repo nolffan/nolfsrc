@@ -324,11 +324,24 @@ class CSub10010E03View
 public:
 	CSub10010E03View();                      // 0x10010e03
 
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x50];
+#else
 	uint8  m_pad_00[0x2c];
+#endif
 	void*  m_p2c;                            // 0x2c
+#ifdef NOLFSRC_64
+	void*  m_n30;                            // 0x30
+	void*  m_a34[2];                         // 0x34
+#else
 	uint32 m_n30;                            // 0x30  untouched by the ctor
 	uint32 m_a34[2];                         // 0x34
+#endif
+#ifdef NOLFSRC_64
+	uint8 m_pad_3c[0x28];
+#else
 	uint8  m_pad_3c[0x54 - 0x3c];
+#endif
 };
 
 CSub10010E03View::CSub10010E03View()

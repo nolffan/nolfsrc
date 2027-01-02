@@ -651,7 +651,13 @@ LTRESULT sav_RestoreObjects(CServerMgr* pMgr, ILTStream* pStream,
 
 	pStream->GetPos(&nStreamPos);
 
+#ifdef NOLFSRC_64
+	// One more than retail: the second pass reads the entry after the last one
+	// before sm_RestoreNextObject finds the end of the run and ignores it.
+	ppObjects = (LTObject**)dalloc_z((nObjects + 1) * sizeof(LTObject*));
+#else
 	ppObjects = (LTObject**)dalloc_z(nObjects * sizeof(LTObject*));
+#endif
 
 	pStream->SeekTo(nStreamPos);
 

@@ -62,7 +62,11 @@ public:
 	// The list threads through the messages themselves; the payload follows.
 	LThreadMessage* m_pNext;                 // +0x00
 	LThreadMessage* m_pPrev;                 // +0x04
+#ifdef NOLFSRC_64
+	size_t          m_Data[6];               // +0x08  two of them are pointers
+#else
 	uint32          m_Data[6];               // +0x08
+#endif
 };
 
 

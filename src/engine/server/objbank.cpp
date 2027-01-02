@@ -179,8 +179,13 @@ public:
 	void*             m_pUnknown1bc;         // 0x1bc
 	LTAnimTracker m_AnimTracker;         // 0x1c0
 	LTAnimTracker* m_pTrackerList;       // 0x1f8
+#ifdef NOLFSRC_64
+	void*             m_Unknown1fc;          // 0x1fc  a NodeControlFn
+	void*             m_Unknown200;          // 0x200  and its data
+#else
 	uint32            m_Unknown1fc;          // 0x1fc
 	uint32            m_Unknown200;          // 0x200
+#endif
 	uint32            m_HiddenPieces;        // 0x204
 	void*             m_pUnknown208;         // 0x208
 	void*             m_pUnknown20c;         // 0x20c
@@ -206,9 +211,17 @@ public:
 	virtual ~CObjParticleSystem();          // 0x10025349
 
 public:
+#ifdef NOLFSRC_64
+	uint8  m_Data1a8[0x20];                  // 0x1a8  a CParticle's links
+#else
 	uint8  m_Data1a8[0x1c8 - 0x1a8];         // 0x1a8
+#endif
 	void*  m_p1c8;                           // 0x1c8  -> m_Data1a8
+#ifdef NOLFSRC_64
+	uint8  m_pad_1cc[0x18];
+#else
 	uint8  m_pad_1cc[0x1e0 - 0x1cc];
+#endif
 	void*  m_p1e0;                           // 0x1e0  -> m_Data1a8
 	void*  m_p1e4;                           // 0x1e4  -> pManager + 0x14
 	uint32 m_u1e8;                           // 0x1e8
@@ -289,7 +302,11 @@ public:
 	virtual ~CObjSprite();
 
 public:
+#ifdef NOLFSRC_64
+	uint8 m_Data1a8[0x20];
+#else
 	uint8              m_Data1a8[0x1bc - 0x1a8];   // 0x1a8
+#endif
 	int                m_n1bc;                     // 0x1bc  starts at -1
 	SpriteControl      m_Control;                  // 0x1c0
 };
@@ -607,8 +624,13 @@ CObjModel::CObjModel() : CObjBase(OT_MODEL)
 	m_AnimTracker.m_Link.m_pNext = LTNULL;
 	m_AnimTracker.m_Link.m_pData = this;
 
+#ifdef NOLFSRC_64
+	memset(&m_pUnknown208, 0, 2 * sizeof(void*));
+	memset(&m_pUnknown1b8, 0, 2 * sizeof(void*));
+#else
 	memset(&m_pUnknown208, 0, 8);
 	memset(&m_pUnknown1b8, 0, 8);
+#endif
 
 	m_f244 = -1.0f;
 }
@@ -703,10 +725,25 @@ CObjPolyGrid::CObjPolyGrid() : CObjBase(OT_POLYGRID)
 }
 // One particle as the destructor reads it: the bank's intrusive free link at
 // +0x00 and the next-in-list at +0x20 (name ours).
+#ifdef NOLFSRC_64
+// The object manager's first bank. CObjMgrView has it all, further down.
+class CObjMgrBanks64
+{
+public:
+	void*      m_pad_00;
+	LTLink     m_Link;                       // 0x008
+	StructBank m_Bank14;                     // 0x014
+};
+#endif
+
 struct CParticle
 {
 	void*            m_pNextFree;            // +0x00  sb_Free's link
+#ifdef NOLFSRC_64
+	uint8            m_pad_04[0x18];         // CObjParticleSystem's m_Data1a8 is one of these
+#else
 	uint8            m_pad_04[0x20 - 0x04];
+#endif
 	struct CParticle* m_pNext;               // +0x20
 };
 
@@ -737,7 +774,11 @@ CObjParticleSystem::~CObjParticleSystem()
 		{
 			CParticle* pNext = pCur->m_pNext;
 
+#ifdef NOLFSRC_64
+			sb_Free(&((CObjMgrBanks64*)m_pAttachMgr)->m_Bank14, pCur);
+#else
 			sb_Free((StructBank*)((uint8*)m_pAttachMgr + 0x14), pCur);
+#endif
 
 			pCur = pNext;
 		}
@@ -754,7 +795,11 @@ void CObjParticleSystem::_v20(CAttachMgrView* pAttachMgr,
 {
 	CObjBase::_v20(pAttachMgr, pStruct);
 
+#ifdef NOLFSRC_64
+	m_p1e4 = &((CObjMgrBanks64*)pAttachMgr)->m_Bank14;
+#else
 	m_p1e4 = (uint8*)pAttachMgr + 0x14;
+#endif
 }
 
 // 0x1002511f — slot 0x38: a sprite's radius. TWO axes, not three -- a sprite
@@ -890,7 +935,11 @@ template class CLockedObjectBank<CBankElem0c>;
 class CObjLinked
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0xf0];
+#else
 	uint8             m_pad_00[0x7c];
+#endif
 	LTLink            m_Link7c;              // 0x07c
 	uint8             m_pad_88[0x098 - 0x088];
 	class Attachment* m_pAttachments;        // 0x098  singly linked
@@ -948,7 +997,11 @@ public:
 
 	int32                      m_LockCount;    // +0x004
 	LTLink                     m_Link;         // +0x008
+#ifdef NOLFSRC_64
+	uint8 m_pad_14[0x50];
+#else
 	uint8                      m_pad_14[0x4c - 0x14];
+#endif
 	// The 0x28-byte records the attachments come out of; its own intrusive
 	// free list at +0x18 (manager +0x64) is where a removed one goes back.
 	StructBank                 m_Bank4c;       // +0x04c
@@ -1472,7 +1525,11 @@ uint32 g_nIsectTime;
 class CIsectSurface
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x48];
+#else
 	uint8    m_pad_00[0x34];
+#endif
 	// 0x34 — the polygon's plane, in the world model's own space. The
 	// per-object test transforms it out (name ours).
 	LTPlane* m_pPlane;                       // 0x34
@@ -1483,7 +1540,11 @@ public:
 class CIsectPoly
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x30];
+#else
 	uint8          m_pad_00[0x28];
+#endif
 	CIsectSurface* m_pSurface;               // 0x28
 };
 

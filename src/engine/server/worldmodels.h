@@ -19,9 +19,17 @@
 class CWorldModelData
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x50];
+#else
 	uint8   m_pad_00[0x48];
+#endif
 	uint32  m_Flags;                         // 0x48
+#ifdef NOLFSRC_64
+	uint8 m_pad_4c[0x94];
+#else
 	uint8   m_pad_4c[0xa0 - 0x4c];
+#endif
 	void**  m_pPolies;                       // 0xa0
 	uint32  m_nPolies;                       // 0xa4
 };
@@ -64,7 +72,11 @@ public:
 	void ResetAll();
 
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_000[0x240];
+#else
 	uint8              m_pad_000[0x18c];
+#endif
 	CWorldModelEntry** m_ppEntries;          // 0x18c
 	uint32             m_nEntries;           // 0x190
 };

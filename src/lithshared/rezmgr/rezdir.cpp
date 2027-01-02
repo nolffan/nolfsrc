@@ -474,7 +474,11 @@ class CRezFileX380 : public CBaseRezFileX380
 public:
 	CRezFileX380(CRezMgrX380* pRezMgr);                             // 0x00490210
 private:
+#ifdef NOLFSRC_64
+	BYTE_X380 m_pad_0c[0x40 - 0x18];
+#else
 	BYTE_X380 m_pad_0c[0x24 - 0x0c];
+#endif
 };
 
 class CRezFileDirectoryEmulationX380 : public CBaseRezFileX380
@@ -482,7 +486,11 @@ class CRezFileDirectoryEmulationX380 : public CBaseRezFileX380
 public:
 	CRezFileDirectoryEmulationX380(CRezMgrX380* pRezMgr, int nMaxOpenFiles);  // 0x004905e0
 private:
+#ifdef NOLFSRC_64
+	BYTE_X380 m_pad_0c[0x60 - 0x18];
+#else
 	BYTE_X380 m_pad_0c[0x38 - 0x0c];
+#endif
 };
 
 // 0x00490740, 0x1c bytes, vtable 0x004a3c00.  One of these per file found
@@ -498,7 +506,11 @@ public:
 	CRezFileDirectoryEmulationFileX380(CRezMgrX380* pRezMgr, char* sFileName,
 	                                   CRezFileDirectoryEmulationX380* pEmulation); // 0x00490740
 private:
+#ifdef NOLFSRC_64
+	BYTE_X380 m_pad_0c[0x38 - 0x18];
+#else
 	BYTE_X380 m_pad_0c[0x1c - 0x0c];
+#endif
 };
 
 class CBaseRezFileListX380 : public CVirtBaseListX380
@@ -925,7 +937,11 @@ BOOL_X380 CRezMgrX380::ReadEmulationDirectory(CRezFileDirectoryEmulationX380* pR
 	char sTypeStr[5];
 	char sDrive[4];
 	char sType[5];
+#ifdef NOLFSRC_64
+	intptr_t hFind;
+#else
 	long hFind;
+#endif
 
 	strcpy(sPath, sParamPath);
 	if (sPath[strlen(sPath) - 1] != '\\')

@@ -109,7 +109,11 @@ public:
 class CSavedTracker
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x30];
+#else
 	uint8        m_pad_00[0x1c];             // m_Link, callback, user, key, flags
+#endif
 	CAnimTimeRef m_TimeRef;                  // +0x1c
 };
 
@@ -140,7 +144,11 @@ void     sm_WriteObjectFiles(class LTObject* pObj, class ServerMessage* pMsg);  
 class CObjFiles
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x58];
+#else
 	uint8                  m_pad_00[0x30];
+#endif
 	class CFileIdentifier* m_pFiles[3];      // +0x30
 };
 
