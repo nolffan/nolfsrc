@@ -37,6 +37,9 @@
 // de_error.h it flips HandleConnPacket (0x10036ee5) to its reload-swap near
 // (measured), the header-order sensitivity described at TCPMsgView.
 #include "packet.h"
+// HandleConnPacket also flips with the number of members servermgr.h
+// declares, so this file goes without the two it does not use.
+#define SERVERMGR_WITHOUT_SMGRNEW
 #include "servermgr.h"
 #include "servermsg.h"
 #include "de_error.h"

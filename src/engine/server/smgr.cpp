@@ -7993,16 +7993,6 @@ public:
 	uint32       m_Unknown204;               // +0x204
 };
 
-// A second object list at CServerMgr+0x5e4, inside the padding servermgr.h
-// leaves after the world-model list. Its objects' model files are cached as
-// type 1 where the main list's are types 0 and 2 (name ours).
-class CServerMgrList5E4View
-{
-public:
-	uint8  m_pad_00[0x5e4];
-	LTLink m_List5E4;                        // +0x5e4
-};
-
 // 0x100338e1 — walk the world's objects and put every model and skin file
 // they name on the cache list. An object still showing the placeholder model
 // is skipped: it has not finished loading, so its file names are not its
@@ -8046,7 +8036,7 @@ LTRESULT sm_CacheObjectFiles(CServerMgr* pMgr)
 	}
 
 	{
-		pHead = &((CServerMgrList5E4View*)pMgr)->m_List5E4;
+		pHead = &pMgr->ObjectLists()[3].m_Head;
 
 		pCur = pHead->m_pNext;
 

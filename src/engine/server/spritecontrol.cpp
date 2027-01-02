@@ -529,16 +529,6 @@ int sm_CreateNewID(CServerMgr* pMgr, void** ppRec);
 // (name ours).
 void* sm_FindObjectIDRec(CServerMgr* pMgr, uint16 nID);
 
-// 0x10033253 — a CServerMgr method taking the map's element count, run only
-// when the count has passed the 200 Init sets at +0x8b8. servermgr.h does not
-// carry it and is not this reconstruction's to change, so the manager is cast
-// to reach it (name and view ours).
-class CServerMgrIDView
-{
-public:
-	void Unknown33253(uint32 nCount);        // 0x10033253
-};
-
 int sm_ClaimObjectID(CServerMgr* pMgr, void** ppRec, uint16 nID)
 {
 	if (nID == 0xffff)
@@ -585,7 +575,7 @@ claimed:
 	dl_Insert((CheapLTLink*)&pMgr->m_Link8d0, (CheapLTLink*)*ppRec);
 
 	if (pMgr->m_Unknown8bc > pMgr->m_Unknown8b8)
-		((CServerMgrIDView*)pMgr)->Unknown33253(pMgr->m_Unknown8bc);
+		pMgr->GrowClientObjInfos(pMgr->m_Unknown8bc);
 
 	LTLink* pHead = &pMgr->m_ClientList.m_Head;
 

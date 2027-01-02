@@ -172,7 +172,6 @@
 /ALTERNATENAME:?Next@CBaseHashItemRz48@@QAEPAV1@XZ=?Next@CBaseHashItem@@QAEPAV1@XZ
 /ALTERNATENAME:?Next@CBaseHashItemX720@@QAEPAV1@XZ=?Next@CBaseHashItem@@QAEPAV1@XZ
 /ALTERNATENAME:?Next@CommandParserQ468@@QAEHXZ=?Next@CommandParser@@QAEHXZ
-/ALTERNATENAME:?NotifyCommandChanges@CServerMgr@@QAEXPAVClient@@PAEK@Z=?NotifyCommandChanges@CServerMgrCmdViewQ474@@QAEXPAVClient@@PAEH@Z
 /ALTERNATENAME:?obj_FreeData@@YAXPAVLTObject@@@Z=?obj_ReleaseMemory@@YAXPAVLTObject@@@Z
 /ALTERNATENAME:?Open@CFileArchive@@QAEIPADHH@Z=?Open@CRezMgrX720@@QAEHPBDHH@Z
 /ALTERNATENAME:?quat_ConvertToMatrix@@YAXPBMQAY03M@Z=?quat_ConvertToMatrix@@YAXPAVLTRotation@@PAVLTMatrix@@@Z
@@ -277,7 +276,6 @@
 /ALTERNATENAME:?un390_ClearSaveIndices@@YAXPAX@Z=?un390_ClearSaveIndicesQ458@@YAXPAVCUnknown390SaveViewQ458@@@Z
 /ALTERNATENAME:?un390_CreateAttachment@@YAKPAXPAVSavObject@@GKPAM20@Z=?am_CreateAttachment@@YAKPAVCObjMgrView@@PAVCObjLinked@@GHPAV?$_CVector@M@@PAVLTRotation@@PAPAVAttachment@@@Z
 /ALTERNATENAME:?un390_RemoveObject@@YAKPAVCUnknown390@@PAVLTObject@@@Z=?un390_RemoveObject@@YAKPAVCObjMgrView@@PAVCObjLinked@@@Z
-/ALTERNATENAME:?Unknown33253@CServerMgrIDView@@QAEXK@Z=?GrowClientObjInfos@CServerMgrObjInfoViewQ474@@QAEXK@Z
 /ALTERNATENAME:?Unlink@CObjBase@@QAEXXZ=?RemoveFromLists@CWTObj_D@@UAEXXZ
 /ALTERNATENAME:?UpdateBounds@CObjDimsSetter@@QAEXXZ=?UpdateBounds@LTObject@@QAEXXZ
 /ALTERNATENAME:?w_AddFastLight@@YAXPAV?$_CVector@M@@0MPAVCWorldSubFC@@@Z=?w_AddFastLight@@YAXPAV?$_CVector@M@@0MPAVCWorldSubFCQB2@@@Z

@@ -975,9 +975,7 @@
 # 0x461d30
 /ALTERNATENAME:?Update@CRateTrackerView@@QAEXM@Z=?Update@CRateTracker@@QAEXM@Z
 # 0x475910
-/ALTERNATENAME:?NotifyCommandChanges@CServerMgr@@QAEXPAVClient@@PAEK@Z=?NotifyCommandChanges@CServerMgrCmdViewQ474@@QAEXPAVClient@@PAEH@Z
 # 0x474740
-/ALTERNATENAME:?Unknown33253@CServerMgrIDView@@QAEXK@Z=?GrowClientObjInfos@CServerMgrObjInfoViewQ474@@QAEXK@Z
 # 0x474580
 /ALTERNATENAME:?GetErrorString@CServerMgrQ2B@@QAEXPADH@Z=?GetErrorString@CServerMgr@@QAEXPADH@Z
 # 0x474580
