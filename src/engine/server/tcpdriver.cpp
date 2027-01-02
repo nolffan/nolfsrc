@@ -1767,7 +1767,11 @@ LTBOOL TCPDriver::GetTcpIpAddress(char* sAddress, uint32 dwBufferSize,
 	if (g_ShowNetInfo)
 	{
 		dsi_PrintCount("---- %d IP device%s ----", nDevices,
+#ifdef NOLFSRC_64
+		               (char*)((nDevices > 1) ? "s" : ""));
+#else
 		               (nDevices > 1) ? "s" : "");
+#endif
 
 		for (i = 0; (int)i < nDevices; i++)
 		{

@@ -261,7 +261,11 @@ CUnknown928Obj* sub_1002d355(CServerMgr* pMgr)
 	CLTServer* pServer;
 
 	if (pMem)
+#ifdef NOLFSRC_64
+		pServer = new (pMem) CLTServer(pMgr);
+#else
 		pServer = &((CLTServer*)pMem)->CLTServer::CLTServer(pMgr);
+#endif
 	else
 		pServer = LTNULL;
 
@@ -651,9 +655,14 @@ int wm_SetObjectDims(WMMoveState* pState, LTVector* pDims, int bFlag, int bUnkno
 
 		LTVector* pObjDims = &pObj->m_Dims;
 
+#ifdef NOLFSRC_64
+		fDiffSqr = LTVector(pObjDims->x - vNew.x, pObjDims->y - vNew.y,
+		                    pObjDims->z - vNew.z).MagSqr();
+#else
 		fDiffSqr = LTVector(*(LTVector*)&CVectorInit(pObjDims->x - vNew.x,
 		                                 pObjDims->y - vNew.y,
 		                                 pObjDims->z - vNew.z)).MagSqr();
+#endif
 	}
 
 	if (bUnknown && fDiffSqr < 0.0001f)

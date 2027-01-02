@@ -81,7 +81,6 @@
 /ALTERNATENAME:?Clear@CWorldSubFCView@@QAEXXZ=?Clear@CWorldSubFC@@QAEXXZ
 /ALTERNATENAME:?Close@CRezMgrX720@@QAEHH@Z=?Close@CRezMgrX380@@QAEHH@Z
 /ALTERNATENAME:?CloseFile@CRezFileDirectoryEmulationFileRf90@@QAEHXZ=?CloseFile@CRezFileDirectoryEmulationFileRf80@@QAEHXZ
-/ALTERNATENAME:?cls_FindFlagged@@YAPAUSavClassDef@@PAXPAU1@K@Z=?cls_FindFlagged@@YAPAUClassDef@@PAXPAU1@K@Z
 /ALTERNATENAME:?CodeSourceSlot1Q458@CWTCodeHolderQ458@@QAEKXZ=?CodeSourceSlot1@CWorldTree_E@@QAEKXZ
 /ALTERNATENAME:?CreateDir@CRezDirX380@@QAEPAV1@PAD@Z=?CreateDir@CRezDirX720@@QAEPAV1@PAD@Z
 /ALTERNATENAME:?CreateRezInternal@CRezDirX380@@AAEPAVCRezItmX380@@KPADPAVCRezTypX380@@PAVCBaseRezFileX380@@@Z=?CreateRezInternal@CRezDirX720@@AAEPAVCRezItmX720@@KPADPAVCRezTypX720@@PAVCBaseRezFileX720@@@Z
@@ -184,9 +183,7 @@
 /ALTERNATENAME:?Release@CBankElem54View@@QAEPAXK@Z=?Term@CSObjDataTermView@@QAEPAXH@Z
 /ALTERNATENAME:?RemoveRezInternal@CRezDirX380@@AAEHPAVCRezTypX380@@PAVCRezItmX380@@@Z=?RemoveRezInternal@CRezDirX720@@AAEHPAVCRezTypX720@@PAVCRezItmX720@@@Z
 /ALTERNATENAME:?ResetAll@CServerWorldFull@@QAEXXZ=?ResetAll@CWorldModelList@@QAEXXZ
-/ALTERNATENAME:?sav_RestoreObjects@@YAKPAVCServerMgr@@PAVILTStream@@KK@Z=?sm_RestoreObjects@@YAKPAVSavServerMgr@@PAVILTStream@@KK@Z
-/ALTERNATENAME:?sav_SaveObjects@@YAKPAVCServerMgr@@PAVILTStream@@PAUObjectList@@KK@Z=?sav_SaveObjects@@YAXPAVSavServerMgr@@PAVILTStream@@PAUSavObjectList@@KK@Z
-/ALTERNATENAME:?sav_SaveObject@@YAXPAVSavServerMgr@@PAVSavObject@@PAVILTStream@@K@Z=?sav_SaveObject@@YAXPAVSavServerMgrQ4S@@PAVSavObjectQ4S@@PAVILTStream@@K@Z
+/ALTERNATENAME:?sav_SaveObject@@YAXPAVCServerMgr@@PAVLTObject@@PAVILTStream@@K@Z=?sav_SaveObject@@YAXPAVSavServerMgrQ4S@@PAVSavObjectQ4S@@PAVILTStream@@K@Z
 /ALTERNATENAME:?sb_FreeChunks@@YAXPAVStructBank@@H@Z=?sb_Term2@@YAXPAUStructBank_t@@H@Z
 /ALTERNATENAME:?sb_Grow@@YAXPAVStructBank@@K@Z=?sb_AllocateNewStructPage@@YAHPAUStructBank_t@@K@Z
 /ALTERNATENAME:?sb_Init2@@YAXPAVStructBank@@KKK@Z=?sb_Init2@@YAHPAUStructBank_t@@KKK@Z
@@ -218,7 +215,6 @@
 /ALTERNATENAME:?sm_BreakAttachments@@YAXPAVCServerMgr@@PAVLTObject@@HH@Z=?sm_BreakAttachments@@YAXPAVCLinkMgrView@@PAVCLinkedObject@@HH@Z
 /ALTERNATENAME:?sm_BreakInterObjectLink@@YAXPAVCServerMgr@@PAVLTObject@@1H@Z=?sm_BreakInterObjectLink@@YAXPAVCLinkMgrView@@PAVCLinkedObject@@1H@Z
 /ALTERNATENAME:?sm_CacheFiles@@YAKPAVCServerMgr@@@Z=?sm_CacheShellFiles@@YAKPAVCServerMgr@@@Z
-/ALTERNATENAME:?sm_CreateInterlink@@YAKPAVSavServerMgr@@PAVSavObject@@1K@Z=?sm_CreateInterObjectLink@@YAKPAVCLinkMgrView@@PAVCLinkedObject@@1H@Z
 /ALTERNATENAME:?sm_CreateInterObjectLink@@YAKPAVCServerMgr@@PAVLTObject@@1H@Z=?sm_CreateInterObjectLink@@YAKPAVCLinkMgrView@@PAVCLinkedObject@@1H@Z
 /ALTERNATENAME:?sm_DetachClientQ468@@YAKPAVCServerMgrQ468@@PAVClientQ468@@@Z=?sm_DetachClient@@YAKPAVCServerMgr@@PAVClient@@@Z
 /ALTERNATENAME:?sm_DetachSound@@YAXPAVCServerMgr@@PAVLTObject@@PAVSoundInstance@@H@Z=?sm_BreakInterObjectLink@@YAXPAVCLinkMgrView@@PAVCLinkedObject@@1H@Z
@@ -230,12 +226,10 @@
 /ALTERNATENAME:?sm_GetObjectChangeFlags@@YAGPAVCServerMgr@@PAVLTObject@@@Z=?sm_GetObjectChangeFlags2@@YAKPAVCServerMgr@@PAVLTObject@@@Z
 /ALTERNATENAME:?sm_LoadModel@@YAKPAVCServerMgr@@PADPAPAVModel@@PAPAVCFileIdentifier@@HH@Z=?se_LoadModel@@YAKPAVCServerMgr@@PADPAPAVModel@@PAPAXHH@Z
 /ALTERNATENAME:?sm_ModelStringKeyCallback@@YAXPAVLTAnimTracker@@PAVAnimKeyFrame@@@Z=?sm_ModelStringKeyCallbackQ468@@YAXPAVLTAnimTrackerQ468@@PAVAnimKeyFrameQ468@@@Z
-/ALTERNATENAME:?sm_ObjectFromID@@YAPAVSavObject@@PAVSavServerMgr@@G@Z=?sm_FindObjectByID@@YAPAVLTObject@@PAVCServerMgr@@G@Z
 /ALTERNATENAME:?sm_ObjectRemoved@@YAXPAVCServerMgr@@PAVLTObject@@@Z=?sm_ObjectRemoved2@@YAKPAVCServerMgr@@PAVLTObject@@@Z
 /ALTERNATENAME:?sm_QueueMessageToClient@@YAXPAVCServerMgr@@PAVClient@@EPAVServerMessage@@K@Z=?sm_QueueMessageToClient2@@YAKPAVCServerMgr@@PAVClient@@HPAVServerMessage@@K@Z
 /ALTERNATENAME:?sm_ResetClient@@YAXPAVCServerMgr@@PAVClient@@H@Z=?sm_SetClientState@@YAHPAVCServerMgr@@PAVClient@@H@Z
 /ALTERNATENAME:?sm_StartWorldA@@YAXPAVCServerMgr@@H@Z=?sm_StartCachePass@@YAKPAVCServerMgr@@H@Z
-/ALTERNATENAME:?sm_Sub34688@@YAXPAVSavServerMgr@@@Z=?sm_CheckObjectIntegrityQ474@@YAKPAVCServerMgr@@@Z
 /ALTERNATENAME:?sm_WriteObjectFilesQ291@@YAXPAVLTObject@@PAVServerMessage@@@Z=?sm_WriteObjectFiles@@YAXPAVLTObject@@PAVServerMessage@@@Z
 /ALTERNATENAME:?snd_MergeSentState@@YAXPAVCSoundSentState@@0@Z=?snd_MergeSentStateQ468@@YAXPAVCSoundSentStateQ468@@0@Z
 /ALTERNATENAME:?StrToType@CRezMgrRz48@@QAEKPAD@Z=?StrToType@CRezMgrX380@@QAEKPAD@Z
@@ -274,7 +268,6 @@
 /ALTERNATENAME:?TermRezItm@CRezItmX720@@AAEXXZ=?TermRezItm@CRezItmRz48@@QAEXXZ
 /ALTERNATENAME:?tm_FindInList@@YAPAXPAXPBXK@Z=?GLinkedList_FindElementMemcmp@@YAPAVCGLLNode@@PAV1@PBXK@Z
 /ALTERNATENAME:?un390_ClearSaveIndices@@YAXPAX@Z=?un390_ClearSaveIndicesQ458@@YAXPAVCUnknown390SaveViewQ458@@@Z
-/ALTERNATENAME:?un390_CreateAttachment@@YAKPAXPAVSavObject@@GKPAM20@Z=?am_CreateAttachment@@YAKPAVCObjMgrView@@PAVCObjLinked@@GHPAV?$_CVector@M@@PAVLTRotation@@PAPAVAttachment@@@Z
 /ALTERNATENAME:?un390_RemoveObject@@YAKPAVCUnknown390@@PAVLTObject@@@Z=?un390_RemoveObject@@YAKPAVCObjMgrView@@PAVCObjLinked@@@Z
 /ALTERNATENAME:?Unlink@CObjBase@@QAEXXZ=?RemoveFromLists@CWTObj_D@@UAEXXZ
 /ALTERNATENAME:?UpdateBounds@CObjDimsSetter@@QAEXXZ=?UpdateBounds@LTObject@@QAEXXZ
@@ -320,6 +313,9 @@
 # 0x100063bc, one body (its error string is "ILTCSBase::WriteToMessageObject",
 # 0x10051428). No second body exists in the image to write.
 /ALTERNATENAME:?WriteToLoadSaveMessageObject@ILTCSBase@@UAEKPAVILTMessage@@PAVLTObject@@@Z=?WriteToMessageObject@ILTCSBase@@UAEKPAVILTMessage@@PAVLTObject@@@Z
+/ALTERNATENAME:?sav_SaveObjects@@YAKPAVCServerMgr@@PAVILTStream@@PAUObjectList@@KK@Z=?sav_SaveObjectsNoResult@@YAXPAVCServerMgr@@PAVILTStream@@PAUObjectList@@KK@Z
+/ALTERNATENAME:?sm_CreateInterlink@@YAKPAVCServerMgr@@PAVLTObject@@1K@Z=?sm_CreateInterObjectLink@@YAKPAVCLinkMgrView@@PAVCLinkedObject@@1H@Z
+/ALTERNATENAME:?un390_CreateAttachment@@YAKPAXPAVLTObject@@GKPAM20@Z=?am_CreateAttachment@@YAKPAVCObjMgrView@@PAVCObjLinked@@GHPAV?$_CVector@M@@PAVLTRotation@@PAPAVAttachment@@@Z
 # 0x1004d660 slot 0 = 0x1000989c (`xor eax,eax; ret`), which is objtypes.h's
 # inline CObjBase::_v10 by the CObjBase vtables' +0x10 slot (0x1004e184 holds
 # 0x1000989c too); svtiny.cpp's old CObjBaseTinyView::_v10 view was folded into it. saveio.cpp's

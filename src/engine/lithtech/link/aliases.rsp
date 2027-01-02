@@ -1109,7 +1109,6 @@
 # 0x41b3e0
 /ALTERNATENAME:?cc_FindConsoleVar@@YAPAULTCommandVar@@PAUConsoleState@@PAD@Z=?con_FindVar@@YAPAUHCONSOLEVAR_t@@PAVConsoleState@@PAD@Z
 # 0x4027f0
-/ALTERNATENAME:?cls_FindFlagged@@YAPAUSavClassDef@@PAXPAU1@K@Z=?cls_FindFlagged@@YAPAUClassDef@@PAXPAU1@K@Z
 # 0x4b4e88
 /ALTERNATENAME:?g_DefAllocQ40C@@3PAEA=?g_DefAlloc@@3VLAlloc@@A
 # 0x4b4e88
@@ -1201,7 +1200,6 @@
 # 0x4627d0
 /ALTERNATENAME:?r_TermRenderQ42D@@YAKPAVCClientMgrQ42D@@I@Z=?r_TermRender@@YAKPAVCClientMgrView@@I@Z
 # 0x431770
-/ALTERNATENAME:?sav_SaveObjects@@YAKPAVCServerMgr@@PAVILTStream@@PAUObjectList@@KK@Z=?sav_SaveObjects@@YAXPAVSavServerMgr@@PAVILTStream@@PAUSavObjectList@@KK@Z
 # 0x471290
 /ALTERNATENAME:?si_AttachClient@@YAKPAUHCLIENT_t@@0@Z=?si_AttachClient@@YAKPAVClient@@0@Z
 # 0x471880
@@ -1223,7 +1221,6 @@
 # 0x43bdb0
 /ALTERNATENAME:?sm_CreateInterObjectLink@@YAKPAVCServerMgr@@PAVLTObject@@1H@Z=?sm_CreateInterObjectLink@@YAKPAVCLinkMgrView@@PAVCLinkedObject@@1H@Z
 # 0x43bdb0
-/ALTERNATENAME:?sm_CreateInterlink@@YAKPAVSavServerMgr@@PAVSavObject@@1K@Z=?sm_CreateInterObjectLink@@YAKPAVCLinkMgrView@@PAVCLinkedObject@@1H@Z
 # 0x46adf0
 /ALTERNATENAME:?sm_LoadModel@@YAKPAVCServerMgr@@PADPAPAVModel@@PAPAVCFileIdentifier@@HH@Z=?se_LoadModel@@YAKPAVCServerMgr@@PADPAPAVModel@@PAPAXHH@Z
 # 0x484a30
@@ -1257,7 +1254,6 @@
 # 0x47a3e0
 /ALTERNATENAME:?sub_47a3e0@@YAKPAVCClientShellQ478@@PAVCPacketQ478@@@Z=?sub_47a3e0@@YAKPAVCPacketCtxView@@PAVCPacket@@@Z
 # 0x45be40
-/ALTERNATENAME:?un390_CreateAttachment@@YAKPAXPAVSavObject@@GKPAM20@Z=?am_CreateAttachment@@YAKPAVCObjMgrView@@PAVCObjLinked@@GHPAV?$_CVector@M@@PAVLTRotation@@PAPAVAttachment@@@Z
 # 0x45bde0
 /ALTERNATENAME:?un390_RemoveObject@@YAKPAVCUnknown390@@PAVLTObject@@@Z=?un390_RemoveObject@@YAKPAVCObjMgrView@@PAVCObjLinked@@@Z
 # 0x4b4e88
@@ -1665,7 +1661,6 @@
 # 0x474f60
 /ALTERNATENAME:?sm_StartWorldA@@YAXPAVCServerMgr@@H@Z=?sm_StartCachePass@@YAKPAVCServerMgr@@H@Z
 # 0x4763a0
-/ALTERNATENAME:?sm_Sub34688@@YAXPAVSavServerMgr@@@Z=?sm_CheckObjectIntegrityQ474@@YAKPAVCServerMgr@@@Z
 # 0x483c60
 /ALTERNATENAME:?spr_DestroyQ474@@YAXPAVCSpriteQ474@@@Z=?spr_DestroyQ414@@YAXPAVCSpriteQ414@@@Z
 # 0x483d00
@@ -2100,6 +2095,10 @@
 # slot 14 (WriteToMessageObject) AND slot 15 (WriteToLoadSaveMessageObject): the two
 # bodies are identical and folded, as in server.dll (its aliases.rsp, same pair).
 /ALTERNATENAME:?WriteToLoadSaveMessageObject@ILTCSBase@@UAEKPAVILTMessage@@PAVLTObject@@@Z=?WriteToMessageObject@ILTCSBase@@UAEKPAVILTMessage@@PAVLTObject@@@Z
+/ALTERNATENAME:?sav_SaveObject@@YAXPAVCServerMgr@@PAVLTObject@@PAVILTStream@@K@Z=?sav_SaveObject@@YAXPAVSavServerMgr@@PAVSavObject@@PAVILTStream@@K@Z
+/ALTERNATENAME:?sav_SaveObjects@@YAKPAVCServerMgr@@PAVILTStream@@PAUObjectList@@KK@Z=?sav_SaveObjectsNoResult@@YAXPAVCServerMgr@@PAVILTStream@@PAUObjectList@@KK@Z
+/ALTERNATENAME:?sm_CreateInterlink@@YAKPAVCServerMgr@@PAVLTObject@@1K@Z=?sm_CreateInterObjectLink@@YAKPAVCLinkMgrView@@PAVCLinkedObject@@1H@Z
+/ALTERNATENAME:?un390_CreateAttachment@@YAKPAXPAVLTObject@@GKPAM20@Z=?am_CreateAttachment@@YAKPAVCObjMgrView@@PAVCObjLinked@@GHPAV?$_CVector@M@@PAVLTRotation@@PAPAVAttachment@@@Z
 # 0x4a16c8 -- ILTTransform's vtable, stored at CLTServer+0x228 by 0x0046bc28 (the
 # expanded CLTServer constructor, commonphysics.cpp). Its nine slots are the
 # CLTTransform:: bodies placed at 0x489630..0x4898c0: slot 0 Get 0x489630, 1 Set

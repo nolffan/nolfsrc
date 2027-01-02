@@ -2801,11 +2801,8 @@ LTRESULT si_SaveObjects(char* pszSaveFileName, ObjectList* pList,
 	return LT_OK;
 }
 
-// The restore half is saveio.cpp's sm_RestoreObjects (server 0x1001027c,
+// The restore half is saveio.cpp's sav_RestoreObjects (server 0x1001027c,
 // lithtech.exe 0x00432200), declared there on its own view of the manager.
-class SavServerMgr;
-LTRESULT sm_RestoreObjects(SavServerMgr* pMgr, ILTStream* pStream,
-                           uint32 dwParam, uint32 flags);
 
 LTRESULT si_RestoreObjects(char* pszRestoreFileName, uint32 dwParam, uint32 flags)
 {
@@ -2813,7 +2810,7 @@ LTRESULT si_RestoreObjects(char* pszRestoreFileName, uint32 dwParam, uint32 flag
 	if (!pStream)
 		RETURN_ERROR(2, "ILTPhysics::RestoreObjects", LT_ERROR);
 
-	LTRESULT dResult = sm_RestoreObjects((SavServerMgr*)g_pServerMgr, pStream, dwParam, flags);
+	LTRESULT dResult = sav_RestoreObjects(g_pServerMgr, pStream, dwParam, flags);
 	pStream->Release();
 	return dResult;
 }
