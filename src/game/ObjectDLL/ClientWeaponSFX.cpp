@@ -58,7 +58,11 @@ void CreateClientWeaponFX(CLIENTWEAPONFX & theStruct)
 				{
 					if (WFX_MARK & pAmmo->pImpactFX->nFlags)
 					{
+#ifdef NOLFSRC_64
+                        CreateServerMark(theStruct);
+#else
                         CreateServerMark((CLIENTWEAPONFX)theStruct);
+#endif
 					}
 				}
 
@@ -212,7 +216,11 @@ static void CreateServerMark(CLIENTWEAPONFX & theStruct)
             g_pLTServer->RemoveAttachment(hAttachment);
 		}
 
+#ifdef NOLFSRC_64
+        pMoveMark->Setup(theStruct);
+#else
         pMoveMark->Setup((CLIENTWEAPONFX)theStruct);
+#endif
 		return;
 	}
 
@@ -256,7 +264,11 @@ static void CreateServerMark(CLIENTWEAPONFX & theStruct)
         g_pLTServer->ScaleObject(pMark->m_hObject, &vScale);
 	}
 
+#ifdef NOLFSRC_64
+	pMark->Setup(theStruct);
+#else
 	pMark->Setup((CLIENTWEAPONFX)theStruct);
+#endif
 }
 
 

@@ -722,7 +722,11 @@ uint32 CinematicTrigger::ObjectMessageFn(HOBJECT hSender, uint32 messageID, HMES
 	{
 		case MID_TRIGGER :
 		{
+#ifdef NOLFSRC_64
+			const char* szMsg = ReadTriggerMsg(hRead);
+#else
 			const char* szMsg = (const char*)g_pLTServer->ReadFromMessageDWord(hRead);
+#endif
 			TriggerMsg(hSender, szMsg);
 		}
 		break;
@@ -1309,7 +1313,11 @@ LTBOOL CinematicTrigger::StartDialogue(int nDecision)
 			//BOOL bWindow = m_bWindow[m_nCurMessage];
 
             BOOL bStayOpen = LTFALSE;
+#ifdef NOLFSRC_64
+			BOOL bWindow = (szDecisions != LTNULL);
+#else
 			BOOL bWindow = (BOOL)szDecisions;
+#endif
 
 			pChar->PlayDialogue((char *)(LPCSTR)csDialogue,this,bWindow,bStayOpen,szCharOverride,szDecisions,byMood);
 

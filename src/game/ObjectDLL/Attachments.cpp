@@ -979,7 +979,11 @@ void CAttachments::HandleDeath()
 
 void CAttachments::HandleTrigger(LPBASECLASS pObject, HOBJECT hSender, HMESSAGEREAD hRead)
 {
+#ifdef NOLFSRC_64
+	const char* szMsg = ReadTriggerMsg(hRead);
+#else
 	const char* szMsg = (const char*)g_pLTServer->ReadFromMessageDWord(hRead);
+#endif
 }
 
 
@@ -1338,7 +1342,11 @@ LTBOOL CAttachmentProp::HandleProjectileImpact(CProjectile* pProjectile, CAttach
 void CAttachmentProp::CreateSpawnString(char* szSpawn)
 {
 	sprintf(szSpawn, "Prop Filename %s; Skin %s; Gravity 0",
+#ifdef NOLFSRC_64
+		(const char*)g_pAttachButeMgr->GetAttachmentModel(m_nAttachmentID), (const char*)g_pAttachButeMgr->GetAttachmentSkin(m_nAttachmentID));
+#else
 		g_pAttachButeMgr->GetAttachmentModel(m_nAttachmentID), g_pAttachButeMgr->GetAttachmentSkin(m_nAttachmentID));
+#endif
 }
 
 // ----------------------------------------------------------------------- //
@@ -1402,7 +1410,11 @@ LTBOOL CAttachmentObject::HandleProjectileImpact(CProjectile* pProjectile, CAtta
 void CAttachmentObject::CreateSpawnString(char* szSpawn)
 {
 	sprintf(szSpawn, "Prop Filename %s; Skin %s; Gravity 0",
+#ifdef NOLFSRC_64
+		(const char*)g_pAttachButeMgr->GetAttachmentModel(m_nAttachmentID), (const char*)g_pAttachButeMgr->GetAttachmentSkin(m_nAttachmentID));
+#else
 		g_pAttachButeMgr->GetAttachmentModel(m_nAttachmentID), g_pAttachButeMgr->GetAttachmentSkin(m_nAttachmentID));
+#endif
 }
 
 // ----------------------------------------------------------------------- //

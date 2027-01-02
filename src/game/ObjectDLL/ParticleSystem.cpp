@@ -149,7 +149,11 @@ uint32 ParticleSystem::ObjectMessageFn(HOBJECT hSender, uint32 messageID, HMESSA
 	{
 		case MID_TRIGGER:
 		{
+#ifdef NOLFSRC_64
+			const char* szMsg = ReadTriggerMsg(hRead);
+#else
 			const char* szMsg = (const char*)g_pLTServer->ReadFromMessageDWord(hRead);
+#endif
 			HandleMsg(hSender, szMsg);
 		}
 		break;

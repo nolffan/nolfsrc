@@ -398,7 +398,11 @@ uint32 ClientLightFX::ObjectMessageFn(HOBJECT hSender, uint32 messageID, HMESSAG
 // ----------------------------------------------------------------------- //
 void ClientLightFX::HandleTrigger( HOBJECT hSender, HMESSAGEREAD hRead )
 {
+#ifdef NOLFSRC_64
+	const char* szMsg = ReadTriggerMsg(hRead);
+#else
 	const char* szMsg = (const char*)g_pLTServer->ReadFromMessageDWord(hRead);
+#endif
 
     uint32 dwUsrFlags = g_pLTServer->GetObjectUserFlags(m_hObject);
     uint32 dwFlags    = g_pLTServer->GetObjectFlags(m_hObject);

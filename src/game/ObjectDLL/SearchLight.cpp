@@ -238,7 +238,11 @@ uint32 SearchLight::ObjectMessageFn(HOBJECT hSender, uint32 messageID, HMESSAGER
             ILTCommon* pCommon = g_pLTServer->Common();
 			if (!pCommon) return 0;
 
+#ifdef NOLFSRC_64
+			const char *szMsg = ReadTriggerMsg(hRead);
+#else
 			const char *szMsg = (const char*)g_pLTServer->ReadFromMessageDWord(hRead);
+#endif
 
 			// ConParse does not destroy szMsg, so this is safe
 			ConParse parse;

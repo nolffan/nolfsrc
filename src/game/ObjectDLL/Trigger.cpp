@@ -323,7 +323,11 @@ uint32 Trigger::ObjectMessageFn(HOBJECT hSender, uint32 messageID, HMESSAGEREAD 
 	switch (messageID)
 	{
 		case MID_TRIGGER :
+#ifdef NOLFSRC_64
+			const char* szMsg = ReadTriggerMsg(hRead);
+#else
 			const char* szMsg = (const char*)g_pLTServer->ReadFromMessageDWord(hRead);
+#endif
 			HandleTriggerMsg(hSender, szMsg);
 		break;
 	}

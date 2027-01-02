@@ -250,7 +250,11 @@ uint32 PlayerVehicle::ObjectMessageFn(HOBJECT hSender, uint32 messageID, HMESSAG
 	{
 		case MID_TRIGGER:
 		{
+#ifdef NOLFSRC_64
+			const char* szMsg = ReadTriggerMsg(hRead);
+#else
 			const char* szMsg = (const char*)g_pLTServer->ReadFromMessageDWord(hRead);
+#endif
 
 			if (szMsg && (_stricmp(szMsg, s_szActivate) == 0))
 			{

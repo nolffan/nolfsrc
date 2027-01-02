@@ -298,7 +298,11 @@ uint32 AIGroup::ObjectMessageFn(HOBJECT hSender, uint32 messageID, HMESSAGEREAD 
 	{
 		case MID_TRIGGER:
 		{
+#ifdef NOLFSRC_64
+            const char* szMessage = ReadTriggerMsg(hRead);
+#else
             const char* szMessage = (const char*)g_pLTServer->ReadFromMessageDWord(hRead);
+#endif
 			TriggerMsg(hSender, szMessage);
 		}
 		break;

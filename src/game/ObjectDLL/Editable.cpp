@@ -54,7 +54,11 @@ uint32 CEditable::ObjectMessageFn(LPBASECLASS pObject, HOBJECT hSender, uint32 m
 	{
 		case MID_TRIGGER:
 		{
+#ifdef NOLFSRC_64
+			const char* szMsg = ReadTriggerMsg(hRead);
+#else
 			const char* szMsg = (const char*)g_pLTServer->ReadFromMessageDWord(hRead);
+#endif
 			TriggerMsg(pObject, hSender, szMsg);
 		}
 		break;

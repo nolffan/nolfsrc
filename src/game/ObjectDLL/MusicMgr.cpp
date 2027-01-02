@@ -265,7 +265,12 @@ void CMusicMgr::Update()
 					m_bP4Loaded = LTFALSE;
 				}
 #endif
+#ifdef NOLFSRC_64
+				// A mood with no levels gives -1, which has to step back one here too.
+				sprintf(szMusic, "MUSIC I %d measure", m_aanMoods[iMood][(int32)iLevel]);
+#else
 				sprintf(szMusic, "MUSIC I %d measure", m_aanMoods[iMood][iLevel]);
+#endif
 //				g_pLTServer->CPrint(szMusic);
 
 				HSTRING hMusic = g_pLTServer->CreateString(szMusic);

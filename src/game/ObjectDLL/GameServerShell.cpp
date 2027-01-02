@@ -746,7 +746,11 @@ void CGameServerShell::ProcessHandshake(HCLIENT hClient, HMESSAGEREAD hMessage)
 			// GOTY: reconstructed from the Game of the Year Object.lto -- our
 			// key, salted with theirs, ours and the player's name
 			g_pLTServer->WriteToMessageDWord(hResponse,
+#ifdef NOLFSRC_64
+				GAME_HANDSHAKE_ROTATE(pPlayer->GetNetName()[0] & 0xf) ^ nClientKey ^ (uint32)(size_t)this);
+#else
 				GAME_HANDSHAKE_ROTATE(pPlayer->GetNetName()[0] & 0xf) ^ nClientKey ^ (uint32)this);
+#endif
 			g_pLTServer->EndMessage(hResponse);
 		}
 		break;
@@ -773,7 +777,11 @@ void CGameServerShell::ProcessHandshake(HCLIENT hClient, HMESSAGEREAD hMessage)
 				nNameKey &= 0x0000ffff;
 			}
 
+#ifdef NOLFSRC_64
+			uint32 nXORMask = GAME_HANDSHAKE_ROTATE(pName[0] & 0xf) ^ (uint32)(size_t)this;
+#else
 			uint32 nXORMask = GAME_HANDSHAKE_ROTATE(pName[0] & 0xf) ^ (uint32)this;
+#endif
 			if ((nXORMask ^ nNameKey) != nClientPassword)
 			{
 				g_pLTServer->CPrint("Handshake failed for '%s'!", pPlayer->GetNetName());
