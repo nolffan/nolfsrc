@@ -625,7 +625,7 @@ uint32 CBankedList<T>::GetFootprint()
 	}
 
 	// Add in the empty banks
-	t_Bank *pFinger = m_pEmptyHead;
+	pFinger = m_pEmptyHead;
 	while (pFinger)
 	{
 		nSize += sizeof(*pFinger);

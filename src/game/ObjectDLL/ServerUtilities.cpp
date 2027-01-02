@@ -233,7 +233,11 @@ void SendTriggerMsgToObject(LPBASECLASS pSender, HOBJECT hObj, HSTRING hMsg)
 			}
 		}
 
+#ifdef NOLFSRC_64
+        WriteTriggerMsg(hMessage, g_pLTServer->GetStringData(hMsg));
+#else
         g_pLTServer->WriteToMessageDWord(hMessage, (uint32)g_pLTServer->GetStringData(hMsg));
+#endif
         g_pLTServer->EndMessage(hMessage);
 	}
 }
@@ -280,7 +284,11 @@ void SendTriggerMsgToObject(LPBASECLASS pSender, HOBJECT hObj, LTBOOL, const cha
 			}
 		}
 
+#ifdef NOLFSRC_64
+        WriteTriggerMsg(hMessage, szMessage);
+#else
         g_pLTServer->WriteToMessageDWord(hMessage, (uint32)szMessage);
+#endif
         g_pLTServer->EndMessage(hMessage);
 	}
 }

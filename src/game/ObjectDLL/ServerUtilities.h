@@ -15,6 +15,23 @@
 #include "SoundTypes.h"
 #include "CommonUtilities.h"
 
+#ifdef NOLFSRC_64
+// A trigger message holds the address of its text, which is two DWORDs here.
+inline void WriteTriggerMsg(HMESSAGEWRITE hWrite, const char* szMsg)
+{
+	g_pLTServer->WriteToMessageDWord(hWrite, (uint32)(size_t)szMsg);
+	g_pLTServer->WriteToMessageDWord(hWrite, (uint32)((size_t)szMsg >> 32));
+}
+
+inline const char* ReadTriggerMsg(HMESSAGEREAD hRead)
+{
+	size_t nLow  = g_pLTServer->ReadFromMessageDWord(hRead);
+	size_t nHigh = g_pLTServer->ReadFromMessageDWord(hRead);
+
+	return (const char*)(nLow | (nHigh << 32));
+}
+#endif
+
 // Save/Load Macros
 
 #define SAVE_BYTE(variable) g_pLTServer->WriteToMessageByte(hWrite, variable);

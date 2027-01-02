@@ -261,7 +261,14 @@ CUnknown928Obj* sub_1002d355(CServerMgr* pMgr)
 	CLTServer* pServer;
 
 	if (pMem)
+#ifdef NOLFSRC_64
+	{
+		pServer = (CLTServer*)pMem;
+		pServer->CLTServer::CLTServer(pMgr);
+	}
+#else
 		pServer = &((CLTServer*)pMem)->CLTServer::CLTServer(pMgr);
+#endif
 	else
 		pServer = LTNULL;
 
@@ -290,7 +297,12 @@ LTRESULT SPhysicsLT::SetVelocity(HOBJECT hObj, LTVector* pVel)
 	if (!hObj || !pVel)
 		RETURN_ERROR(1, "ILTPhysics::SetVelocity", LT_INVALIDPARAMS);
 
+#ifdef NOLFSRC_64
+	// A NaN passes VC6's x87 `<`, so retail ignores the call; SSE's fails it.
+	if (!(hObj->m_Velocity.DistSqr(*pVel) >= 0.001f))
+#else
 	if (hObj->m_Velocity.DistSqr(*pVel) < 0.001f)
+#endif
 		return LT_OK;
 
 	hObj->m_ChangeFlags |= CHANGEFLAG_MOTION;
@@ -304,7 +316,12 @@ LTRESULT SPhysicsLT::SetAcceleration(HOBJECT hObj, LTVector* pAccel)
 	if (!hObj)
 		RETURN_ERROR(1, "ILTPhysics::SetAcceleration", LT_INVALIDPARAMS);
 
+#ifdef NOLFSRC_64
+	// A NaN passes VC6's x87 `<`, so retail ignores the call; SSE's fails it.
+	if (!(hObj->m_Acceleration.DistSqr(*pAccel) >= 0.001f))
+#else
 	if (hObj->m_Acceleration.DistSqr(*pAccel) < 0.001f)
+#endif
 		return LT_OK;
 
 	hObj->m_ChangeFlags |= CHANGEFLAG_MOTION;
@@ -651,12 +668,22 @@ int wm_SetObjectDims(WMMoveState* pState, LTVector* pDims, int bFlag, int bUnkno
 
 		LTVector* pObjDims = &pObj->m_Dims;
 
+#ifdef NOLFSRC_64
+		fDiffSqr = LTVector(pObjDims->x - vNew.x, pObjDims->y - vNew.y,
+		                    pObjDims->z - vNew.z).MagSqr();
+#else
 		fDiffSqr = LTVector(*(LTVector*)&CVectorInit(pObjDims->x - vNew.x,
 		                                 pObjDims->y - vNew.y,
 		                                 pObjDims->z - vNew.z)).MagSqr();
+#endif
 	}
 
+#ifdef NOLFSRC_64
+	// A NaN passes VC6's x87 `<`, so retail ignores the call; SSE's fails it.
+	if (bUnknown && !(fDiffSqr >= 0.0001f))
+#else
 	if (bUnknown && fDiffSqr < 0.0001f)
+#endif
 		return 1;
 
 	if (bFlag && (pObj->m_Flags & (FLAG_SOLID | FLAG_TOUCH_NOTIFY | FLAG_CONTAINER)))
@@ -1255,7 +1282,11 @@ public:
 class CWMMoveGeom
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x38];
+#else
 	uint8      m_pad_00[0x1c];
+#endif
 	LTVector*  m_pOrigPos;                   // 0x1c
 	LTVector   m_vPos;                       // 0x20
 	LTVector   m_vMove;                      // 0x2c
@@ -1498,7 +1529,13 @@ void wm_MoveObject(WMMoveState* pState, LTVector vPos, uint32 flags)
 
 	vDelta = vPos - pState->m_pObj->m_Pos;
 
+#ifdef NOLFSRC_64
+	// A NaN passes VC6's x87 `<`, so retail ignores a move to one (a door or switch
+	// with nowhere to go asks for that); SSE's fails it.
+	if (!(vDelta.MagSqr() >= WM_MOVE_EPSILON_SQR))
+#else
 	if (vDelta.MagSqr() < WM_MOVE_EPSILON_SQR)
+#endif
 		return;
 
 	if (((IWMSetupSource*)pState->m_pUnknown04)->_v28(pState->m_pObj))
@@ -4039,8 +4076,16 @@ public:
 
 	void*  m_pUnknown00;                     // 0x00
 	void*  m_pUnknown04;                     // 0x04
+#ifdef NOLFSRC_64
+	void*  m_nUnknown08;                     // 0x08
+#else
 	uint32 m_nUnknown08;                     // 0x08
+#endif
+#ifdef NOLFSRC_64
+	uint8 m_pad_0c[0x70];
+#else
 	uint8  m_pad_0c[0x64 - 0x0c];
+#endif
 	uint32 m_nUnknown64;                     // 0x64
 };
 
@@ -4051,3 +4096,18 @@ CPushState453EE0::CPushState453EE0()
 	m_nUnknown08 = 0;
 	m_nUnknown64 = 0;
 }
+
+#ifdef NOLFSRC_64
+// CLTServer's vtable is filled in by the link (link/vtables.txt), so the compiler
+// takes it for abstract, and clang's deleting destructor for such a class is a
+// trap. This takes its slot.
+extern "C" void* del64_CLTServer(CLTServer* pObj, uint32 nFlags)
+{
+	pObj->CLTServer::~CLTServer();
+
+	if (nFlags & 1)
+		::operator delete(pObj);
+
+	return pObj;
+}
+#endif

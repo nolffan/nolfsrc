@@ -27,7 +27,11 @@ class BSPNode
 public:
 	WorldPolyOwner* m_pOwner;                // 0x00
 	BSPNode*        m_pChild[2];             // 0x04  [0] behind, [1] in front
+#ifdef NOLFSRC_64
+	uint8 m_pad_0c[0x12];
+#else
 	uint8           m_pad_0c[0x16 - 0x0c];
+#endif
 	uint8           m_Flags;                 // 0x16
 
 	LTPlane* GetPlane() { return m_pOwner->m_pParent->m_pPlane; }
@@ -416,8 +420,13 @@ public:
 	LTVector*  m_pStart;                     // 0x00
 	LTVector*  m_pEnd;                       // 0x04
 	LTVector*  m_pHit;                       // 0x08
+#ifdef NOLFSRC_64
+	void*      m_Unknown0c;                  // 0x0c  an IntersectQuery
+	void*      m_Unknown10;                  // 0x10  an IWorldBsp
+#else
 	uint32     m_Unknown0c;                  // 0x0c
 	uint32     m_Unknown10;                  // 0x10
+#endif
 	WorldPoly* m_pPoly;                      // 0x14  what the walk found
 };
 

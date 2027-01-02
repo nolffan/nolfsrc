@@ -366,7 +366,11 @@ uint32 Intelligence::ObjectMessageFn(HOBJECT hSender, uint32 messageID, HMESSAGE
 	{
 		case MID_TRIGGER:
 		{
+#ifdef NOLFSRC_64
+			const char* szMsg = ReadTriggerMsg(hRead);
+#else
 			const char* szMsg = (const char*)g_pLTServer->ReadFromMessageDWord(hRead);
+#endif
 
 			// ConParse does not destroy szMsg, so this is safe
 			ConParse parse;

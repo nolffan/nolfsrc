@@ -267,7 +267,11 @@ public:
 	// whole collection volatile) nor a volatile-qualified GetLength (not
 	// probed yet).
 
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x18];
+#else
 	uint8         m_pad_00[0x0c];
+#endif
 	AnimKeyFrame* m_pKeyFrames;              // 0x0c
 	// volatile, and the bytes insist on it: GetLength compares the count
 	// against memory and then loads it a second time for the subscript,
@@ -316,7 +320,11 @@ public:
 class ModelNode
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x8];
+#else
 	uint8    m_pad_00[0x04];
+#endif
 	// 0x04, 0x08, 0x0c — where this node sits relative to its parent,
 	// recomputed by 0x10017517 as the translation of the parent's inverse
 	// times this node's own transform. A root node (no parent in range)
@@ -324,13 +332,21 @@ public:
 	float    m_fRelX;                        // 0x04
 	float    m_fRelY;                        // 0x08
 	float    m_fRelZ;                        // 0x0c
+#ifdef NOLFSRC_64
+	uint8 m_pad_10[0x24];
+#else
 	uint8    m_pad_10[0x28 - 0x10];
+#endif
 	// 0x28 — this node's parent, as an index into the model's node array.
 	// A root's index is out of range (the tree writes all-ones), which is
 	// the test 0x10017517 makes.
 	uint32   m_iParent;                      // 0x28
 	LTMatrix m_Transform;                    // 0x2c
+#ifdef NOLFSRC_64
+	uint8 m_pad_6c[0x4c];
+#else
 	uint8    m_pad_6c[0xb0 - 0x6c];
+#endif
 	char*    m_pName;                        // +0xb0
 };
 // EvalSocket reads every field of a socket: the offset the attachment sits
@@ -381,13 +397,21 @@ public:
 	ModelPiece(class Model* pModel);
 	~ModelPiece();
 
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x10];
+#else
 	uint8  m_pad_00[0x08];
+#endif
 	// 0x08 and 0x28 — how much of the model's vertex data this piece takes,
 	// and where it starts. 0x100171f4 walks the piece table assigning each
 	// one the running total of the sizes before it, which is what pairs
 	// them (names ours).
 	uint32 m_nSize;                          // +0x08
+#ifdef NOLFSRC_64
+	uint8 m_pad_0c[0x24];
+#else
 	uint8  m_pad_0c[0x24 - 0x0c];
+#endif
 	// 0x24 — a word off the wire, widened to a dword (`movzwl` then a
 	// four-byte store), read first of everything the piece carries.
 	uint32 m_Unknown24;                      // +0x24
@@ -396,7 +420,11 @@ public:
 	float  m_f30;                            // +0x30
 	// 0x34 — the rest of the piece's vertex-data records, 0x24 bytes each,
 	// one per whatever the model counts at its own +0x94.
+#ifdef NOLFSRC_64
+	uint8 m_Array34[0x18];
+#else
 	uint8  m_Array34[0x44 - 0x34];           // +0x34
+#endif
 	// 0x44 — one more dword, and only for file version 10 and up.
 	uint32 m_Unknown44;                      // +0x44
 	char   m_Name[0x68 - 0x48];              // +0x48
@@ -782,10 +810,19 @@ public:
 		// own release at +0x14, so it is a member and not the destructor
 		// body (name ours).
 		void   sub_10024419();               // 0x10024419
+#ifdef NOLFSRC_64
+		LTBOOL Init(void* pOwner);
+#else
 		LTBOOL Init(uint32 nValue);          // 0x10024409
+#endif
 
+#ifdef NOLFSRC_64
+		void*  m_Unknown00;                  // 0x00  zeroed by Init
+		void*  m_Unknown04;                  // 0x04  Init's argument
+#else
 		uint32 m_Unknown00;                  // 0x00  zeroed by Init
 		uint32 m_Unknown04;                  // 0x04  Init's argument
+#endif
 	};
 
 	CModelSub14 m_Sub014;                    // 0x014
@@ -1151,10 +1188,18 @@ class ModelInstance : public LTObject
 public:
 	// (LTObject runs to 0x1b4 now that m_pWMIface is named)
 	ModelInstanceHookFn m_HookFn;            // 0x1b4
+#ifdef NOLFSRC_64
+	uint8 m_pad_1b8[0x10];
+#else
 	uint8               m_pad_1b8[0x1c0 - 0x1b8];
+#endif
 	LTAnimTracker       m_AnimTracker;       // 0x1c0
 	LTAnimTracker*      m_pTrackerList;      // 0x1f8  extra trackers, singly linked
+#ifdef NOLFSRC_64
+	uint8 m_pad_1fc[0x10];
+#else
 	uint8               m_pad_1fc[0x204 - 0x1fc];
+#endif
 	uint32              m_HiddenPieces;      // 0x204  one bit per piece
 };
 
@@ -1212,13 +1257,30 @@ public:
 	                                         //        later addition to the
 	                                         //        constructor's body
 	LTMatrix*  m_pObjTransform;              // 0x0e4  where the model sits
+#ifdef NOLFSRC_64
+	void*      m_Unknown_e8;                 // 0x0e8  the transforms
+#else
 	uint32     m_Unknown_e8;                 // 0x0e8
+#endif
+#ifdef NOLFSRC_64
+	void*      m_Unknown_ec;                 // 0x0ec  the node control function; set by the setup call:
+#else
 	uint32     m_Unknown_ec;                 // 0x0ec  set by the setup call:
+#endif
 	                                         //        nonzero = the transforms
 	                                         //        come back world-relative
+#ifdef NOLFSRC_64
+	void*      m_Unknown_f0;                 // 0x0f0  its data
+	void*      m_Unknown_f4;                 // 0x0f4  and its object
+#else
 	uint32     m_Unknown_f0;                 // 0x0f0
 	uint32     m_Unknown_f4;                 // 0x0f4
+#endif
+#ifdef NOLFSRC_64
+	uint8 m_pad_0f8[0x1c8];
+#else
 	uint8      m_pad_0f8[0x248 - 0x0f8];
+#endif
 };
 
 // CommonModelLT's own vtable is not the one m_pModelLT points at. Reached

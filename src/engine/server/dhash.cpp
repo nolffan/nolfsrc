@@ -16,7 +16,11 @@
 // on the base's (0x1004d260, CBankBase's). servermgr.h only declares them.
 inline CHashElementBank::CHashElementBank()
 {
+#ifdef NOLFSRC_64
+	sb_Init2(&m_Bank, sizeof(CHashElement), 0x20, 0x40);
+#else
 	sb_Init2(&m_Bank, 0x18, 0x20, 0x40);
+#endif
 }
 
 inline CHashElementBank::~CHashElementBank()
@@ -496,7 +500,11 @@ void* dhash_AddElement(CHashTable* pTable, void* pKey, uint32 nKeyLen)
 		pElement = dhash_BankAllocate(&g_HashElementBank);
 #endif
 	else
+#ifdef NOLFSRC_64
+		pElement = (CHashElement*)dalloc(nKeyLen + sizeof(CHashElement));
+#else
 		pElement = (CHashElement*)dalloc(nKeyLen + 0x16);
+#endif
 
 	pElement->m_nKeyLen = (uint16)nKeyLen;
 	memcpy(pElement->m_Key, pKey, nKeyLen);

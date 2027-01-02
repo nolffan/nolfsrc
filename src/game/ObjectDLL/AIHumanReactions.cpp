@@ -33,12 +33,19 @@ HOBJECT GetEnemyTargetObject(CAISense* pAISense)
 		case stSeeAllyDeath:
 		case stHearAllyDeath:
 		{
+#ifdef NOLFSRC_64
+			// The stimulus is the body. Retail takes it for the death scene, whose
+			// object is at the offset of the body's own handle, but only in 32 bits.
+			Body* pBody = (Body*)g_pLTServer->HandleToObject(pAISense->GetStimulus());
+			hTarget = pBody->GetLastDamager();
+#else
 			CDeathScene* pDeathScene = (CDeathScene*)g_pLTServer->HandleToObject(pAISense->GetStimulus());
 			if ( pDeathScene->GetObject() )
 			{
 				Body* pBody = (Body*)g_pLTServer->HandleToObject(pDeathScene->GetObject());
 				hTarget = pBody->GetLastDamager();
 			}
+#endif
 		}
 		break;
 
@@ -91,12 +98,19 @@ const char* GetEnemyTargetName(CAISense* pAISense)
 		case stSeeAllyDeath:
 		case stHearAllyDeath:
 		{
+#ifdef NOLFSRC_64
+			// The stimulus is the body. Retail takes it for the death scene, whose
+			// object is at the offset of the body's own handle, but only in 32 bits.
+			Body* pBody = (Body*)g_pLTServer->HandleToObject(pAISense->GetStimulus());
+			hTarget = pBody->GetLastDamager();
+#else
 			CDeathScene* pDeathScene = (CDeathScene*)g_pLTServer->HandleToObject(pAISense->GetStimulus());
 			if ( pDeathScene->GetObject() )
 			{
 				Body* pBody = (Body*)g_pLTServer->HandleToObject(pDeathScene->GetObject());
 				hTarget = pBody->GetLastDamager();
 			}
+#endif
 		}
 		break;
 

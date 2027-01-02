@@ -323,7 +323,7 @@ void AICmdTail::ReadProp(ObjectCreateStruct *pocs)
 {
 	super::ReadProp(pocs);
 
-	for ( uint32 iNode = 0 ; iNode < kMaxNodes ; iNode++ )
+	uint32 iNode; for (iNode = 0 ; iNode < kMaxNodes ; iNode++ )
 	{
 		char szProp[128];
 		sprintf(szProp, "Node%d", iNode+1);
@@ -344,7 +344,7 @@ void AICmdTail::Verify()
 	super::Verify();
 
 	uint32 cValidNodes = 0;
-	for ( uint32 iNode = 0 ; iNode < kMaxNodes ; iNode++ )
+	uint32 iNode; for (iNode = 0 ; iNode < kMaxNodes ; iNode++ )
 	{
 		if ( !!m_ahstrNodes[iNode] )
 		{
@@ -1218,7 +1218,7 @@ void AICmdPatrol::ReadProp(ObjectCreateStruct *pocs)
 	Task aeTasks[] = { (Task)0, (Task)0, (Task)0, };
 	READPROP_STRINGENUM("Task", m_eTask, aszTasks, aeTasks, 3);
 
-	for ( uint32 iNode = 0 ; iNode < kMaxNodes ; iNode++ )
+	uint32 iNode; for (iNode = 0 ; iNode < kMaxNodes ; iNode++ )
 	{
 		char szProp[128];
 		sprintf(szProp, "Node%d", iNode+1);
@@ -1243,7 +1243,7 @@ void AICmdPatrol::Verify()
 	super::Verify();
 
 	uint32 cValidNodes = 0;
-	for ( uint32 iNode = 0 ; iNode < kMaxNodes ; iNode++ )
+	uint32 iNode; for (iNode = 0 ; iNode < kMaxNodes ; iNode++ )
 	{
 		if ( !!m_ahstrNodes[iNode] )
 		{
@@ -1309,7 +1309,7 @@ void AICmdGoto::ReadProp(ObjectCreateStruct *pocs)
 	Move aeMoves[] = { eMoveRun, eMoveWalk, eMoveSwim };
 	READPROP_STRINGENUM("Move", m_eMove, aszMoves, aeMoves, 3);
 
-	for ( uint32 iNode = 0 ; iNode < kMaxNodes ; iNode++ )
+	uint32 iNode; for (iNode = 0 ; iNode < kMaxNodes ; iNode++ )
 	{
 		char szProp[128];
 		sprintf(szProp, "Node%d", iNode+1);
@@ -1333,7 +1333,7 @@ void AICmdGoto::Verify()
 	super::Verify();
 
 	uint32 cValidNodes = 0;
-	for ( uint32 iNode = 0 ; iNode < kMaxNodes ; iNode++ )
+	uint32 iNode; for (iNode = 0 ; iNode < kMaxNodes ; iNode++ )
 	{
 		if ( !!m_ahstrNodes[iNode] )
 		{

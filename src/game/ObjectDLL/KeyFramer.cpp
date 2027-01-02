@@ -1150,7 +1150,11 @@ uint32 KeyFramer::ObjectMessageFn(HOBJECT hSender, uint32 messageID, HMESSAGEREA
 	{
 		case MID_TRIGGER:
 		{
+#ifdef NOLFSRC_64
+			const char* szMsg = ReadTriggerMsg(hRead);
+#else
 			const char* szMsg = (const char*)g_pLTServer->ReadFromMessageDWord(hRead);
+#endif
 			TriggerMsg(hSender, szMsg);
 		}
 		break;

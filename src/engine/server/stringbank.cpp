@@ -169,7 +169,11 @@ HSTRING sb_CreateString(char* pString)
 	nLen = strlen(pString);
 	nSize = nLen + 1;
 
+#ifdef NOLFSRC_64
+	pRec = (CStringRec*)dalloc(nSize + sizeof(CStringRec));
+#else
 	pRec = (CStringRec*)dalloc(nSize + 0x17);
+#endif
 
 	pRec->m_RefCount = 1;
 	pRec->m_nChars = (uint16)nLen;
@@ -212,7 +216,11 @@ HSTRING sb_CreateStringRaw(char* pString)
 
 	nSize = (pCur - pString) + 1;
 
+#ifdef NOLFSRC_64
+	pRec = (CStringRec*)dalloc(nSize + sizeof(CStringRec));
+#else
 	pRec = (CStringRec*)dalloc(nSize + 0x17);
+#endif
 
 	pRec->m_RefCount = 1;
 	pRec->m_nChars = (uint16)nChars;

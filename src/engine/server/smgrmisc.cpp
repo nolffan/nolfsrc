@@ -504,9 +504,17 @@ class ClientQ468;
 class CClientAttachViewQ468
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x188];
+#else
 	uint8      m_pad_00[0x164];
+#endif
 	LTLinkQ468 m_AttachLink;                 // +0x164
+#ifdef NOLFSRC_64
+	uint8 m_pad_170[0x18];
+#else
 	uint8      m_pad_170[0x180 - 0x170];
+#endif
 	LTLinkQ468 m_AttachHead;                 // +0x180
 };
 
@@ -763,16 +771,28 @@ public:
 class SObjDataQ468
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x38];
+#else
 	uint8          m_pad_00[0x20];
+#endif
 	BaseClassQ468* m_pBaseClass;             // +0x20
 };
 
 class ModelInstanceQ468
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x108];
+#else
 	uint8         m_pad_00[0x88];
+#endif
 	uint32        m_Flags;                   // 0x088
+#ifdef NOLFSRC_64
+	uint8 m_pad_8c[0x144];
+#else
 	uint8         m_pad_8c[0x188 - 0x8c];
+#endif
 	SObjDataQ468* m_pSData;                  // 0x188
 };
 
@@ -855,7 +875,11 @@ public:
 class CServerMgrIDListQ468
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_000[0xcf8];
+#else
 	uint8      m_pad_000[0x8c4];
+#endif
 	LTLinkQ468 m_Link8c4;                    // 0x8c4
 };
 
@@ -1049,7 +1073,11 @@ public:
 class CFileTreeRecQ468
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x18];
+#else
 	uint8 m_pad_00[0x0c];
+#endif
 	void* m_pTree;                           // 0x0c
 };
 

@@ -98,62 +98,16 @@
 //  and each is a header change still to make.
 // ======================================================================= //
 
-#ifndef SMGR_CPP_Q474      // <- everything in this #ifndef is stand-in only
+#include "servermgr.h"
+#include "servermsg.h"
+#include "ltobject_internal.h"
+#include "de_error.h"
+#include "collection.h"
 
-typedef unsigned char  uint8Q;
-typedef unsigned short uint16Q;
-typedef unsigned long  uint32Q;
+#define REPORT_ERROR_Q474           REPORT_ERROR
+#define RETURN_ERROR_Q474           RETURN_ERROR
+#define RETURN_ERROR_SYM_DESC_Q474  RETURN_ERROR_SYM_DESC
 
-// 0x0042d760 / server 0x10036d21 -- de_error.h
-extern "C" void dsi_OnReturnError(int code);
-extern int      g_DebugLevel;                            // 0x004b0ab0
-extern char*    g_pErrorFormat;                           // 0x004a7110
-void dsi_ServerError(char* pFormat, ...);                 // 0x0042e6f0
-
-#define LT_ERRSTR_Q474_(x) #x
-#define LT_ERRSTR_Q474(x)  LT_ERRSTR_Q474_(x)
-#define LT_ERRDESC_Q474    " "
-
-#define REPORT_ERROR_Q474(level, fnName, code) \
-	dsi_OnReturnError(code); \
-	if (g_DebugLevel >= level) \
-		dsi_ServerError(g_pErrorFormat, fnName, LT_ERRSTR_Q474(code), LT_ERRDESC_Q474);
-
-#define RETURN_ERROR_Q474(level, fnName, code) \
-	{ \
-		REPORT_ERROR_Q474(level, fnName, code) \
-		return code; \
-	}
-
-#define RETURN_ERROR_SYM_DESC_Q474(level, fnName, code, desc) \
-	{ \
-		dsi_OnReturnError(code); \
-		if (g_DebugLevel >= level) \
-			dsi_ServerError(g_pErrorFormat, fnName, #code, desc); \
-		return code; \
-	}
-
-// 0x00428fd0 / 0x00429080 (server 0x1000d2ef / 0x1000d398) -- the engine
-// allocator pair.
-void* dalloc(uint32 size);
-void  dfree(void* p);
-
-// 0x0042ce30 / 0x0042d090 (server 0x1000dc42 / 0x1000de23) -- servermgr.h
-// lines 2492/2495 verbatim.
-void* dhash_AddElement(class CHashTable* pTable, void* pKey, uint32 nKeyLen);
-void  dhash_SetData(void* hElement, void* pData);
-
-// 0x00490c20 (server 0x1003d240) -- structbank.cpp's grow, declared here
-// exactly as smgr.cpp declares it so sm_sb_Allocate can be inline.
-class StructBank
-{
-public:
-	uint32 m_StructSize;                     // +0x00
-	uint32 m_Unknown04;                      // +0x04
-	uint32 m_Unknown08;                      // +0x08  (0x0047477e reads it)
-	uint8  m_pad_0c[0x18 - 0x0c];
-	void*  m_pFreeList;                      // +0x18  (0x00474748)
-};
 void sb_Grow(StructBank* pBank, uint32 nCount);
 
 // smgr.cpp lines 38..53 verbatim -- KEEP the real one on paste.
@@ -173,42 +127,6 @@ inline void* sm_sb_AllocateQ474(StructBank* pBank)
 	pBank->m_pFreeList = *(void**)pStruct;
 	return pStruct;
 }
-
-class CBankBaseQ474
-{
-public:
-	virtual ~CBankBaseQ474() {}
-	virtual void _v04();
-	virtual void _v08(void* pRec);
-	virtual void Term();
-};
-
-class CMessageBank : public CBankBaseQ474
-{
-public:
-	// server 0x1002ce15 -- a THISCALL member (`lea 0x9f0(%eax),%ecx` at
-	// 0x100332f7, no pushed argument), so it has to be a member here and
-	// not the free function it used to be; the body is below, out of class,
-	// so /O1 declines it and /O2 expands it exactly as both images do.
-	void* Allocate();
-
-	// 0x1002ccb0 — slot 1 of the bank's vftable (0x1004e2f0), five bytes:
-	// `jmp 0x1002ce15`, Allocate as a tail call. Defined below Allocate.
-	virtual void _v04();
-
-	StructBank m_Bank;                       // +0x04  (CServerMgr+0x9f4)
-	uint32     m_Unknown20;
-};
-
-// servermsg.h's ServerMessage, at the one slot this file reaches.
-class ServerMessage
-{
-public:
-	virtual void _v00();
-	virtual void _v04();
-	virtual void Release();                  // slot 0x08 (0x0047489b)
-	virtual void AddRef();                   // slot 0x0c
-};
 
 // smgr.cpp's CMsgCursorView, restated.  server.dll's /Os declines the
 // inline and calls smgr.cpp's out-of-line copy (0x10023e86), so the server
@@ -238,135 +156,6 @@ public:
 	}
 #endif
 };
-
-class CClassInfo
-{
-public:
-	char* m_pClassName;                      // 0x00
-	uint8 m_pad_04[0x24 - 0x04];
-	struct ClassDef* m_pClassDef;            // 0x24
-};
-
-class CObjInfo                               // servermgr.h line 902
-{
-public:
-	uint16 m_ChangeFlags;
-	uint8  m_Unknown02;
-	uint8  m_Unknown03;
-};
-
-class CObjectMapEntry                        // servermgr.h line 452
-{
-public:
-	uint8  m_nFlags;                         // +0x00  (0x004763c9)
-	uint8  m_pad_01[0x04 - 0x01];
-	void*  m_pRecord;                        // +0x04  (0x004763d4)
-};
-
-class Client
-{
-public:
-	uint8     m_pad_000[0x190];
-	CObjInfo* m_pObjInfos;                   // 0x190  (0x00474781)
-	uint8     m_pad_194[0x1a8 - 0x194];
-	uint8     m_CommandStates[2][0xff];      // 0x1a8  (0x0047593e)
-	uint8     m_pad_3a6[0x3a8 - 0x3a6];
-	uint32    m_nCurCommands;                // 0x3a8  (0x00475928)
-};
-
-class SObjData;
-
-class LTObject
-{
-public:
-	virtual void _v00();
-	uint8     m_pad_004[0xb8 - 0x04];
-	uint16    m_ObjectID;                    // 0xb8  (0x004763c2)
-	uint8     m_pad_0ba[0x188 - 0xba];
-	SObjData* m_pSData;                      // 0x188 (0x004763fc)
-};
-
-class SObjData
-{
-public:
-	LTLink m_Links;                          // +0x00  (0x00474903)
-	void*  m_hIdentifier;                    // +0x0c  (0x004748c7)
-	float  m_NextUpdate;                     // +0x10  (0x0047487d)
-	float  m_DeactivationTime;               // +0x14  (0x00474886)
-	float  m_UpdateTimer;                    // +0x18  (0x0047488f)
-	class Client* m_pOwningClient;           // +0x1c  (0x00474874)
-	class BaseClass* m_pBaseClass;           // +0x20  (0x00474869)
-	CClassInfo* m_pClass;                    // +0x24  (0x00474871)
-	void*  m_Unknown28;                      // +0x28  (0x004748a1)
-	uint32 m_Unknown2c;                      // +0x2c  (the SFX message ref)
-	void*  m_pModelFile;                     // +0x30  (0x0047486e)
-	void*  m_pSkinFile;                      // +0x34  (0x0047486c)
-	uint8  m_pad_38[0x3c - 0x38];
-	LTLink m_StateLink;                      // +0x3c  (0x004748fa)
-	class LTObject* m_pNextChanged;          // +0x48
-	uint8  m_pad_4c[0x50 - 0x4c];
-	uint16 m_ClientChangeFlags;              // +0x50  (0x004748a7)
-	uint16 m_NetFlags;                       // +0x52  (0x004748ab)
-};
-
-class IServerShell
-{
-public:
-	virtual void _v00();  virtual void _v04();  virtual void _v08();
-	virtual void _v0c();  virtual void _v10();  virtual void _v14();
-	virtual void _v18();  virtual void _v1c();  virtual void _v20();
-	virtual void _v24();
-	virtual void OnCommandOn(void* hClient, int command);    // slot 0x28
-	virtual void OnCommandOff(void* hClient, int command);   // slot 0x2c
-};
-
-class CClassMgr
-{
-public:
-	uint8 m_pad_00[0x14];
-	IServerShell* m_pServerShell;            // +0x14  (CServerMgr+0x820)
-	uint8 m_pad_18[0x30 - 0x18];             // servermgr.h line 735: 0x80c..0x83b
-};
-
-class LAlloc;
-extern LAlloc g_DefAlloc;                    // 0x10058c7c
-
-// lithtech.exe (/O2) expands the object map's Insert2 into sm_CreateNewID
-// (0x00476212..0x0047634d), which the real collection.h template body gives
-// (BaseNew<T> 0x004152d0 stays a call, _DeleteAndDestroyArray/BaseDelete
-// expand to g_DefAlloc's virtual Free at 0x004762e6); /O1 calls Insert2,
-// and the same template instantiated here IS server.dll's 0x1000ce44 (with
-// _AllocateTArray 0x1002cecf and _DeleteAndDestroyArray 0x1000d020), so both
-// images use the real class -- the declared-only server stand-in that stood
-// here named an Insert2 nothing defined.  The map is CMoArray<CObjectMapEntry>
-// (collection.h's header lists CUnknown8FC among the classes derived from it).
-#include "collection.h"
-
-class CUnknown8FC : public CMoArray<CObjectMapEntry>
-{
-};
-
-class CServerMgr
-{
-public:
-	uint8        m_pad_000[0x7e4];
-	LTList       m_ClientList;               // 0x7e4  head 0x7e8 (0x00474751)
-	uint8        m_pad_7f4[0x80c - 0x7f4];
-	CClassMgr    m_ClassMgr;                 // 0x80c  shell at 0x820 (0x00475947)
-	uint8        m_pad_83c[0x8b8 - 0x83c];
-	uint32       m_Unknown8b8;               // 0x8b8  (0x0047477b)
-	uint32       m_Unknown8bc;               // 0x8bc
-	class CHashTable* m_hHash8c0;            // 0x8c0  (0x004748d8)
-	LTLink       m_Link8c4;                  // 0x8c4  free id records (0x004761e4)
-	uint8        m_pad_8d0[0x8dc - 0x8d0];
-	LTList       m_List8dc;                  // 0x8dc  head 0x8e0 (0x004748fd)
-	uint8        m_pad_8ec[0x8fc - 0x8ec];
-	CUnknown8FC  m_Unknown8fc;               // 0x8fc  (0x004763b7)
-	uint8        m_pad_910[0x9f0 - 0x910];
-	CMessageBank m_MessageBank;              // 0x9f0  (0x00474751)
-};
-
-#endif  // SMGR_CPP_Q474
 
 
 // ======================================================================= //
@@ -406,18 +195,7 @@ public:
 //  written out at each use.
 // ======================================================================= //
 
-class CServerMgrObjInfoViewQ474
-{
-public:
-	void GrowClientObjInfos(uint32 nCount);  // 0x00474740 / 0x10033253
-
-	uint8  m_pad_000[0x7e4];
-	LTList m_ClientList;                     // 0x7e4  (head 0x7e8)
-	uint8  m_pad_7f4[0x8b8 - 0x7f4];
-	uint32 m_Unknown8b8;                     // 0x8b8
-};
-
-void CServerMgrObjInfoViewQ474::GrowClientObjInfos(uint32 nCount)
+void CServerMgr::GrowClientObjInfos(uint32 nCount)
 {
 	LTLink* pCur;
 	LTLink* pHead;
@@ -569,11 +347,19 @@ class CSObjDataCtorQ474
 public:
 	CSObjDataCtorQ474();
 
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x50];
+#else
 	uint8            m_pad_00[0x2c];
+#endif
 	CSObjDataRefQ474 m_Ref2c;                // +0x2c
 	void*            m_pModelFile;           // +0x30  untouched
 	CSObjDataRefQ474 m_Files[2];             // +0x34
+#ifdef NOLFSRC_64
+	uint8 m_pad_3c[0x28];
+#else
 	uint8            m_pad_3c[0x54 - 0x3c];
+#endif
 };
 
 inline CSObjDataCtorQ474::CSObjDataCtorQ474()
@@ -628,7 +414,11 @@ LTRESULT sub_100332e8(CServerMgr* pMgr, ObjectCreateStruct* pStruct,
 	((CMsgCursorViewQ474*)&pSData->m_Unknown2c)->Init(LTNULL);
 
 	pSData->m_Unknown28        = LTNULL;                     // 0x004748a1
+#ifdef NOLFSRC_64
+	*(uint32*)pSData->m_pad_4c = 0;
+#else
 	*(uint32*)((uint8*)pSData + 0x4c) = 0;                   // 0x004748a4
+#endif
 	pSData->m_ClientChangeFlags = 0;                         // 0x004748a7
 	pSData->m_NetFlags          = 0;                         // 0x004748ab
 
@@ -650,7 +440,11 @@ LTRESULT sub_100332e8(CServerMgr* pMgr, ObjectCreateStruct* pStruct,
 	// named length, a `(uint32)` cast, `&m_Name[0]` and a name local
 	// leave it.
 	nAutoLoad = (uint8)(*(volatile uint32*)&pStruct->m_CreateFlags & 0xff); // 0x004748af
+#ifdef NOLFSRC_64
+	*(uint32*)pSData->m_pad_4c =
+#else
 	*(uint32*)((uint8*)pSData + 0x4c) =
+#endif
 		nAutoLoad & OCS_AUTOLOAD;                            // 0x004748c0
 
 	// The NULL store is in BOTH arms, not one statement ahead of the test:
@@ -667,7 +461,7 @@ LTRESULT sub_100332e8(CServerMgr* pMgr, ObjectCreateStruct* pStruct,
 		pSData->m_hIdentifier = LTNULL;
 
 		pSData->m_hIdentifier =
-			dhash_AddElement(pMgr->m_hHash8c0, pStruct->m_Name,
+			dhash_AddElement((CHashTable*)pMgr->m_hHash8c0, pStruct->m_Name,
 			                 strlen(pStruct->m_Name) + 1);   // 0x004748e0
 
 		dhash_SetData(pSData->m_hIdentifier, pLTObject);     // 0x004748ee
@@ -715,27 +509,17 @@ LTRESULT sub_100332e8(CServerMgr* pMgr, ObjectCreateStruct* pStruct,
 //  source reaches it through m_ClassMgr.m_pServerShell inside the loop.
 // ======================================================================= //
 
-class CServerMgrCmdViewQ474
-{
-public:
-	void NotifyCommandChanges(Client* pClient, uint8* pChanged, int nChanged);
-
-	uint8         m_pad_000[0x820];
-	IServerShell* m_pServerShell;            // 0x820  (0x00475947)
-};
-
-void CServerMgrCmdViewQ474::NotifyCommandChanges(Client* pClient,
-                                                 uint8* pChanged,
-                                                 int nChanged)
+void CServerMgr::NotifyCommandChanges(Client* pClient, uint8* pChanged,
+                                      int nChanged)
 {
 	int i;
 
 	for (i = 0; i < nChanged; i++)
 	{
 		if (pClient->m_CommandStates[pClient->m_nCurCommands][pChanged[i]])
-			m_pServerShell->OnCommandOn((void*)pClient, pChanged[i]);
+			m_ClassMgr.m_pServerShell->OnCommandOn((HCLIENT)pClient, pChanged[i]);
 		else
-			m_pServerShell->OnCommandOff((void*)pClient, pChanged[i]);
+			m_ClassMgr.m_pServerShell->OnCommandOff((HCLIENT)pClient, pChanged[i]);
 	}
 }
 
@@ -792,7 +576,11 @@ public:
 	LTLink* Allocate() { return (LTLink*)sm_sb_AllocateQ474(&m_Bank); }
 #endif
 
+#ifdef NOLFSRC_64
+	void*      m_vptr;
+#else
 	uint8      m_vptr[4];
+#endif
 	StructBank m_Bank;                       // +0x04
 };
 

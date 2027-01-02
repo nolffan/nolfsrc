@@ -37,6 +37,9 @@
 // de_error.h it flips HandleConnPacket (0x10036ee5) to its reload-swap near
 // (measured), the header-order sensitivity described at TCPMsgView.
 #include "packet.h"
+// HandleConnPacket also flips with the number of members servermgr.h
+// declares, so this file goes without the two it does not use.
+#define SERVERMGR_WITHOUT_SMGRNEW
 #include "servermgr.h"
 #include "servermsg.h"
 #include "de_error.h"
@@ -436,7 +439,11 @@ public:
 
 	uint8              m_pad_b8[0xbc - 0xb8];
 	struct sockaddr_in m_Addr;               // 0xbc  who is on the other end
+#ifdef NOLFSRC_64
+	TCPConnNode        m_TableNode;
+#else
 	uint8              m_TableNode[0x0c];    // 0xcc  the connection table fills it
+#endif
 	SOCKET             m_Socket;             // 0xd8
 	uint32             m_Unknown_dc;         // 0xdc
 };
@@ -1764,7 +1771,11 @@ LTBOOL TCPDriver::GetTcpIpAddress(char* sAddress, uint32 dwBufferSize,
 	if (g_ShowNetInfo)
 	{
 		dsi_PrintCount("---- %d IP device%s ----", nDevices,
+#ifdef NOLFSRC_64
+		               (char*)((nDevices > 1) ? "s" : ""));
+#else
 		               (nDevices > 1) ? "s" : "");
+#endif
 
 		for (i = 0; (int)i < nDevices; i++)
 		{
@@ -1954,7 +1965,11 @@ LTRESULT TCPDriver::GetQueryResults(NetSession** ppList)
 				pSession->m_Ping = (uint32)(pResp->m_UnknownA0 * 1000.0f);
 
 				memset(&pSession->m_guidInst, 0, sizeof(LTGUID));
+#ifdef NOLFSRC_64
+				memcpy(&pSession->m_guidInst, &pResp, sizeof(pResp));
+#else
 				pSession->m_guidInst.a = (uint32)pResp;
+#endif
 				memset(&pSession->m_guidApp, 0, sizeof(LTGUID));
 
 				sprintf(pSession->m_HostIP, "%d.%d.%d.%d",
@@ -2783,5 +2798,20 @@ LTBOOL TCPDriver::_p4c()
 uint32 TCPDriver::GetRecvSize()
 {
 	return 0x1c;
+}
+#endif
+
+#ifdef NOLFSRC_64
+// TCPDriver's vtable is filled in by the link (link/vtables.txt), so the compiler
+// takes it for abstract, and clang's deleting destructor for such a class is a
+// trap. This takes its slot.
+extern "C" void* del64_TCPDriver(TCPDriver* pObj, uint32 nFlags)
+{
+	pObj->TCPDriver::~TCPDriver();
+
+	if (nFlags & 1)
+		::operator delete(pObj);
+
+	return pObj;
 }
 #endif

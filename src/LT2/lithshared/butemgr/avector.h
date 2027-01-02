@@ -20,7 +20,11 @@ public:
 
 
 #if defined(_LITHTECH_)
+#ifdef NOLFSRC_64
+    operator LTVector() const
+#else
     operator const LTVector() const
+#endif
 	{
         LTVector vec;
 		vec.x = (float)m_i;

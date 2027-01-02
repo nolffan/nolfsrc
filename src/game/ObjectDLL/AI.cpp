@@ -587,7 +587,11 @@ uint32 CAI::ObjectMessageFn(HOBJECT hSender, uint32 messageID, HMESSAGEREAD hRea
 
 		case MID_TRIGGER:
 		{
+#ifdef NOLFSRC_64
+            const char* szMessage = ReadTriggerMsg(hRead);
+#else
             const char* szMessage = (const char*)g_pLTServer->ReadFromMessageDWord(hRead);
+#endif
 			HandleTrigger(hSender, szMessage);
 		}
 		break;

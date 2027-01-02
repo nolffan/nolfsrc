@@ -455,7 +455,11 @@ void dsi_FreeMessageModule()
 void memtrack_Init()
 {
 	if (g_nMemTrackRefs == 0)
+#ifdef NOLFSRC_64
+		sb_Init(&g_MemTrackBank, 0x40, 0x20);    // ltobject.cpp's PGRecord, which checks
+#else
 		sb_Init(&g_MemTrackBank, 0x20, 0x20);
+#endif
 
 	g_nMemTrackRefs++;
 }

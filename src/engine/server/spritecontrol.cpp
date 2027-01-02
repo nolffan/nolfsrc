@@ -28,7 +28,11 @@ public:
 class SpriteInstance
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_000[0x278];
+#else
 	uint8       m_pad_000[0x1a8];
+#endif
 	Sprite*     m_pSprite;                   // +0x1a8
 	SpriteAnim* m_pCurAnim;                  // +0x1ac
 	uint32*     m_pCurFrame;                 // +0x1b0
@@ -176,11 +180,23 @@ LTRESULT SpriteControl::SetUnknown1b8(uint32 val)
 class CSoundFields
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x28];
+#else
 	uint8    m_pad_00[0x14];
+#endif
 	void*    m_hFile;                        // 0x14  Init's `hFile`
+#ifdef NOLFSRC_64
+	uint8 m_pad_18[0x8];
+#else
 	uint8    m_pad_18[0x1c - 0x18];
+#endif
 	float    m_fStartTime;                   // 0x1c  Init's `fTime`
+#ifdef NOLFSRC_64
+	uint8 m_pad_20[0x2c];
+#else
 	uint8    m_pad_20[0x3c - 0x20];
+#endif
 	uint8    m_nPriority;                    // 0x3c
 	uint8    m_pad_3d[0x40 - 0x3d];
 	float    m_fOuterRadius;                 // 0x40
@@ -198,7 +214,11 @@ public:
 class CSoundIDRec
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x10];
+#else
 	uint8  m_pad_00[0x08];
+#endif
 	uint32 m_nIndex;                         // +0x08
 };
 
@@ -207,7 +227,11 @@ public:
 class CSoundTrack
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x20];
+#else
 	uint8 m_pad_00[0x10];
+#endif
 	float m_fLength;                         // +0x10
 };
 
@@ -224,7 +248,11 @@ inline LTRESULT sm_SetSoundTrackChangeFlags(CServerMgr* pServerMgr,
                                             SoundInstance* pSound, uint32 dwFlag)
 {
 	CObjectMapEntry* pEntry =
+#ifdef NOLFSRC_64
+		&pServerMgr->m_Unknown8fc.m_pArray[((uint32*)pSound->m_pUnknown0c)[4]];
+#else
 		&pServerMgr->m_Unknown8fc.m_pArray[((uint32*)pSound->m_pUnknown0c)[2]];
+#endif
 
 	if (pEntry->m_nFlags != 2 || pEntry->m_pRecord == LTNULL)
 		RETURN_ERROR(1, "SetSoundTrackChangeFlags", LT_ERROR);
@@ -529,16 +557,6 @@ int sm_CreateNewID(CServerMgr* pMgr, void** ppRec);
 // (name ours).
 void* sm_FindObjectIDRec(CServerMgr* pMgr, uint16 nID);
 
-// 0x10033253 — a CServerMgr method taking the map's element count, run only
-// when the count has passed the 200 Init sets at +0x8b8. servermgr.h does not
-// carry it and is not this reconstruction's to change, so the manager is cast
-// to reach it (name and view ours).
-class CServerMgrIDView
-{
-public:
-	void Unknown33253(uint32 nCount);        // 0x10033253
-};
-
 int sm_ClaimObjectID(CServerMgr* pMgr, void** ppRec, uint16 nID)
 {
 	if (nID == 0xffff)
@@ -585,7 +603,7 @@ claimed:
 	dl_Insert((CheapLTLink*)&pMgr->m_Link8d0, (CheapLTLink*)*ppRec);
 
 	if (pMgr->m_Unknown8bc > pMgr->m_Unknown8b8)
-		((CServerMgrIDView*)pMgr)->Unknown33253(pMgr->m_Unknown8bc);
+		pMgr->GrowClientObjInfos(pMgr->m_Unknown8bc);
 
 	LTLink* pHead = &pMgr->m_ClientList.m_Head;
 
@@ -633,7 +651,11 @@ claimed:
 class CMoveRequest
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x10];
+#else
 	uint8            m_pad_00[0x08];
+#endif
 	class LTObject*  m_pObject;              // +0x08
 	uint32           m_nBlockingPriority;    // +0x0c
 };
@@ -653,7 +675,11 @@ public:
 	// 0x10032332 — slot 12, one past the twelve the note above counted: the
 	// table runs to 0x1004e8f8 before the float at 0x1004e8fc ends it. Three
 	// loads and a return, no arguments (name ours).
+#ifdef NOLFSRC_64
+	virtual size_t GetUnknown928Value();     // really a pointer
+#else
 	virtual uint32 GetUnknown928Value();
+#endif
 
 	// +0x04 — the server manager, which slot 5 already reaches through
 	// `this+4`. No pad in front of it: the vptr is what occupies +0x00.
@@ -729,7 +755,11 @@ void CObjectMover::CheckMaxPos(CMoveRequest* pRequest, LTVector* pPos)
 // line rather than in the class body, because nothing in this translation
 // unit calls it and the class is abstract, so an inline definition is never
 // emitted at all.
+#ifdef NOLFSRC_64
+size_t CObjectMover::GetUnknown928Value()
+#else
 uint32 CObjectMover::GetUnknown928Value()
+#endif
 {
 	return m_pMgr->m_pUnknown928->m_n0c;
 }

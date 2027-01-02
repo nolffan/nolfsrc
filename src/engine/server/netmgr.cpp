@@ -534,7 +534,11 @@ class CTermMessageB3
 {
 public:
 	CTermAbstractIOB3             m_Base;            // +0x00
+#ifdef NOLFSRC_64
+	uint8 m_pad_08[0x78];
+#else
 	uint8                         m_pad_08[0x50 - 0x08];
+#endif
 	CMoArray<uint8, DefaultCache> m_PacketData;      // +0x50
 };
 
@@ -544,7 +548,11 @@ public:
 	void Destroy() { this->~CNetMsgRecordB3(); }
 
 	uint32         m_Unknown00;              // +0x00  the bank's free-list next
+#ifdef NOLFSRC_64
+	void*        m_Unknown04;                // +0x04
+#else
 	uint32         m_Unknown04;              // +0x04
+#endif
 	uint32         m_Unknown08;              // +0x08
 	CTermMessageB3 m_Msg;                    // +0x0c
 };
@@ -724,7 +732,11 @@ inline void netbank_FreeMessages(LMessageList* pList, CNetBank* pBank)
 class NetConnectionResetView
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0xa0];
+#else
 	uint8  m_pad_00[0x6c];
+#endif
 	uint32 m_Unknown6C;                      // 0x6c
 	uint32 m_Flags;                          // 0x70
 	uint32 m_nSent;                          // 0x74
@@ -4677,3 +4689,7 @@ done:
 	// print above; alternative spelling con_Printf(str).
 	dsi_PrintString(str);
 }
+
+#ifdef NOLFSRC_64
+static_assert(sizeof(CNetSentPacketView) == 0xc0, "CNetBank in servermgr.h sizes its records");
+#endif

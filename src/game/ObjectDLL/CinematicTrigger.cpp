@@ -22,17 +22,17 @@
 #include "ObjectMsgs.h"
 
 #define ADD_DIALOGUE_PROP(num, group) \
-	ADD_REALPROP_FLAG(Delay##num##, 0.0f, group)\
-	ADD_STRINGPROP_FLAG(Dialogue##num##, 0, group)\
-	ADD_STRINGPROP_FLAG(WhoPlaysDialogue##num##, "", group)\
-	ADD_STRINGPROP_FLAG(StartDialogueTriggerTarget##num##, "", group)\
-	ADD_STRINGPROP_FLAG(StartDialogueTriggerMsg##num##, "", group)\
-	ADD_STRINGPROP_FLAG(WhoPlaysDecisions##num##, "", group)\
-	ADD_STRINGPROP_FLAG(Decisions##num##, "", group)\
-	ADD_STRINGPROP_FLAG(Replies##num##, "", group)\
-	ADD_STRINGPROP_FLAG(RepliesTriggerTarget##num##, "", group)\
-	ADD_STRINGPROP_FLAG(RepliesTriggerMsg##num##, "", group)\
-    ADD_BOOLPROP_FLAG(Window##num##, LTFALSE, group)
+	ADD_REALPROP_FLAG(Delay##num, 0.0f, group)\
+	ADD_STRINGPROP_FLAG(Dialogue##num, 0, group)\
+	ADD_STRINGPROP_FLAG(WhoPlaysDialogue##num, "", group)\
+	ADD_STRINGPROP_FLAG(StartDialogueTriggerTarget##num, "", group)\
+	ADD_STRINGPROP_FLAG(StartDialogueTriggerMsg##num, "", group)\
+	ADD_STRINGPROP_FLAG(WhoPlaysDecisions##num, "", group)\
+	ADD_STRINGPROP_FLAG(Decisions##num, "", group)\
+	ADD_STRINGPROP_FLAG(Replies##num, "", group)\
+	ADD_STRINGPROP_FLAG(RepliesTriggerTarget##num, "", group)\
+	ADD_STRINGPROP_FLAG(RepliesTriggerMsg##num, "", group)\
+    ADD_BOOLPROP_FLAG(Window##num, LTFALSE, group)
 
 
 BEGIN_CLASS(CinematicTrigger)
@@ -722,7 +722,11 @@ uint32 CinematicTrigger::ObjectMessageFn(HOBJECT hSender, uint32 messageID, HMES
 	{
 		case MID_TRIGGER :
 		{
+#ifdef NOLFSRC_64
+			const char* szMsg = ReadTriggerMsg(hRead);
+#else
 			const char* szMsg = (const char*)g_pLTServer->ReadFromMessageDWord(hRead);
+#endif
 			TriggerMsg(hSender, szMsg);
 		}
 		break;
@@ -1309,7 +1313,11 @@ LTBOOL CinematicTrigger::StartDialogue(int nDecision)
 			//BOOL bWindow = m_bWindow[m_nCurMessage];
 
             BOOL bStayOpen = LTFALSE;
+#ifdef NOLFSRC_64
+			BOOL bWindow = (szDecisions != LTNULL);
+#else
 			BOOL bWindow = (BOOL)szDecisions;
+#endif
 
 			pChar->PlayDialogue((char *)(LPCSTR)csDialogue,this,bWindow,bStayOpen,szCharOverride,szDecisions,byMood);
 

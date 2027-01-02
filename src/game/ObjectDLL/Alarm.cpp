@@ -200,7 +200,11 @@ uint32 Alarm::ObjectMessageFn(HOBJECT hSender, uint32 messageID, HMESSAGEREAD hR
 	{
 		case MID_TRIGGER:
 		{
+#ifdef NOLFSRC_64
+            const char* szMsg = ReadTriggerMsg(hRead);
+#else
             const char* szMsg = (const char*)g_pLTServer->ReadFromMessageDWord(hRead);
+#endif
 
 			if ( szMsg && !_stricmp(szMsg, s_szActivate) )
 			{

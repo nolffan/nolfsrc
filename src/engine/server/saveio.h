@@ -56,8 +56,13 @@ public:
 	LTRESULT GetNothing(uint32* pOut);
 
 public:
+#ifdef NOLFSRC_64
+	size_t     m_n00;                        // really the vtable
+	size_t     m_n04;                        // really the class manager
+#else
 	uint32     m_n00;                        // 0x00
 	uint32     m_n04;                        // 0x04
+#endif
 	ILTStream* m_pStream;                    // 0x08
 	uint32     m_n0c;                        // 0x0c
 	uint32     m_n10;                        // 0x10

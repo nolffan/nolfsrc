@@ -1,4 +1,7 @@
 // server.dll — IWorldBsp, the world geometry (reconstruction). Build /O1.
+#ifdef NOLFSRC_64
+#include <stddef.h>
+#endif
 #include "worldbsp.h"
 #include "commonmodel.h"   // Model::CModelSub14, the member at CWorldSurface+0x28
 #include "servermgr.h"   // WorldLoadRequest
@@ -19,8 +22,16 @@ class CServerWorldFull;
 class CServerWorldListQT1
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x190];
+#else
 	uint8  m_pad_00[0xf4];
+#endif
+#ifdef NOLFSRC_64
+	void*  m_n0f4;                           // 0x0f4  list head
+#else
 	uint32 m_n0f4;                           // 0x0f4  list head
+#endif
 };
 
 // Everything the world holds, cleared in one pass. The order is the source's
@@ -203,7 +214,11 @@ float CWorldBsp::GetRadiusSqr()
 	return m_fDiagonal;
 }
 
+#ifdef NOLFSRC_64
+void* CWorldBsp::GetRoot()
+#else
 uint32 CWorldBsp::GetRoot()
+#endif
 {
 	return m_n9c;
 }
@@ -274,7 +289,11 @@ void CWorldSub108::Term()
 
 CWorldSimple::CWorldSimple()
 {
+#ifdef NOLFSRC_64
+	m_n64 = g_pWorldTreeBackTerm;
+#else
 	m_n64 = (uint32)g_pWorldTreeBackTerm;
+#endif
 	m_p7c = LTNULL;
 }
 
@@ -289,7 +308,11 @@ void CWorldSimple::Reset()
 {
 	m_Array50.Term(&g_DefAlloc);
 
+#ifdef NOLFSRC_64
+	m_n64 = g_pWorldTreeBackTerm;
+#else
 	m_n64 = (uint32)g_pWorldTreeBackTerm;
+#endif
 
 	m_Array68.Term(&g_DefAlloc);
 
@@ -308,7 +331,11 @@ HPOLY CWorldSimple::MakeHPoly(void* pPoly)
 
 void* CWorldSimple::FindPoly(HPOLY hPoly)
 {
+#ifdef NOLFSRC_64
+	return m_p7c->FindPoly(hPoly);
+#else
 	return (void*)m_p7c->FindPoly((void*)hPoly);
+#endif
 }
 
 // The point test belongs to the sub-object, and the point goes to it by
@@ -467,7 +494,11 @@ uint32 CWorldSimple::IsBusy()
 
 // Slot 1 (0x1000ab4f, four bytes): the root node at +0x64, which Reset
 // points at the back terminator.
+#ifdef NOLFSRC_64
+void* CWorldSimple::GetRoot()
+#else
 uint32 CWorldSimple::GetRoot()
+#endif
 {
 	return m_n64;
 }
@@ -611,7 +642,11 @@ inline void w_ReadVector(class ILTStream* pStream, LTVector* pVec)
 class CWorldBspSurfCountQT1
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0xa8];
+#else
 	uint8  m_pad_00[0x7c];
+#endif
 	uint32 m_nSurfaces;                      // 0x7c
 };
 
@@ -712,7 +747,11 @@ public:
 	void* (*m_pMake)(struct WorldObjectInfoQT1* pInfo, int nArgs,
 	                 char** pArgs);          // 0x00
 
+#ifdef NOLFSRC_64
+	uint8 m_pad_04[0x10];
+#else
 	uint8         m_pad_04[0x0c - 0x04];
+#endif
 	WorldClassQT1* m_pNext;                  // 0x0c
 	char          m_Name[1];                 // 0x10
 };
@@ -812,7 +851,11 @@ public:
 
 inline CWorldSurface::CWorldSurface()
 {
+#ifdef NOLFSRC_64
+	m_Sub28.Init(this);
+#else
 	m_Sub28.Init((uint32)this);
+#endif
 	m_n30 = 0;
 	m_pPlane = LTNULL;
 	m_nFlags = 0;
@@ -846,6 +889,18 @@ public:
 	void*  m_pData;                          // 0x04  -> pWorld->m_p104
 };
 
+#ifdef NOLFSRC_64
+// The references are keys on disk, and ResolvePolyKeys (commonmodel.cpp)
+// writes a pointer over each: in 64 bits it needs the room from the start.
+class CWorldKeySlot64
+{
+public:
+	uint16 m_n00;
+	uint16 m_n02;
+	uint8  m_pad_04[4];
+};
+#endif
+
 // One 0x30-byte record of the run at CWorldBsp+0x88.  It owns a run of the
 // 8-byte entries above, a run of 4-byte references into +0x90, and a link
 // the loader ties off and nothing here ever uses (names ours).
@@ -855,7 +910,11 @@ public:
 	uint8   m_pad_00[0x10];
 	CWorldGroupEntryQT1* m_pEntries;         // 0x10  -> pWorld->m_p80
 	LTLink  m_Link;                          // 0x14  tied off, never linked
+#ifdef NOLFSRC_64
+	class CWorldKeySlot64* m_pRefs;          // 0x20  -> pWorld->m_p90
+#else
 	class CWorldEdgeQT1* m_pRefs;            // 0x20  -> pWorld->m_p90
+#endif
 	uint32  m_nRefs;                         // 0x24
 	uint32  m_n28;                           // 0x28
 	uint8   m_pad_2c[0x2e - 0x2c];
@@ -883,7 +942,11 @@ public:
 class CWorldPartFullQT1
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x10];
+#else
 	uint8     m_pad_00[0x0c];
+#endif
 	void*     m_pEdges;                      // 0x0c  -> m_Array54.m_pArray
 	uint32    m_nEdges;                      // 0x10
 	uint8     m_pad_14[0x16 - 0x14];
@@ -1122,7 +1185,11 @@ int w_LoadWorldModel(WorldLoadRequest* pRequest, CServerWorldFull* pServerWorld,
 	pStream->Read(&pWorld->m_nc0, 4);        // 0x100085ab
 
 	pWorld->m_pb8 = dalloc_z(nStringBytes);                  // 0x100085b1
+#ifdef NOLFSRC_64
+	pWorld->m_pbc = dalloc_z(pWorld->m_nc0 * sizeof(char*));
+#else
 	pWorld->m_pbc = dalloc_z(pWorld->m_nc0 * 4);             // 0x100085c6
+#endif
 
 	nOffset = 0;                             // -0x8
 	for (i = 0; i < pWorld->m_nc0; i++)      // -0x4, 0x100085d3 / 0x10008631
@@ -1179,10 +1246,16 @@ int w_LoadWorldModel(WorldLoadRequest* pRequest, CServerWorldFull* pServerWorld,
 		pStream->Read(&nVerts0, 1);          // 0x1000866c, -0x11
 		pStream->Read(&nVerts1, 1);          // 0x10008679, -0x12
 
+#ifdef NOLFSRC_64
+		// A record is followed by its vertices, and holds pointers.
+		nOffset += offsetof(CWorldPartFullQT1, m_Verts) + (nVerts1 + nVerts0) * sizeof(CWorldVertQT1);
+		nOffset = (nOffset + 7) & ~7;
+#else
 		nOffset += 0x54 + (nVerts1 + nVerts0) * 0x18;
 
 		if (nOffset & 3)
 			nOffset += 4 - (nOffset & 3);
+#endif
 	}
 
 	pStream->SeekTo(nSavePos);               // 0x100086b1, slot 0x14
@@ -1214,18 +1287,33 @@ int w_LoadWorldModel(WorldLoadRequest* pRequest, CServerWorldFull* pServerWorld,
 	// produces no loop at all.  0x10009250 is CWorldItem18::Init and the
 	// in-class `CWorldItem18(uint8 = 0)` around it expands, which is why
 	// the loop calls Init directly with the defaulted 0 pushed.
+#ifdef NOLFSRC_64
+	pWorld->m_n70 = new CWorldItem18[pWorld->m_n74];
+#else
 	pWorld->m_n70 = (uint32)new CWorldItem18[pWorld->m_n74];   // 0x10008725
+#endif
 
+#ifdef NOLFSRC_64
+	pWorld->m_ppParts = (CWorldPart**)dalloc_z(nNumPolies * sizeof(CWorldPart*));
+	pWorld->m_p88     = dalloc_z(nNumGroups * sizeof(CWorldGroupQT1));
+#else
 	pWorld->m_ppParts = (CWorldPart**)dalloc_z(nNumPolies * 4);        // 0x10008734
 	pWorld->m_p88     = dalloc_z(nNumGroups * 0x30);                   // 0x10008749
+#endif
 	pWorld->m_p68     = dalloc_z(nNumPlanes * 0x10);                   // 0x1000875b
 
 	pWorld->m_pTree = (CWorldTree*)new CWorldSurface[nNumSurfaces];    // 0x100087ac
 
 	pWorld->m_p104    = dalloc_z(nPoolBytes);                          // 0x100087b7
+#ifdef NOLFSRC_64
+	pWorld->m_p90     = dalloc_z(pWorld->m_n94 * sizeof(CWorldKeySlot64));
+	pWorld->m_p80     = dalloc_z(pWorld->m_n84 * sizeof(CWorldGroupEntryQT1));
+	pWorld->m_pChunks = (CWorldChunk*)dalloc_z(pWorld->m_nChunks * sizeof(CWorldChunk));
+#else
 	pWorld->m_p90     = dalloc_z(pWorld->m_n94 * 4);                   // 0x100087cc
 	pWorld->m_p80     = dalloc_z(pWorld->m_n84 * 8);                   // 0x100087e1
 	pWorld->m_pChunks = (CWorldChunk*)dalloc_z(pWorld->m_nChunks * 0x24); // 0x100087fc
+#endif
 
 	if (!pWorld->m_Array54.SetSize2(nNumEdges, &g_DefAlloc))   // 0x1000880d
 		goto fail;
@@ -1309,10 +1397,16 @@ int w_LoadWorldModel(WorldLoadRequest* pRequest, CServerWorldFull* pServerWorld,
 
 		nEdgeBase += nVerts0;                     // 0x10008901 -- dead, see above
 
+#ifdef NOLFSRC_64
+		// A record is followed by its vertices, and holds pointers.
+		nOffset += offsetof(CWorldPartFullQT1, m_Verts) + (nVerts1 + nVerts0) * sizeof(CWorldVertQT1);
+		nOffset = (nOffset + 7) & ~7;
+#else
 		nOffset += 0x54 + (nVerts1 + nVerts0) * 0x18;
 
 		if (nOffset & 3)
 			nOffset += 4 - (nOffset & 3);
+#endif
 	}
 
 	// --- I. 0x1000892c..0x10008ab1 -- the 0x30-byte group records ------
@@ -1366,7 +1460,11 @@ int w_LoadWorldModel(WorldLoadRequest* pRequest, CServerWorldFull* pServerWorld,
 
 		pStream->Read(&nRefs, 4);                // 0x10008a35, -0x3c
 		pGroup->m_nRefs = nRefs;                 // 0x10008a42
+#ifdef NOLFSRC_64
+		pGroup->m_pRefs = (CWorldKeySlot64*)pWorld->m_p90 + nBase;
+#else
 		pGroup->m_pRefs = (CWorldEdgeQT1*)pWorld->m_p90 + nBase;   // 0x10008a4e
+#endif
 
 		// Two 2-byte reads per reference — the same shape 0x1000922c has,
 		// but written out here rather than called, which is what says the
@@ -1484,7 +1582,11 @@ int w_LoadWorldModel(WorldLoadRequest* pRequest, CServerWorldFull* pServerWorld,
 				if (pObject)                 // 0x10008cc6
 				{
 					// No null check on the allocation — see the bug list.
+#ifdef NOLFSRC_64
+					pRec = (WorldObjectRecQT1*)dalloc_z(sizeof(WorldObjectRecQT1));
+#else
 					pRec = (WorldObjectRecQT1*)dalloc_z(0x14);  // 0x10008ccc
+#endif
 
 					// Store order below is the shipped order exactly:
 					// +0x0c, +0x04, +0x00, +0x10, the head, then +0x08.
@@ -1493,8 +1595,13 @@ int w_LoadWorldModel(WorldLoadRequest* pRequest, CServerWorldFull* pServerWorld,
 					pRec->m_pBsp     = pWorld;        // 0x10008ce1
 
 					pRec->m_pNext =
+#ifdef NOLFSRC_64
+					    (WorldObjectRecQT1*)((CServerWorldListQT1*)pServerWorld)->m_n0f4;
+					((CServerWorldListQT1*)pServerWorld)->m_n0f4 = pRec;
+#else
 					    (WorldObjectRecQT1*)((CServerWorldListQT1*)pServerWorld)->m_n0f4;  // 0x10008cee
 					((CServerWorldListQT1*)pServerWorld)->m_n0f4 = (uint32)pRec;           // 0x10008cf1
+#endif
 
 					pRec->m_pObject = pObject;        // 0x10008cf3
 				}
@@ -1605,7 +1712,11 @@ int w_LoadWorldModel(WorldLoadRequest* pRequest, CServerWorldFull* pServerWorld,
 		// projection byte 0x10009361 fills is at +0x17.  A different field,
 		// and the only thing that writes it.  Written before the read that
 		// follows it, which is where the shipped store sits.
+#ifdef NOLFSRC_64
+		((CWorldItem18*)pNode)->m_flag = 8;
+#else
 		*((uint8*)pNode + 0x16) = 8;         // 0x10008ef8
+#endif
 
 		pStream->Read(&nPoly, 4);                // 0x10008efe, -0x7c
 
@@ -1616,7 +1727,11 @@ int w_LoadWorldModel(WorldLoadRequest* pRequest, CServerWorldFull* pServerWorld,
 		    (WorldPolyOwner*)pWorld->m_ppParts[nPoly];       // 0x10008f1e, +0x00
 
 		pStream->Read(&wNode, 2);                // 0x10008f25, -0x4e
+#ifdef NOLFSRC_64
+		((CWorldItem18*)pNode)->m_x = wNode;
+#else
 		*(uint16*)((char*)pNode + 0x14) = wNode; // 0x10008f30, +0x14
+#endif
 
 		// Two children, written as a two-trip loop in the source: the
 		// shipped code steps a pointer by four and tests `< 2`
@@ -1626,10 +1741,17 @@ int w_LoadWorldModel(WorldLoadRequest* pRequest, CServerWorldFull* pServerWorld,
 		{
 			pStream->Read(&nNode, 4);            // 0x10008f41, -0x54
 
+#ifdef NOLFSRC_64
+			((CWorldItem18*)pNode)->m_Child[k] =
+			    w_GetTreeNodeQT1(pWorld->m_n70, pWorld->m_n74, nNode);
+
+			if (!((CWorldItem18*)pNode)->m_Child[k])
+#else
 			*(void**)((char*)pNode + 4 + k * 4) =
 			    w_GetTreeNodeQT1((void*)pWorld->m_n70, pWorld->m_n74, nNode);
 
 			if (!*(void**)((char*)pNode + 4 + k * 4))    // 0x10008f57
+#endif
 				goto fail;
 		}
 
@@ -1705,8 +1827,12 @@ int w_LoadWorldModel(WorldLoadRequest* pRequest, CServerWorldFull* pServerWorld,
 	// --- R. 0x100090e5..0x10009110 -- the tree root --------------------
 	pStream->Read(&nNode, 4);                    // 0x100090ef, -0x54
 
+#ifdef NOLFSRC_64
+	pWorld->m_n9c = w_GetTreeNodeQT1(pWorld->m_n70, pWorld->m_n74, nNode);
+#else
 	pWorld->m_n9c = (uint32)w_GetTreeNodeQT1((void*)pWorld->m_n70,
 	                                         pWorld->m_n74, nNode);  // 0x10009103
+#endif
 
 	if (!pWorld->m_n9c)                      // 0x10009109
 		goto fail;
@@ -1803,7 +1929,11 @@ void* w_GetTreeNodeQT1(void* pNodes, uint32 nNodes, uint32 nIndex)
 		return g_pWorldTreeBackTerm;
 	if ((int)nIndex >= (int)nNodes)
 		return LTNULL;
+#ifdef NOLFSRC_64
+	return (char*)pNodes + nIndex * sizeof(CWorldItem18);
+#else
 	return (char*)pNodes + nIndex * 0x18;
+#endif
 }
 
 // 0x100092e4 (84 bytes) — every surface's polygon chain emptied (0xffff),
@@ -1968,7 +2098,11 @@ LTBOOL CWorldSimple::Load(CWorldBsp* pParent, ILTStream* pStream, uint32 nIndex)
 	uint32 n;
 	uint32 nNodes;
 	uint32 nParts;
+#ifdef NOLFSRC_64
+	void** pDest;
+#else
 	uint32* pDest;
+#endif
 	void* pNode;
 	CWorldSimple* pWorld = this;             // see the note above
 
@@ -1993,7 +2127,11 @@ LTBOOL CWorldSimple::Load(CWorldBsp* pParent, ILTStream* pStream, uint32 nIndex)
 
 	for (i = 0; i < nNodes; i++)             // 0x1000a924 / 0x1000a9b1
 	{
+#ifdef NOLFSRC_64
+		pDest = (void**)&pWorld->m_Array68.GetArray()[i];
+#else
 		pDest = (uint32*)&pWorld->m_Array68.GetArray()[i];      // 0x1000a933
+#endif
 
 		((CWorldItem18*)pDest)->m_flag = 8;  // 0x1000a941
 
@@ -2005,12 +2143,20 @@ LTBOOL CWorldSimple::Load(CWorldBsp* pParent, ILTStream* pStream, uint32 nIndex)
 #ifdef LT_SERVER_BUILD
 		j = 0;                               // 0x1000a962
 
+#ifdef NOLFSRC_64
+		*pDest = pParent->m_ppParts[n];
+#else
 		*pDest = (uint32)pParent->m_ppParts[n];   // 0x1000a969
+#endif
 		pDest++;
 #else
 		// lithtech 0x00425eae: the parts pointer is loaded off pParent's
 		// register before that register becomes j.
+#ifdef NOLFSRC_64
+		*pDest = pParent->m_ppParts[n];
+#else
 		*pDest = (uint32)pParent->m_ppParts[n];
+#endif
 		pDest++;
 
 		j = 0;
@@ -2023,7 +2169,11 @@ LTBOOL CWorldSimple::Load(CWorldBsp* pParent, ILTStream* pStream, uint32 nIndex)
 			pNode = w_GetTreeNodeQT1(pWorld->m_Array68.GetArray(),
 			                         pWorld->m_Array68.GetSize(), n);  // 0x1000a986
 
+#ifdef NOLFSRC_64
+			*pDest = pNode;
+#else
 			*pDest = (uint32)pNode;          // 0x1000a98e
+#endif
 
 			if (!pNode)                      // 0x1000a990
 				goto fail;
@@ -2032,8 +2182,12 @@ LTBOOL CWorldSimple::Load(CWorldBsp* pParent, ILTStream* pStream, uint32 nIndex)
 
 	*pStream >> n;            // 0x1000a9bf
 
+#ifdef NOLFSRC_64
+	m_n64 = w_GetTreeNodeQT1(m_Array68.GetArray(), m_Array68.GetSize(), n);
+#else
 	m_n64 = (uint32)w_GetTreeNodeQT1(m_Array68.GetArray(),
 	                                 m_Array68.GetSize(), n);  // 0x1000a9cd
+#endif
 
 	if (!m_n64)                              // 0x1000a9d5
 #ifdef LT_SERVER_BUILD

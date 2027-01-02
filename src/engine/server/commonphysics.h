@@ -105,7 +105,11 @@ public:
 	virtual LTRESULT GetGlobalForce(LTVector* pVec)=0;   // 0x3c
 	virtual LTRESULT SetGlobalForce(LTVector* pVec)=0;   // 0x40
 
+#ifdef NOLFSRC_64
+	uint8 m_pad_004[0x998];
+#else
 	uint8             m_pad_004[0x668 - 0x004];
+#endif
 	GlobalForceControl m_ForceControl;       // 0x668
 };
 
@@ -145,7 +149,11 @@ struct CWMStandRec
 // was there. Only its size (a memset of 0x24) is recoverable (name ours).
 struct CWMRequestRec
 {
+#ifdef NOLFSRC_64
+	void* m_pad_00[9];
+#else
 	uint8 m_pad_00[0x24];
+#endif
 };
 
 // 0x1001e85d — put an object onto another one, or onto nothing. ltobject.cpp
@@ -265,9 +273,17 @@ class CWMMoveSetup
 public:
 	void Setup();                            // 0x1001efd8
 
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x8];
+#else
 	uint8           m_pad_00[0x04];
+#endif
 	IWMSetupSource* m_pUnknown04;            // 0x04  (WMMoveState::m_pUnknown04)
+#ifdef NOLFSRC_64
+	uint8 m_pad_08[0x20];
+#else
 	uint8           m_pad_08[0x18 - 0x08];
+#endif
 	void*           m_Unknown18;             // 0x18
 };
 
@@ -282,7 +298,11 @@ public:
 	void SetDims(LTVector vDims);            // 0x10024ae3
 	void UpdateBounds();                     // 0x10024a4c
 
+#ifdef NOLFSRC_64
+	uint8 m_pad_000[0x264];
+#else
 	uint8    m_pad_000[0x198];
+#endif
 	LTVector m_Dims;                         // 0x198
 };
 

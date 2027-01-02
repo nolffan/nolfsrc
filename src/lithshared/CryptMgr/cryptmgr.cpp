@@ -13,7 +13,11 @@ CCryptMgr::CCryptMgr()
 
 CCryptMgr::CCryptMgr(char* key)
 {
+#ifdef NOLFSRC_64
+	InitializeBlowfish((UBYTE_08bits*)key, 4);	// retail used the size of its pointer
+#else
 	InitializeBlowfish((UBYTE_08bits*)key, sizeof(key));
+#endif
 }
 
 
@@ -25,7 +29,11 @@ CCryptMgr::~CCryptMgr()
 
 void CCryptMgr::SetKey(const char* key)
 {
+#ifdef NOLFSRC_64
+	InitializeBlowfish((UBYTE_08bits*)key, 4);	// retail used the size of its pointer
+#else
 	InitializeBlowfish((UBYTE_08bits*)key, sizeof(key));
+#endif
 }
 
 

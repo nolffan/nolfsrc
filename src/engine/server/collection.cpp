@@ -638,7 +638,14 @@ public:
 	uint8  m_flag;                 // +0x00
 	uint8  m_pad0[0x1f];
 	uint32 m_a;                    // +0x20
+#ifdef NOLFSRC_64
+	void*  m_b;                    // +0x24
+	uint32 m_c;
+	void*  m_d;                    // +0x2c
+	uint32 m_e;
+#else
 	uint32 m_b, m_c, m_d, m_e;     // +0x24
+#endif
 	int32  m_f;                    // +0x34
 	int32  m_g;                    // +0x38
 	float  m_h;                    // +0x3c
@@ -736,7 +743,11 @@ public:
 	    CCollElem30(CCollElem24Owner* p1, CCollElem24Owner* p2);
 	    ~CCollElem30();
 
+#ifdef NOLFSRC_64
+	uint8 m_pad[0x50];
+#else
 	uint8 m_pad[0x30];
+#endif
 };
 
 // The second 0x30 element type: same size, but its destructor is virtual
@@ -768,7 +779,11 @@ public:
 	    CCollElem5C(CCollElem24Owner* pOwner);
 	    virtual ~CCollElem5C();
 
+#ifdef NOLFSRC_64
+	uint8 m_pad[0x90];
+#else
 	uint8 m_pad[0x58];
+#endif
 };
 
 class CCollElem6C
@@ -777,7 +792,11 @@ public:
 	    CCollElem6C(CCollElem24Owner* pOwner);
 	    ~CCollElem6C();
 
+#ifdef NOLFSRC_64
+	uint8 m_pad[0x90];
+#else
 	uint8 m_pad[0x6c];
+#endif
 };
 
 class CCollElemB4
@@ -786,7 +805,11 @@ public:
 	    CCollElemB4(CCollElem24Owner* pOwner);
 	    virtual ~CCollElemB4();
 
+#ifdef NOLFSRC_64
+	uint8 m_pad[0xc8];
+#else
 	uint8 m_pad[0xb0];
+#endif
 };
 
 
@@ -1102,7 +1125,11 @@ class CCollElem24Owner
 public:
 	LAlloc* GetAlloc() { return m_pAlloc; }
 
+#ifdef NOLFSRC_64
+	uint8 m_pad[0x1e0];
+#else
 	uint8   m_pad[0x174];
+#endif
 	LAlloc* m_pAlloc;                 // +0x174
 };
 

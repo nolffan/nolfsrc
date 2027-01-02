@@ -217,7 +217,11 @@ public:
 	CWDArray54 m_FrameEntries;               // 0x54
 	// Where in the file the light-animation block starts.
 	uint32     m_nObjectsOffset;             // 0x68
+#ifdef NOLFSRC_64
+	uint8 m_pad_6c[0x180];
+#else
 	uint8      m_pad_6c[0x180 - 0x6c];
+#endif
 	uint32     m_Flags180;                   // 0x180
 };
 
@@ -470,10 +474,18 @@ class CWMBlock
 public:
 	LTVector         m_vCentre;              // 0x00
 	float            m_fRadius;              // 0x0c
+#ifdef NOLFSRC_64
+	uint8 m_pad_10[0x20];
+#else
 	uint8            m_pad_10[0x20 - 0x10];
+#endif
 	WorldPolyOwner** m_ppPolies;             // 0x20
 	uint32           m_nPolies;              // 0x24
+#ifdef NOLFSRC_64
+	uint8 m_pad_28[0xc];
+#else
 	uint8            m_pad_28[0x30 - 0x28];
+#endif
 };
 
 // The two runs the sphere rebuild walks, past where worldmodels.h's view of
@@ -481,10 +493,18 @@ public:
 class CWMGeom
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0xc0];
+#else
 	uint8            m_pad_00[0x88];
+#endif
 	CWMBlock*        m_pBlocks;              // 0x88
 	uint32           m_nBlocks;              // 0x8c
+#ifdef NOLFSRC_64
+	uint8 m_pad_90[0x1c];
+#else
 	uint8            m_pad_90[0xa0 - 0x90];
+#endif
 	WorldPolyOwner** m_ppPolies;             // 0xa0
 	uint32           m_nPolies;              // 0xa4
 };
@@ -648,8 +668,14 @@ CWorldModelEntry* wd_FindWorldModel(class CWorldModelHost* pHost, char* pName);
 class CWMInstance
 {
 public:
+#ifdef NOLFSRC_64
+	// CWorldSimple: its base ends at 0x50
+	uint8 m_pad_00[0x50];
+	uint8 m_Data48[0xf0 - 0x50];             // 0x48
+#else
 	uint8 m_pad_00[0x48];
 	uint8 m_Data48[0xc0 - 0x48];             // 0x48
+#endif
 };
 
 // The same world model worldmodels.h's CWorldModelData is a view of, from the
@@ -658,9 +684,17 @@ public:
 class CWMNamedGeom
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x8];
+#else
 	uint8        m_pad_00[0x04];
+#endif
 	char         m_Name[0x48 - 0x04];        // 0x04
+#ifdef NOLFSRC_64
+	uint8 m_pad_48[0x17c];
+#else
 	uint8        m_pad_48[0x13c - 0x48];
+#endif
 	CWMInstance* m_pInstances;               // 0x13c
 	uint32       m_nInstances;               // 0x140
 };
@@ -692,7 +726,11 @@ class CWorldDataArrays
 public:
 	virtual void _v00() = 0;
 
+#ifdef NOLFSRC_64
+	uint8 m_pad_04[0xa8];
+#else
 	uint8 m_pad_04[0x6c - 0x04];
+#endif
 };
 
 // The world, as the attach sees it: the arrays, the geometry source at +0x6c,
@@ -704,7 +742,11 @@ public:
 	int AttachWorldModel(class LTObject* pObj, char* pName);   // 0x10009e31
 
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_70[0x188];
+#else
 	uint8              m_pad_70[0x18c - 0x70];
+#endif
 	CWorldModelEntry** m_ppEntries;          // 0x18c
 	uint32             m_nEntries;           // 0x190
 };
@@ -740,7 +782,11 @@ class CObjBspSetter
 public:
 	void SetWorldBsp(void* pBsp, void* pOriginal);   // 0x10024e2e
 
+#ifdef NOLFSRC_64
+	uint8 m_pad_000[0x278];
+#else
 	uint8 m_pad_000[0x1a8];
+#endif
 	void* m_pWorldBsp;                       // 0x1a8
 	void* m_pOriginalBsp;                    // 0x1ac
 	void* m_pWMIface;                        // 0x1b0
@@ -979,9 +1025,13 @@ LTRESULT CWorldData::LoadObjects(ILTStream* pStream)
 		{
 			m_Flags180 |= WD_HAS_BASEANIM;
 
+#ifdef NOLFSRC_64
+			memset(pBase->m_pad_34, 0, 0x40 - 0x34);
+#else
 			((uint32*)pBase)[0x38 / 4] = 0;
 			((uint32*)pBase)[0x34 / 4] = 0;
 			*(float*)((uint8*)pBase + 0x3c) = 0.0f;
+#endif
 		}
 	}
 

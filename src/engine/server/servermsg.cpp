@@ -760,7 +760,11 @@ public:
 	~CTermMessage() {}
 
 	CTermAbstractIO m_Base;                  // +0x00
+#ifdef NOLFSRC_64
+	uint8 m_pad_08[0x78];
+#else
 	uint8           m_pad_08[0x50 - 0x08];
+#endif
 	CMoArray<uint8, DefaultCache> m_PacketData; // +0x50 .. +0x63
 };
 
@@ -770,7 +774,11 @@ public:
 	~CNetMsgRecord();                        // 0x100242c1
 
 	uint32       m_Unknown00;                // +0x00  the bank's free-list next
+#ifdef NOLFSRC_64
+	void*        m_Unknown04;                // +0x04
+#else
 	uint32       m_Unknown04;                // +0x04
+#endif
 	uint32       m_Unknown08;                // +0x08
 	CTermMessage m_Msg;                      // +0x0c
 };
@@ -1810,3 +1818,17 @@ void sub_10013585(ServerMessage* pMsg, LTRotation* pRot)
 	CPacket* pPacket = (CPacket*)pMsg;
 	pPacket->WriteType(nYaw);
 }
+
+#ifdef NOLFSRC_64
+// ServerMessage's slot 0. VC6 makes ??_GCTermMessage for the explicit
+// destructor call above, and the link puts that in the slot; clang makes none.
+extern "C" void* msg64_DeleteMessage(CTermMessage* pMsg, uint32 nFlags)
+{
+	pMsg->~CTermMessage();
+
+	if (nFlags & 1)
+		::operator delete(pMsg);
+
+	return pMsg;
+}
+#endif

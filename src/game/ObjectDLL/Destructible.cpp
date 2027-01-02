@@ -1650,7 +1650,11 @@ void CDestructible::HandleTrigger(LPBASECLASS pObject, HOBJECT hSender, HMESSAGE
 {
 	if (m_bDead) return;
 
+#ifdef NOLFSRC_64
+	const char* szMsg = ReadTriggerMsg(hRead);
+#else
 	const char* szMsg = (const char*)g_pLTServer->ReadFromMessageDWord(hRead);
+#endif
 
 	// See if we should destroy ourself...
 

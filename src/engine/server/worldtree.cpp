@@ -109,9 +109,15 @@ public:
 	LTBOOL   SendTo(uint32 hSocket, void* pData, uint32 nLen,
 	                SockAddr_A* pTo);                               // 0x10036278
 
+#ifdef NOLFSRC_64
+	uint8  m_pad00[0xb8];
+	unsigned __int64 m_Socket;                       // 0x90
+	uint8  m_pad94[0x38];
+#else
 	uint8  m_pad00[0x90];
 	uint32 m_Socket;                         // 0x90
 	uint8  m_pad94[0xb0 - 0x94];
+#endif
 };
 
 // 0x10037b7c -- slot 0x54 (lithtech twin 0x004870f0).
@@ -376,14 +382,22 @@ public:
 class CAnimNode_C
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x18];
+#else
 	uint8          m_pad_00[0x0c];
+#endif
 	CModelXform_C* m_pXforms;                // 0x0c
 };
 
 class CModelAnim_C
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x8];
+#else
 	uint8          m_pad_00[0x04];
+#endif
 	CAnimNode_C**  m_pNodes;                 // 0x04
 };
 
@@ -391,7 +405,11 @@ public:
 class CChildModel_C
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x8];
+#else
 	uint8          m_pad_00[0x04];
+#endif
 	CModelXform_C* m_pXforms;                // 0x04
 };
 
@@ -409,7 +427,11 @@ class CWeightSet_C
 {
 public:
 	char    m_Name[0x10];                    // 0x00
+#ifdef NOLFSRC_64
+	void*   m_nAllocedWeights;               // 0x10  the array's vtable
+#else
 	uint32  m_nAllocedWeights;               // 0x10
+#endif
 	float*  m_pWeights;                      // 0x14
 };
 
@@ -417,11 +439,19 @@ public:
 class CModelNode_C
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x8];
+#else
 	uint8          m_pad_00[0x04];
+#endif
 	LTVector       m_vOffset;                // 0x04
 	uint16         m_iNode;                  // 0x10
 	uint8          m_Flags;                  // 0x12
+#ifdef NOLFSRC_64
+	uint8 m_pad_13[0x11];
+#else
 	uint8          m_pad_13[0x1c - 0x13];
+#endif
 	CModelNode_C** m_pChildren;              // 0x1c  (m_Array18's array)
 	uint32         m_nChildren;              // 0x20
 	uint8          m_pad_24[0x28 - 0x24];
@@ -431,17 +461,37 @@ public:
 class CModel_C
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x40];
+#else
 	uint8          m_pad_00[0x28];
+#endif
 	CModelNode_C** m_pNodes;                 // 0x028  m_Nodes' array
+#ifdef NOLFSRC_64
+	uint8 m_pad_2c[0x28];
+#else
 	uint8          m_pad_2c[0x48 - 0x2c];
+#endif
 	CWeightSet_C** m_pWeightSets;            // 0x048  m_WeightSets' array
 	uint32         m_nWeightSets;            // 0x04c
+#ifdef NOLFSRC_64
+	uint8 m_pad_50[0x34];
+#else
 	uint8          m_pad_50[0x74 - 0x50];
+#endif
 	LTMatrix*      m_pTransforms;            // 0x074  m_NodeTransforms' array
 	uint32         m_nTransforms;            // 0x078
+#ifdef NOLFSRC_64
+	uint8 m_pad_7c[0x114];
+#else
 	uint8          m_pad_7c[0x168 - 0x7c];
+#endif
 	CAnimInfo_C*   m_pAnims;                 // 0x168  m_AnimArray's array
+#ifdef NOLFSRC_64
+	uint8 m_pad_16c[0x1e8];
+#else
 	uint8          m_pad_16c[0x2c0 - 0x16c];
+#endif
 	CModelNode_C*  m_pRootNode;              // 0x2c0
 };
 
@@ -763,7 +813,11 @@ void CTransformMaker_C::ProcessNode(uint32 iNode, LTMatrix* pParent)
 class CVisObject_C
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0xac];
+#else
 	uint8    m_pad_00[0x58];
+#endif
 	uint32   m_Unknown58;                    // 0x058  the visit mark
 };
 
@@ -788,24 +842,40 @@ public:
 class CVisRecord_C
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x48];
+#else
 	uint8   m_pad_00[0x30];
+#endif
 };
 
 // 0x18 bytes: one per world leaf, at CWorldBsp +0x70/+0x74.
 class CVisLeaf_C
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x18];
+#else
 	uint8          m_pad_00[0x0c];
+#endif
 	CVisLinkHead_C m_Objects;                // 0x0c  the leaf's object list
 	uint16         m_iRecord;                // 0x14  0xffff = none
+#ifdef NOLFSRC_64
+	uint8 m_pad_16[0x6];
+#else
 	uint8      m_pad_16[0x18 - 0x16];
+#endif
 };
 
 // 0x24 bytes, at CWorldBsp +0xb0 (m_pChunks).
 class CVisChunk_C
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0xa];
+#else
 	uint8   m_pad_00[0x06];
+#endif
 	uint8   m_Flags;                         // 0x06  bit 0 tested
 	uint8   m_pad_07[0x24 - 0x07];
 };
@@ -827,14 +897,30 @@ public:
 class CVisWorld_C
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x90];
+#else
 	uint8        m_pad_00[0x70];
+#endif
 	CVisLeaf_C*  m_pLeaves;                  // 0x70
 	uint32       m_nLeaves;                  // 0x74
+#ifdef NOLFSRC_64
+	uint8 m_pad_78[0x1c];
+#else
 	uint8        m_pad_78[0x84 - 0x78];
+#endif
 	CVisRecordArray_C m_Records;             // 0x84
+#ifdef NOLFSRC_64
+	uint8 m_pad_90[0x10];
+#else
 	uint8        m_pad_90[0x9c - 0x90];
+#endif
 	void*        m_pRootNode;                // 0x9c
+#ifdef NOLFSRC_64
+	uint8 m_pad_a0[0x20];
+#else
 	uint8        m_pad_a0[0xb0 - 0xa0];
+#endif
 	CVisChunk_C* m_pChunks;                  // 0xb0
 
 };
@@ -844,8 +930,13 @@ class CVisTreeEntry_C
 {
 public:
 	uint16  m_iChunk;                        // 0x00
+#ifdef NOLFSRC_64
+	uint8   m_pad_02[0x6];
+	void*   m_Value;                         // 0x04
+#else
 	uint16  m_pad_02;
 	uint32  m_Value;                         // 0x04
+#endif
 };
 
 class CVisTree_C
@@ -853,7 +944,11 @@ class CVisTree_C
 public:
 	uint8            m_pad_00[0x10];
 	CVisTreeEntry_C* m_pEntries;             // 0x10
+#ifdef NOLFSRC_64
+	uint8 m_pad_14[0x2a];
+#else
 	uint8            m_pad_14[0x2e - 0x14];
+#endif
 	uint16           m_nEntries;             // 0x2e
 };
 
@@ -883,7 +978,11 @@ public:
 CVisObject_C**    g_pVisLimit_C;             // 0x10058c68
 CWorldVisQuery_C* g_pVisQuery_C;             // 0x10058c6c
 uint32            g_nVisBit_C;               // 0x10058c70
+#ifdef NOLFSRC_64
+void*             g_VisValue_C;              // 0x10058c74
+#else
 uint32            g_VisValue_C;              // 0x10058c74
+#endif
 
 // 0x10038ff1 — the per-node recursion (section D).
 void wt_VisitNode_C(void* pNode, CVisObject_C** pBuffer, uint32 nBuffered);
@@ -1009,9 +1108,17 @@ void wt_CollectList_C(CVisLinkHead_C* pHead, CVisObject_C*** ppArray,
 class CVisObj_D
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0xac];
+#else
 	uint8    m_pad_00[0x58];
+#endif
 	uint32   m_nMark;                        // 0x058
+#ifdef NOLFSRC_64
+	uint8 m_pad_5c[0x1a8];
+#else
 	uint8    m_pad_5c[0x18c - 0x5c];
+#endif
 	LTVector m_Pos;                          // 0x18c
 	uint8    m_pad_198[0x1a4 - 0x198];
 	float    m_Radius;                       // 0x1a4
@@ -1020,13 +1127,21 @@ public:
 // A leaf record, 0x30 bytes (`lea (%ecx,%ecx,2); shl $4`).
 struct VisLeaf_D
 {
+#ifdef NOLFSRC_64
+	uint8 m_pad[0x48];
+#else
 	uint8 m_pad[0x30];
+#endif
 };
 
 class CVisWorld_D
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0xc0];
+#else
 	uint8      m_pad_00[0x88];
+#endif
 	VisLeaf_D* m_pLeafs;                     // 0x88
 	uint32     m_nLeafs;                     // 0x8c
 
@@ -1051,13 +1166,21 @@ struct VisQuery_D
 
 struct VisSurface_D
 {
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x48];
+#else
 	uint8    m_pad_00[0x34];
+#endif
 	LTPlane* m_pPlane;                       // 0x34
 };
 
 struct VisPoly_D
 {
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x30];
+#else
 	uint8         m_pad_00[0x28];
+#endif
 	VisSurface_D* m_pSurface;                // 0x28
 };
 
@@ -1568,10 +1691,19 @@ struct WTFindInfo_D
 	LTVector        m_vCenter;               // +0x04
 	float           m_fRadius;               // +0x10
 	WTBoxCallback_D m_pfnCallback;           // +0x14
+#ifdef NOLFSRC_64
+	void*           m_n018;                  // +0x18
+#else
 	uint32          m_n018;                  // +0x18
+#endif
 	void*           m_pUserData;             // +0x1c
+#ifdef NOLFSRC_64
+	void*           m_n020;                  // +0x20
+	void*           m_n024;                  // +0x24
+#else
 	uint32          m_n020;                  // +0x20
 	uint32          m_n024;                  // +0x24
+#endif
 	WTNodeTest_D    m_pfnNodeTest;           // +0x28
 	LTVector        m_vBoxMin;               // +0x2c
 	LTVector        m_vBoxMax;               // +0x38
@@ -2352,10 +2484,19 @@ struct WTSphereInfo_F
 	LTVector        m_vCenter;               // +0x04
 	float           m_fRadius;               // +0x10
 	WTBoxCallback_F m_pfnCallback;           // +0x14
+#ifdef NOLFSRC_64
+	void*           m_n018;                  // +0x18
+#else
 	uint32          m_n018;                  // +0x18
+#endif
 	void*           m_pUserData;             // +0x1c
+#ifdef NOLFSRC_64
+	void*           m_n020;                  // +0x20
+	void*           m_n024;                  // +0x24
+#else
 	uint32          m_n020;                  // +0x20
 	uint32          m_n024;                  // +0x24
+#endif
 	WTNodeTest_F    m_pfnNodeTest;           // +0x28
 	LTVector        m_vBoxMin;               // +0x2c
 	LTVector        m_vBoxMax;               // +0x38
@@ -2787,3 +2928,12 @@ CRezItm_F::CRezItm_F()
 }
 
 // ==== END SECTION F =======================================================
+
+#ifdef NOLFSRC_64
+// The tree's three descriptions of an object have to be the object itself.
+#include <stddef.h>
+#define SAME_TREE_OBJ(T) 	static_assert(offsetof(T, m_Links) == offsetof(CObjBase, m_TreeLinks) && 	              sizeof(((T*)0)->m_Links) == sizeof(((CObjBase*)0)->m_TreeLinks) && 	              offsetof(T, m_nObjType) == offsetof(CObjBase, m_nTreeObjType) && 	              offsetof(T, m_nTouchCode) == offsetof(CObjBase, m_Unknown58), #T " is not CObjBase")
+SAME_TREE_OBJ(CWTObj_D);
+SAME_TREE_OBJ(CWTObj_E);
+SAME_TREE_OBJ(CWTObj_F);
+#endif

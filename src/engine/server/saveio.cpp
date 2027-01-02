@@ -5,6 +5,10 @@
 #include <stdio.h>
 #include "de_error.h"
 #include "saveio.h"
+#include "servermgr.h"
+#include "ltobject_internal.h"
+#include "iltserver.h"
+#include "ltengineobjects.h"
 
 // ltserverobj.h's CF_ALWAYSLOAD: objects of the class come out of the level,
 // so they are not written to the save at all.
@@ -73,105 +77,15 @@ LTRESULT CSaveIO::GetNothing(uint32* pOut)
 
 
 // ---- saving a world's objects ---------------------------------------- //
-//
-// Everything below needs types saveio.h does not carry, and every one of
-// them belongs to a module this reconstruction does not own — the object
-// list is the SDK's, the object and its engine-side data are
-// ltobject_internal.h's, and the manager is servermgr.h's. They are declared
-// here as views, at the offsets the shipped code reaches, rather than by
-// pulling those headers in.
-
-// The SDK's ILTServer::ObjectList pair (iltserver.h), which is what
-// SaveObjects is handed.
-struct SavObjectLink
-{
-	class SavObject* m_hObject;              // 0x00
-	SavObjectLink*   m_pNext;                // 0x04
-};
-
-struct SavObjectList
-{
-	SavObjectLink* m_pFirstLink;             // 0x00
-	int            m_nInList;                // 0x04
-};
-
-// ltserverobj.h's ClassDef: a name, the class it came from, and the CF_
-// flags. The walk below is over the parent chain.
-struct SavClassDef
-{
-	char*        m_ClassName;                // 0x00
-	SavClassDef* m_ParentClass;              // 0x04
-	uint32       m_ClassFlags;               // 0x08
-};
-
 // 0x10001778 — the first class in a chain carrying any of the given flags,
 // or nothing. Its FIRST parameter is never read: the shipped body loads only
 // 0x8(%esp) and 0xc(%esp), so whatever the caller passes as the class
 // manager is dead weight, and the two calls in this module pass it all the
 // same (name ours).
-SavClassDef* cls_FindFlagged(void* pUnused, SavClassDef* pClass, uint32 nFlags);
-
-// An LTLink as the engine lays it out (ltlink.h): prev, next, then the data
-// pointer. Declared here rather than used from the SDK because the lists
-// below are only ever walked, never built.
-struct SavLink
-{
-	SavLink* m_pPrev;                        // 0x00
-	SavLink* m_pNext;                        // 0x04
-	void*    m_pData;                        // 0x08
-};
-
-// ltobject_internal.h's SObjData, as far as this needs it: the head of the
-// object's relation list and the class record.
-class SavObjData
-{
-public:
-	SavLink      m_Relations;                // 0x00
-	uint8        m_pad_0c[0x20 - 0x0c];
-	class SavBaseClass* m_pObject;           // 0x20  the game-side object
-	SavClassDef* m_pClass;                   // 0x24
-};
-
-// ltserverobj.h's BaseClass, as far as the restore needs it: slot 1 of its
-// vtable is EngineMessageFn, which is how the engine hands an object its
-// own save data. Declared as a view because ltserverobj.h is the game's
-// header, not the engine's.
-class SavBaseClass
-{
-public:
-	virtual ~SavBaseClass();
-	virtual uint32 EngineMessageFn(uint32 messageID, void* pData, float fData);
-};
+struct ClassDef* cls_FindFlagged(void* pUnused, struct ClassDef* pClass, uint32 nFlags);
 
 // ltserverobj.h's message id for "here is your saved data".
 #define SAV_MID_LOADOBJECT 7
-
-// One entry on an object's attachment list: an offset, a rotation, the
-// attached object's runtime id and a flag word, threaded on +0x24. The two
-// bytes at +0x1c are not written to the save, so nothing here names them
-// (names ours, from what each write's size and the restore's use of it say).
-class SavObjLink
-{
-public:
-	float       m_Offset[3];                 // 0x00
-	float       m_Rotation[4];               // 0x0c
-	uint16      m_n1c;                       // 0x1c
-	uint16      m_nObjectID;                 // 0x1e
-	uint32      m_n20;                       // 0x20
-	SavObjLink* m_pNext;                     // 0x24
-};
-
-// One entry on an object's relation list. The record is on the lists of both
-// objects it joins, which is why the walk below has to ask each one whether
-// this object is the owning end (names ours).
-class SavObjRelation
-{
-public:
-	uint32     m_nType;                      // 0x00
-	SavObject* m_pOwner;                     // 0x04
-	SavObject* m_pOther;                     // 0x08
-};
-
 
 // ltobject_internal.h's LTObject. The word at 0xba is the object's index in
 // the save file — 0x10025a82 sets it to 0xffff for every live object before
@@ -179,98 +93,6 @@ public:
 // actually going out, so an object a saved reference names but which was not
 // itself saved reads back as 0xffff (names ours).
 #define SAV_NOINDEX 0xffff
-
-class SavObject
-{
-public:
-	uint8       m_pad_00[0x98];
-	class SavObjLink* m_pLinks;              // 0x98
-	uint8       m_pad_9c[0xb8 - 0x9c];
-	uint16      m_nObjectID;                 // 0xb8  the runtime id
-	uint16      m_nSaveIndex;                // 0xba
-	uint8       m_pad_bc[0x188 - 0xbc];
-	SavObjData* m_pSData;                    // 0x188
-};
-
-// worldbsp.h's CWorldChunk: 0x24 bytes, and the only thing saved out of one
-// is the word at +0x06.
-class SavWorldChunk
-{
-public:
-	uint8  m_pad_00[0x06];
-	uint16 m_n06;                            // 0x06
-	uint8  m_pad_08[0x24 - 0x08];
-};
-
-// worldbsp.h's CWorldBsp, reached through the file-tree record's +0x04.
-class SavWorldBsp
-{
-public:
-	uint8          m_pad_00[0xb0];
-	SavWorldChunk* m_pChunks;                // 0xb0
-	uint32         m_nChunks;                // 0xb4
-};
-
-class SavFileTreeRec
-{
-public:
-	uint8        m_pad_00[0x04];
-	SavWorldBsp* m_pWorldBsp;                // 0x04
-};
-
-// servermgr.h's LTCommandVar: the console variable's name (which is also its
-// hash key) and its interned string value. The save writes the pair out and
-// the restore hands "<name> <value>" straight back to the console, which is
-// what says the block is the console's saved variables.
-class SavCommandVar
-{
-public:
-	uint8 m_pad_00[0x10];
-	char* m_pName;                           // 0x10
-	char* m_pStringVal;                      // 0x14
-};
-
-// servermgr.h's ConsoleState, embedded in the manager at 0xa74. Only its
-// variable hash is reached from here — pMgr+0xab0 is m_hVarHash — and the
-// console runner takes the whole state.
-class SavConsoleState
-{
-public:
-	uint8 m_pad_00[0x3c];
-	void* m_hVarHash;                        // 0x3c  (manager +0xab0)
-	uint8 m_pad_40[0x4c - 0x40];
-};
-
-// servermgr.h's CServerMgr, at the offsets this reaches (names follow
-// servermgr.h where it has them).
-class SavServerMgr
-{
-public:
-	uint8            m_pad_000[0x330];
-	SavFileTreeRec** m_pFileTrees;           // 0x330
-	uint32           m_nFileTrees;           // 0x334
-	uint8            m_pad_338[0x390 - 0x338];
-	uint8            m_Unknown390[4];        // 0x390  the object manager
-	uint8            m_pad_394[0x6b8 - 0x394];
-	// servermgr.h's types: five of the seven are floats and the arithmetic
-	// at the end of the restore only works out if 0x6b8 and 0x6c0 are.
-	float            m_Unknown6b8;           // 0x6b8
-	float            m_Unknown6bc;           // 0x6bc
-	float            m_Unknown6c0;           // 0x6c0
-	uint32           m_Unknown6c4;           // 0x6c4
-	float            m_Unknown6c8;           // 0x6c8
-	float            m_Time;                 // 0x6cc
-	int              m_Unknown6d0;           // 0x6d0
-	uint8            m_pad_6d4[0x804 - 0x6d4];
-	// What the loader resolves saved class names against; the class-manager
-	// list head two dwords further on is a different thing and the save
-	// filter uses that one (names ours).
-	void*            m_pClassMgr;            // 0x804
-	uint8            m_pad_808[4];
-	void*            m_ClassMgrFirst;        // 0x80c
-	uint8            m_pad_810[0xa74 - 0x810];
-	SavConsoleState  m_ConsoleState;         // 0xa74
-};
 
 // The object table goes through the global allocation operators, not
 // dalloc: 0x1000d25d is the one-argument `::operator new` forwarder in front
@@ -289,11 +111,11 @@ void un390_ClearSaveIndices(void* p390);
 
 // The three per-object writers this drives, in the same module (names ours
 // by what each pass writes).
-void sav_SaveObject(SavServerMgr* pMgr, SavObject* pObj, ILTStream* pStream,
+void sav_SaveObject(CServerMgr* pMgr, LTObject* pObj, ILTStream* pStream,
                     uint32 dwParam);                       // 0x1000fc39
-void sav_SaveObjectLinks(SavServerMgr* pMgr, SavObject* pObj,
+void sav_SaveObjectLinks(CServerMgr* pMgr, LTObject* pObj,
                          ILTStream* pStream);              // 0x10010111
-void sav_SaveObjectExtra(SavServerMgr* pMgr, SavObject* pObj,
+void sav_SaveObjectExtra(CServerMgr* pMgr, LTObject* pObj,
                          ILTStream* pStream);              // 0x100101c7
 // (both defined below sav_SaveObjects)
 
@@ -342,35 +164,45 @@ uint32 g_nSaveVersion = 1113;
 // allocation returns straight away and nothing else here can fail. And the
 // function answers nothing at all — neither exit sets eax — so whatever the
 // interface wrapper returns, it does not come from here.
-void sav_SaveObjects(SavServerMgr* pMgr, ILTStream* pStream,
-                     SavObjectList* pList, uint32 dwParam, uint32 flags)
+//
+// The interface wrapper does return what this leaves in eax, so a 64-bit
+// build answers LT_OK. The retail function has no result: it has a name of
+// its own here, which link/aliases.rsp ties to the one servermgr.h declares.
+#ifdef NOLFSRC_64
+#define SAV_RETURN return LT_OK
+LTRESULT sav_SaveObjects(CServerMgr* pMgr, ILTStream* pStream,
+#else
+#define SAV_RETURN return
+void sav_SaveObjectsNoResult(CServerMgr* pMgr, ILTStream* pStream,
+#endif
+                     ObjectList* pList, uint32 dwParam, uint32 flags)
 {
 	char        szBuf[204];
 	int         nObjects;
 	uint32      nTemp;
-	SavObject** ppObjects;
+	LTObject** ppObjects;
 	uint32      nChunks;
 	void*       hIter;
 	int         i;
 	char        bMore;
 	int         nEnd;
 
-	ppObjects = (SavObject**)::operator new(pList->m_nInList * sizeof(SavObject*));
+	ppObjects = (LTObject**)::operator new(pList->m_nInList * sizeof(LTObject*));
 
 	if (!ppObjects)
-		return;
+		SAV_RETURN;
 
 	nObjects = 0;
 
 	{
-		SavObjectLink* pLink;
+		ObjectLink* pLink;
 
 		for (pLink = pList->m_pFirstLink; pLink; pLink = pLink->m_pNext)
 		{
-			SavObject* pObj = pLink->m_hObject;
+			LTObject* pObj = pLink->m_hObject;
 
-			if (!cls_FindFlagged(pMgr->m_ClassMgrFirst,
-			                     pObj->m_pSData->m_pClass, CF_ALWAYSLOAD))
+			if (!cls_FindFlagged(pMgr->m_ClassMgr.m_pUnknown00,
+			                     (ClassDef*)pObj->m_pSData->m_pClass, CF_ALWAYSLOAD))
 			{
 				ppObjects[nObjects] = pObj;
 
@@ -379,14 +211,14 @@ void sav_SaveObjects(SavServerMgr* pMgr, ILTStream* pStream,
 		}
 	}
 
-	un390_ClearSaveIndices(pMgr->m_Unknown390);
+	un390_ClearSaveIndices(&pMgr->m_Unknown390);
 
 	i = 0;
 
 	if (nObjects > 0)
 	{
 		for (; i < nObjects; i++)
-			ppObjects[i]->m_nSaveIndex = (uint16)i;
+			ppObjects[i]->m_ObjectID2 = (uint16)i;
 	}
 
 	pStream->Write(&g_nSaveVersion, 4);
@@ -411,14 +243,14 @@ void sav_SaveObjects(SavServerMgr* pMgr, ILTStream* pStream,
 
 		for (nTemp = 0; nTemp < pMgr->m_nFileTrees; nTemp++)
 		{
-			SavWorldBsp* pBsp = pMgr->m_pFileTrees[nTemp]->m_pWorldBsp;
+			CFileList* pBsp = pMgr->m_pFileTrees[nTemp]->m_pList;
 
-			nChunks = pBsp->m_nChunks;
+			nChunks = pBsp->m_nFiles;
 
 			pStream->Write(&nChunks, 4);
 
 			for (iChunk = 0; iChunk < nChunks; iChunk++)
-				pStream->Write(&pBsp->m_pChunks[iChunk].m_n06, 2);
+				pStream->Write(&((CFileRec*)pBsp->m_pFiles)[iChunk].m_nFlags, 2);
 		}
 	}
 	else
@@ -436,8 +268,8 @@ void sav_SaveObjects(SavServerMgr* pMgr, ILTStream* pStream,
 
 		while (hIter)
 		{
-			SavCommandVar* pVar =
-				(SavCommandVar*)dhash_GetData(dhash_GetNext(&hIter));
+			LTCommandVar* pVar =
+				(LTCommandVar*)dhash_GetData(dhash_GetNext(&hIter));
 
 			pStream->Write(&bMore, 1);
 
@@ -471,6 +303,10 @@ void sav_SaveObjects(SavServerMgr* pMgr, ILTStream* pStream,
 	pStream->Write(&bMore, 1);
 
 	::operator delete(ppObjects);
+
+#ifdef NOLFSRC_64
+	SAV_RETURN;
+#endif
 }
 
 
@@ -478,7 +314,7 @@ void sav_SaveObjects(SavServerMgr* pMgr, ILTStream* pStream,
 // eight bytes at 0x900, a kind byte and the object. Only kind 1 is a live
 // object; anything else, and any id past the end, answers nothing (name
 // ours).
-SavObject* sm_ObjectFromID(SavServerMgr* pMgr, uint16 nID);
+LTObject* sm_FindObjectByID(CServerMgr* pMgr, uint16 nID);
 
 // 0x10010111 — one object's attachment list. Counted first and written
 // second, because the count goes out in front of the entries and only the
@@ -489,35 +325,35 @@ SavObject* sm_ObjectFromID(SavServerMgr* pMgr, uint16 nID);
 // The count is written as two bytes out of a four-byte slot, and the object
 // the entry names is written as its save index rather than its runtime id --
 // which is the whole point of the two passes in sav_SaveObjects.
-void sav_SaveObjectLinks(SavServerMgr* pMgr, SavObject* pObj,
+void sav_SaveObjectLinks(CServerMgr* pMgr, LTObject* pObj,
                          ILTStream* pStream)
 {
-	SavObjLink* pLink;
-	SavObject*  pRef;
+	Attachment* pLink;
+	LTObject*  pRef;
 	uint32      nLinks;
 
 	nLinks = 0;
 
-	for (pLink = pObj->m_pLinks; pLink; pLink = pLink->m_pNext)
+	for (pLink = pObj->m_pAttachments; pLink; pLink = pLink->m_pNext)
 	{
-		pRef = sm_ObjectFromID(pMgr, pLink->m_nObjectID);
+		pRef = sm_FindObjectByID(pMgr, pLink->m_nChildID);
 
-		if (pRef && pRef->m_nSaveIndex != SAV_NOINDEX)
+		if (pRef && pRef->m_ObjectID2 != SAV_NOINDEX)
 			nLinks++;
 	}
 
 	pStream->Write(&nLinks, 2);
 
-	for (pLink = pObj->m_pLinks; pLink; pLink = pLink->m_pNext)
+	for (pLink = pObj->m_pAttachments; pLink; pLink = pLink->m_pNext)
 	{
-		pRef = sm_ObjectFromID(pMgr, pLink->m_nObjectID);
+		pRef = sm_FindObjectByID(pMgr, pLink->m_nChildID);
 
-		if (pRef && pRef->m_nSaveIndex != SAV_NOINDEX)
+		if (pRef && pRef->m_ObjectID2 != SAV_NOINDEX)
 		{
-			pStream->Write(pLink->m_Offset, 0x0c);
-			pStream->Write(pLink->m_Rotation, 0x10);
-			pStream->Write(&pRef->m_nSaveIndex, 2);
-			pStream->Write(&pLink->m_n20, 4);
+			pStream->Write(&pLink->m_Offset.m_Pos, 0x0c);
+			pStream->Write(&pLink->m_Offset.m_Rot, 0x10);
+			pStream->Write(&pRef->m_ObjectID2, 2);
+			pStream->Write(&pLink->m_iNode, 4);
 		}
 	}
 }
@@ -533,53 +369,53 @@ void sav_SaveObjectLinks(SavServerMgr* pMgr, SavObject* pObj,
 // record sits on the lists of both objects it joins, so the walk takes only
 // the ones this object owns, and only the two kinds the restore knows how to
 // rebuild. The type goes out as one byte out of the record's four.
-void sav_SaveObjectExtra(SavServerMgr* pMgr, SavObject* pObj,
+void sav_SaveObjectExtra(CServerMgr* pMgr, LTObject* pObj,
                          ILTStream* pStream)
 {
-	SavLink*        pCur;
-	SavObjRelation* pRel;
+	LTLink*        pCur;
+	InterObjectLink* pRel;
 	uint32          nRelations;
 
 	nRelations = 0;
 
-	for (pCur = pObj->m_pSData->m_Relations.m_pNext;
-	     pCur != &pObj->m_pSData->m_Relations;
+	for (pCur = pObj->m_pSData->m_Links.m_pNext;
+	     pCur != &pObj->m_pSData->m_Links;
 	     pCur = pCur->m_pNext)
 	{
-		pRel = (SavObjRelation*)pCur->m_pData;
+		pRel = (InterObjectLink*)pCur->m_pData;
 
 		if (pRel->m_pOwner != pObj)
 			continue;
 
-		if (pRel->m_nType != 0 && pRel->m_nType != 1)
+		if (pRel->m_Type != 0 && pRel->m_Type != 1)
 			continue;
 
-		if (pRel->m_pOther->m_nSaveIndex != SAV_NOINDEX)
+		if (pRel->m_pLinked->m_ObjectID2 != SAV_NOINDEX)
 			nRelations++;
 	}
 
 	pStream->Write(&nRelations, 2);
 
-	for (pCur = pObj->m_pSData->m_Relations.m_pNext;
-	     pCur != &pObj->m_pSData->m_Relations;
+	for (pCur = pObj->m_pSData->m_Links.m_pNext;
+	     pCur != &pObj->m_pSData->m_Links;
 	     pCur = pCur->m_pNext)
 	{
 		uint16* pIndex;
 		uint8   nType;
 
-		pRel = (SavObjRelation*)pCur->m_pData;
+		pRel = (InterObjectLink*)pCur->m_pData;
 
 		if (pRel->m_pOwner != pObj)
 			continue;
 
-		if (pRel->m_nType != 0 && pRel->m_nType != 1)
+		if (pRel->m_Type != 0 && pRel->m_Type != 1)
 			continue;
 
-		if (pRel->m_pOther->m_nSaveIndex == SAV_NOINDEX)
+		if (pRel->m_pLinked->m_ObjectID2 == SAV_NOINDEX)
 			continue;
 
-		pIndex = &pRel->m_pOther->m_nSaveIndex;
-		nType = (uint8)pRel->m_nType;
+		pIndex = &pRel->m_pLinked->m_ObjectID2;
+		nType = (uint8)pRel->m_Type;
 
 		pStream->Write(&nType, 1);
 		pStream->Write(pIndex, 2);
@@ -599,17 +435,11 @@ void  dfree(void* p);
 // in st(0) (name ours).
 float time_GetTime();
 
-// 0x1000560c — servermgr.h's three-argument console runner, declared with
-// console.cpp's own parameter type so the reference links to it; the caller
-// hands it this file's view of the same embedded state.
-class ConsoleState;
-void con_RunString3(ConsoleState* pState, char* pString, int nSource);
-
 // 0x10034688 — called three times here, once after the header has been
 // accepted and twice around the object passes. It walks the manager's object
 // list at 0x8e0 against the per-object table at 0x900; nothing reconstructed
 // so far says what for, so it keeps its address for a name.
-void sm_Sub34688(SavServerMgr* pMgr);
+LTRESULT sm_CheckObjectIntegrityQ474(CServerMgr* pMgr);
 
 // The four per-object restore passes (names ours by which pass each is).
 // Each answers zero to carry on, two to say the file's object run has ended,
@@ -624,17 +454,17 @@ class LTObject;
 LTRESULT sav_RestoreObject(CServerMgr* pMgr, ILTStream* pStream,
                            LTObject** ppObject, uint32 dwParam);  // 0x100106b6
 // 0x10010e13 — named by its own error literal, "sm_RestoreNextObject".
-LTRESULT sm_RestoreNextObject(SavServerMgr* pMgr, ILTStream* pStream,
-                              SavObject* pObject, uint32 dwParam);
+LTRESULT sm_RestoreNextObject(CServerMgr* pMgr, ILTStream* pStream,
+                              LTObject* pObject, uint32 dwParam);
 
 // The last two are named by the string literals their own bounds checks
 // report -- "RestoreAttachments" and "RestoreInterlinks" -- and are defined
 // at the bottom of this file.
-LTRESULT RestoreAttachments(SavServerMgr* pMgr, SavObject* pObject,
-                            ILTStream* pStream, SavObject** ppObjects,
+LTRESULT RestoreAttachments(CServerMgr* pMgr, LTObject* pObject,
+                            ILTStream* pStream, LTObject** ppObjects,
                             int nObjects);                         // 0x10010f76
-LTRESULT RestoreInterlinks(SavServerMgr* pMgr, SavObject* pObject,
-                           ILTStream* pStream, SavObject** ppObjects,
+LTRESULT RestoreInterlinks(CServerMgr* pMgr, LTObject* pObject,
+                           ILTStream* pStream, LTObject** ppObjects,
                            int nObjects);                          // 0x10011042
 
 // 0x100585b0 and 0x100585ac — how many objects the file says it holds, and
@@ -711,8 +541,8 @@ int g_nRestoreObjects;
 // else is an error that skips straight to the release. So the "loops" have no
 // bound at all — the count is only used for the numbering pass and the last
 // pair of passes — and a truncated file is caught by the passes themselves.
-LTRESULT sm_RestoreObjects(SavServerMgr* pMgr, ILTStream* pStream,
-                           uint32 dwParam, uint32 flags)
+LTRESULT sav_RestoreObjects(CServerMgr* pMgr, ILTStream* pStream,
+                            uint32 dwParam, uint32 flags)
 {
 	char        szCommand[0x200];
 	char        szName[0x100];
@@ -726,7 +556,7 @@ LTRESULT sm_RestoreObjects(SavServerMgr* pMgr, ILTStream* pStream,
 	// of them are handed dead parameter slots instead of frame slots and the
 	// frame comes out eight bytes short of the shipped 0x430.
 	uint32      nSkip1, nSkip2, nSkip3, nSkip4, nSkip5, nSkip6, nSkip7;
-	SavObject** ppObjects;
+	LTObject** ppObjects;
 	LTRESULT    dResult;
 	char        bMore;
 
@@ -770,18 +600,18 @@ LTRESULT sm_RestoreObjects(SavServerMgr* pMgr, ILTStream* pStream,
 		{
 			for (iTree = 0; iTree < nTrees; iTree++)
 			{
-				SavWorldBsp* pBsp;
+				CFileList* pBsp;
 				uint32       iChunk;
 
 				pStream->Read(&nChunks, 4);
 
-				pBsp = pMgr->m_pFileTrees[iTree]->m_pWorldBsp;
+				pBsp = pMgr->m_pFileTrees[iTree]->m_pList;
 
-				if (nChunks != pBsp->m_nChunks)
+				if (nChunks != pBsp->m_nFiles)
 					RETURN_ERROR(1, "sm_RestoreObjects", LT_NOTINITIALIZED);
 
 				for (iChunk = 0; iChunk < nChunks; iChunk++)
-					pStream->Read(&pBsp->m_pChunks[iChunk].m_n06, 2);
+					pStream->Read(&((CFileRec*)pBsp->m_pFiles)[iChunk].m_nFlags, 2);
 			}
 		}
 	}
@@ -792,7 +622,7 @@ LTRESULT sm_RestoreObjects(SavServerMgr* pMgr, ILTStream* pStream,
 	if (nVersion != g_nSaveVersion)
 		RETURN_ERROR(1, "sm_RestoreObjects", LT_INVALIDVERSION);
 
-	sm_Sub34688(pMgr);
+	sm_CheckObjectIntegrityQ474(pMgr);
 
 	pStream->Read(&bMore, 1);
 
@@ -806,7 +636,7 @@ LTRESULT sm_RestoreObjects(SavServerMgr* pMgr, ILTStream* pStream,
 
 		sprintf(szCommand, "%s %s", szName, szValue);
 
-		con_RunString3((ConsoleState*)&pMgr->m_ConsoleState, szCommand, 2);
+		con_RunString3(&pMgr->m_ConsoleState, szCommand, 2);
 
 		pStream->Read(&bMore, 1);
 	}
@@ -821,21 +651,27 @@ LTRESULT sm_RestoreObjects(SavServerMgr* pMgr, ILTStream* pStream,
 
 	pStream->GetPos(&nStreamPos);
 
-	ppObjects = (SavObject**)dalloc_z(nObjects * sizeof(SavObject*));
+#ifdef NOLFSRC_64
+	// One more than retail: the second pass reads the entry after the last one
+	// before sm_RestoreNextObject finds the end of the run and ignores it.
+	ppObjects = (LTObject**)dalloc_z((nObjects + 1) * sizeof(LTObject*));
+#else
+	ppObjects = (LTObject**)dalloc_z(nObjects * sizeof(LTObject*));
+#endif
 
 	pStream->SeekTo(nStreamPos);
 
-	dResult = sav_RestoreObject((CServerMgr*)pMgr, pStream,
-	                            (LTObject**)ppObjects, dwParam);
+	dResult = sav_RestoreObject(pMgr, pStream,
+	                            ppObjects, dwParam);
 
 	if (!dResult)
 	{
-		SavObject** ppObject = ppObjects + 1;
+		LTObject** ppObject = ppObjects + 1;
 
 		do
 		{
-			dResult = sav_RestoreObject((CServerMgr*)pMgr, pStream,
-			                            (LTObject**)ppObject++, dwParam);
+			dResult = sav_RestoreObject(pMgr, pStream,
+			                            ppObject++, dwParam);
 		}
 		while (!dResult);
 	}
@@ -844,12 +680,12 @@ LTRESULT sm_RestoreObjects(SavServerMgr* pMgr, ILTStream* pStream,
 	{
 		int i;
 
-		un390_ClearSaveIndices(pMgr->m_Unknown390);
+		un390_ClearSaveIndices(&pMgr->m_Unknown390);
 
 		for (i = 0; i < nObjects; i++)
-			ppObjects[i]->m_nSaveIndex = (uint16)i;
+			ppObjects[i]->m_ObjectID2 = (uint16)i;
 
-		sm_Sub34688(pMgr);
+		sm_CheckObjectIntegrityQ474(pMgr);
 
 		pStream->SeekTo(nStreamPos);
 
@@ -885,7 +721,7 @@ LTRESULT sm_RestoreObjects(SavServerMgr* pMgr, ILTStream* pStream,
 	if (dResult && dResult != SAV_DONE)
 		return dResult;
 
-	sm_Sub34688(pMgr);
+	sm_CheckObjectIntegrityQ474(pMgr);
 
 	return LT_OK;
 }
@@ -897,11 +733,11 @@ LTRESULT sm_RestoreObjects(SavServerMgr* pMgr, ILTStream* pStream,
 // child's; the second joins two objects with a relation record and refuses
 // to join an object to itself. Both take the manager, or in the first case
 // its 0x390 sub-object, as their first argument (names ours).
-LTRESULT un390_CreateAttachment(void* p390, SavObject* pParent, uint16 nChildID,
+LTRESULT un390_CreateAttachment(void* p390, LTObject* pParent, uint16 nChildID,
                                 uint32 nFlags, float* pOffset, float* pRotation,
                                 void* pUnused);
-LTRESULT sm_CreateInterlink(SavServerMgr* pMgr, SavObject* pObject1,
-                            SavObject* pObject2, uint32 nType);
+LTRESULT sm_CreateInterlink(CServerMgr* pMgr, LTObject* pObject1,
+                            LTObject* pObject2, uint32 nType);
 
 
 // 0x10010f76 — read one object's attachments back, in the shape
@@ -914,8 +750,8 @@ LTRESULT sm_CreateInterlink(SavServerMgr* pMgr, SavObject* pObject1,
 // An index past the end of the array is the file being wrong about itself
 // and fails the whole restore. The loop counter is sixteen bits wide, which
 // is what the word-sized compares against the count say.
-LTRESULT RestoreAttachments(SavServerMgr* pMgr, SavObject* pObject,
-                            ILTStream* pStream, SavObject** ppObjects,
+LTRESULT RestoreAttachments(CServerMgr* pMgr, LTObject* pObject,
+                            ILTStream* pStream, LTObject** ppObjects,
                             int nObjects)
 {
 	uint16 nAttachments;
@@ -937,8 +773,8 @@ LTRESULT RestoreAttachments(SavServerMgr* pMgr, SavObject* pObject,
 		if (nIndex >= nObjects)
 			RETURN_ERROR(1, "RestoreAttachments", LT_ERROR)
 
-		un390_CreateAttachment(pMgr->m_Unknown390, pObject,
-		                       ppObjects[nIndex]->m_nObjectID, nFlags,
+		un390_CreateAttachment(&pMgr->m_Unknown390, pObject,
+		                       ppObjects[nIndex]->m_ObjectID, nFlags,
 		                       vOffset, rRotation, LTNULL);
 	}
 
@@ -948,8 +784,8 @@ LTRESULT RestoreAttachments(SavServerMgr* pMgr, SavObject* pObject,
 // 0x10011042 — and the relations, which are a kind byte and an index each.
 // Unlike the attachments these are remade from the object pointer rather
 // than its id, because the record holds pointers.
-LTRESULT RestoreInterlinks(SavServerMgr* pMgr, SavObject* pObject,
-                           ILTStream* pStream, SavObject** ppObjects,
+LTRESULT RestoreInterlinks(CServerMgr* pMgr, LTObject* pObject,
+                           ILTStream* pStream, LTObject** ppObjects,
                            int nObjects)
 {
 	uint16 nInterlinks;
@@ -1108,15 +944,15 @@ public:
 // types, block scope, the `>>` stream operators, an inline helper for the
 // terminator test and the if/else spellings of the UNDER/OVER report were
 // all measured before and moved nothing.
-LTRESULT sm_RestoreNextObject(SavServerMgr* pMgr, ILTStream* pStream,
-                              SavObject* pObject, uint32 dwParam)
+LTRESULT sm_RestoreNextObject(CServerMgr* pMgr, ILTStream* pStream,
+                              LTObject* pObject, uint32 dwParam)
 {
 	uint32 nSentinel;
 	uint32 nEnd;
 	uint32 nStart;
 	char   szName[0x100];
 
-	CSaveLoadMessage msg(pMgr->m_pClassMgr, pStream);
+	CSaveLoadMessage msg(pMgr->m_Unknown804, pStream);
 
 	pStream->Read(&nEnd, 4);
 
@@ -1127,7 +963,7 @@ LTRESULT sm_RestoreNextObject(SavServerMgr* pMgr, ILTStream* pStream,
 	pStream->ReadString(szName, sizeof(szName));
 	pStream->SeekTo(nStart);
 
-	pObject->m_pSData->m_pObject->EngineMessageFn(SAV_MID_LOADOBJECT, &msg,
+	pObject->m_pSData->m_pBaseClass->EngineMessageFn(SAV_MID_LOADOBJECT, &msg,
 	                                              (float)dwParam);
 
 	pStream->Read(&nSentinel, 4);
@@ -1152,7 +988,7 @@ LTRESULT sm_RestoreNextObject(SavServerMgr* pMgr, ILTStream* pStream,
 		RETURN_ERROR(1, "sm_RestoreNextObject", LT_INVALIDFILE)
 	}
 
-	sm_Sub34688(pMgr);
+	sm_CheckObjectIntegrityQ474(pMgr);
 
 	pStream->SeekTo(nEnd);
 

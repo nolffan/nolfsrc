@@ -279,7 +279,11 @@ void CButeMgr::DisplayMessage(const char* szMsg, ...)
 	va_start(v, szMsg);
 	CString str;
 	str.FormatV(szMsg, v);
+#ifdef NOLFSRC_64
+	m_sErrorString.Format("ButeMgr (%s, %d):  %s", (const char*)m_sAttributeFilename, m_lineNumber, (const char*)str);
+#else
 	m_sErrorString.Format("ButeMgr (%s, %d):  %s", m_sAttributeFilename, m_lineNumber, str);
+#endif
 
 	TRACE("%s\n", m_sErrorString.GetBuffer(0));
 	if (m_pDisplayFunc)
@@ -834,9 +838,23 @@ bool CButeMgr::Save(const char* szNewFileName)
 	if (m_bCrypt)
 	{
 		if (szNewFileName)
+#ifdef NOLFSRC_64
+		{
+			ofstream os(szNewFileName, ios::binary);
+			m_cryptMgr.Encrypt(*m_pSaveData, os);
+		}
+#else
 			m_cryptMgr.Encrypt(*m_pSaveData, ofstream(szNewFileName, ios::binary));
+#endif
 		else
+#ifdef NOLFSRC_64
+		{
+			ofstream os(m_sAttributeFilename, ios::binary);
+			m_cryptMgr.Encrypt(*m_pSaveData, os);
+		}
+#else
 			m_cryptMgr.Encrypt(*m_pSaveData, ofstream(m_sAttributeFilename, ios::binary));
+#endif
 	}
 #ifdef NOLFSRC_MODERN
 	delete [] ss.str();	// fixed: array delete (RETAIL_BUGS.md)

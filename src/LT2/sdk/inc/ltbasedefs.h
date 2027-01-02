@@ -81,7 +81,7 @@
 	
 
 	#define DEFINE_HANDLE_TYPE(name) \
-		typedef struct {int __nothing;} ##name##_t, *name;
+		typedef struct {int __nothing;} name##_t, *name;
 
 
 	#define MAX_CS_FILENAME_LEN	127
@@ -890,8 +890,8 @@
 	public:
 			ObjArray()
 			{
-				m_pArray = m_Array;
-				m_MaxListSize = size;
+				this->m_pArray = m_Array;
+				this->m_MaxListSize = size;
 			}
 
 	private:

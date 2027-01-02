@@ -100,7 +100,11 @@ public:
 	// of it) leaves VC6 calling an out-of-line copy, and /Ob2 does not
 	// expand it either — it merges the two initializer thunks into one
 	// 22-byte function, which the shipped build does not have.
+#ifdef NOLFSRC_64
+	__forceinline CStreamBank() { sb_Init2(&m_Bank, 0x38, 8, 8); }
+#else
 	__forceinline CStreamBank() { sb_Init2(&m_Bank, 0x24, 8, 8); }
+#endif
 	~CStreamBank();                          // 0x100075cb
 	// 0x100075b5 and 0x100075ba — the vtable's two forwarders.
 	virtual void* AllocVoid()               { return Allocate(); }
@@ -134,7 +138,11 @@ class CMemStreamBank : public CStreamBankBase
 {
 public:
 	// 0x10006df7 — the same, with sizeof(CMemStream) (also 0x24).
+#ifdef NOLFSRC_64
+	__forceinline CMemStreamBank() { sb_Init2(&m_Bank, 0x38, 8, 8); }
+#else
 	__forceinline CMemStreamBank() { sb_Init2(&m_Bank, 0x24, 8, 8); }
+#endif
 	~CMemStreamBank();                       // 0x100077b1
 	// 0x100075c6, and 0x100075ba folded with the tree bank's.
 	virtual void* AllocVoid()               { return Allocate(); }
@@ -441,7 +449,11 @@ public:
 	// off, which is what the two globals below are for.
 	unsigned long Read(void* pData, unsigned long size, unsigned long offset);
 
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x14];
+#else
 	uint8  m_pad_00[0x0c];
+#endif
 	uint32 m_nLen;                           // +0x0c  the member's length
 };
 
@@ -506,7 +518,11 @@ LTRESULT CMemStream::Read(void* pData, unsigned long size)
 
 	if (g_pUnknown58358 == m_pSource)
 	{
+#ifdef NOLFSRC_64
+		if ((size_t)g_pUnknown582e0 == m_nOffset)
+#else
 		if ((uint32)g_pUnknown582e0 == m_nOffset)
+#endif
 			nRead = m_pSource->Read(pData, size, 0xffffffff);
 		else
 			nRead = m_pSource->Read(pData, size, m_nOffset);
@@ -521,7 +537,11 @@ LTRESULT CMemStream::Read(void* pData, unsigned long size)
 	m_nOffset += nRead;
 
 	g_pUnknown58358 = m_pSource;
+#ifdef NOLFSRC_64
+	g_pUnknown582e0 = (void*)(size_t)m_nOffset;
+#else
 	g_pUnknown582e0 = (void*)m_nOffset;
+#endif
 
 	if (nRead != size)
 	{
@@ -928,4 +948,8 @@ int fs_GetRawFileInfo(COpenFileTree* pTree, char* pFilename, char* pOutName,
 		return 1;
 	}
 }
+#endif
+
+#ifdef NOLFSRC_64
+static_assert(sizeof(CTreeStream) == 0x38 && sizeof(CMemStream) == 0x38, "the two banks size their records");
 #endif

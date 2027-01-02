@@ -321,7 +321,11 @@ int CString::Find(char ch, DWORD start) const
 	if (start >= GetLength())
 		return -1;
 
+#ifdef NOLFSRC_64
+	const char *pResult = strchr(&(GetBuffer()[start]), ch);
+#else
 	char *pResult = strchr(&(GetBuffer()[start]), ch);
+#endif
 
 	return (pResult) ? pResult - GetBuffer() : -1;
 }
@@ -331,7 +335,11 @@ int CString::Find(LPCTSTR pSub, DWORD start) const
 	if (start >= GetLength())
 		return -1;
 
+#ifdef NOLFSRC_64
+	const char *pResult = strstr(&(GetBuffer()[start]), pSub);
+#else
 	char *pResult = strstr(&(GetBuffer()[start]), pSub);
+#endif
 
 	return (pResult) ? pResult - GetBuffer() : -1;
 }

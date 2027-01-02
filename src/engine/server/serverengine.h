@@ -96,7 +96,11 @@ public:
 class CFileTreeRec
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x18];
+#else
 	uint8            m_pad_00[0x0c];
+#endif
 	class CFileTree* m_pTree;                // 0x0c
 };
 
@@ -267,7 +271,11 @@ public:
 	// set and clear bit 0 through it with byte-wide instructions, which is
 	// only VC6 narrowing the operation to the immediate.
 	uint16 m_Flags;                          // 0x0c  bit 0 = still loading
+#ifdef NOLFSRC_64
+	uint8 m_pad_0e[0x6];
+#else
 	uint8  m_pad_0e[0x10 - 0x0e];
+#endif
 	CFileTreeRec* m_pTreeRec;                // 0x10
 };
 
@@ -277,7 +285,11 @@ public:
 class ModelInstanceObj : public LTObject
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_1b4[0x48];
+#else
 	uint8  m_pad_1b4[0x1dc - 0x1b4];
+#endif
 	class Model* m_pModel;                   // 0x1dc
 };
 

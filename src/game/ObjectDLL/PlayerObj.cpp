@@ -478,7 +478,11 @@ LTBOOL CPlayerObj::ProcessTriggerMsg(HMESSAGEREAD hRead)
 {
     LTBOOL bRet = LTFALSE;
 
+#ifdef NOLFSRC_64
+	const char* szMsg = ReadTriggerMsg(hRead);
+#else
 	const char* szMsg = (const char*)g_pLTServer->ReadFromMessageDWord(hRead);
+#endif
 
 	char szMsgCopy[1024];
 	strcpy(szMsgCopy, szMsg);

@@ -10,6 +10,7 @@
 #   make progress how much of the build is byte-identical to the retail game;
 #                 fails if a function recorded as identical stops matching
 #   make ci       the CI build and check, without the retail game
+#   make x64      the game's server as 64-bit Windows DLLs, in out/nolf-x64/
 #   make help     everything else
 #
 # Needs only docker on the host, the submodules (`git submodule update
@@ -23,6 +24,7 @@
 # you.
 
 IMAGE     ?= nolfsrc-build
+IMAGE_X64 ?= nolfsrc-x64
 CONTAINER ?= nolfsrc-build
 TEST_LEVELS ?= T01S01 M03S01
 # The playtests' screen mode, e.g. 1920x1080 (empty: the game directory's own)
@@ -57,13 +59,27 @@ DOCKER_RUN = docker run --rm --init --name $(CONTAINER) \
 	$(if $(filter 1,$(NODISCS)),-e NOLFSRC_NODISCS=1) \
 	-v $(CURDIR):/repo -w /repo $(SRC_MOUNT) $(ISO_MOUNT) $(IMAGE)
 
+# The 64-bit build (build/x64.py) runs in an image of its own, docker/x64/.
+# NOLFSRC_WINSDK=<directory>: Microsoft's C runtime and Windows SDK as xwin
+# lays them out, if they are not in out/winsdk/ (make x64-sdk). TEST_FRAMES:
+# the length of make test-x64's plays, in frames of 47 ms.
+NOLFSRC_WINSDK ?=
+TEST_FRAMES ?= 600
+DOCKER_RUN_X64 = docker run --rm --init --name $(CONTAINER)-x64 \
+	-u $(shell id -u):$(shell id -g) -e HOME=/tmp $(if $(JOBS),-e NOLFSRC_JOBS=$(JOBS)) -e TEST_FRAMES=$(TEST_FRAMES) \
+	$(if $(NOLFSRC_WINSDK),-v $(abspath $(NOLFSRC_WINSDK)):/winsdk -e NOLFSRC_WINSDK=/winsdk) \
+	-v $(CURDIR):/repo -w /repo $(IMAGE_X64)
+# the animation parser that build.mk's flex and bison make (they run under
+# the build image's 32-bit Wine)
+X64_GENERATED = $(addprefix src/game/ObjectDLL/,AnimationLex.cpp AnimationParse.cpp)
+
 TOOLCHAIN_FILES = ext/toolchains/msvc-6.00-9782/VC98/Bin/CL.EXE \
 	ext/toolchains/msvc-6.00-8168/BIN/cl.exe \
 	ext/toolchains/msvc-6.00-8447/BIN/cl.exe \
 	ext/toolchains/msvc-6.00-8799/BIN/cl.exe \
 	ext/toolchains/icl-4.0/BIN/icl.exe
 
-.PHONY: all game debug modern modern-debug image retail reference retail-ranges art art-check ci progress-ci check-tools check-lithtools check-ext check-toolchain modern-data modern-data-check test test-modern test-compare test-renderers progress progress-update shell clean distclean help
+.PHONY: all game debug modern modern-debug image retail reference retail-ranges art art-check ci progress-ci x64 x64-sdk test-x64 image-x64 check-tools check-lithtools check-ext check-toolchain modern-data modern-data-check test test-modern test-compare test-renderers progress progress-update shell clean distclean help
 
 all: game
 
@@ -101,6 +117,11 @@ help:
 	@echo "                assets/art/ again, from the retail binaries"
 	@echo "make art-check  check that assets/art/ is the retail art (every build with"
 	@echo "                the retail game also does this)"
+	@echo "make x64-sdk ACCEPT_LICENSE=1  download Microsoft's C runtime and Windows SDK, which"
+	@echo "                make x64 needs, into out/winsdk/ (once; read their licence first)"
+	@echo "make x64        server.dll and object.lto for 64-bit Windows, in out/nolf-x64/"
+	@echo "make test-x64   clients join that server and play levels, under Wine (TEST_LEVELS, or"
+	@echo "                TEST_LEVELS=all; TEST_FRAMES=$(TEST_FRAMES))"
 	@echo "make shell      a shell in the build container (build/*.sh, ext/tools/ work there)"
 	@echo "make image      (re)build the docker image $(IMAGE)"
 	@echo "make clean      remove out/ and every build output in the source tree"
@@ -275,6 +296,23 @@ ci:
 	$(MAKE) --no-print-directory NODISCS=1 game
 	$(MAKE) --no-print-directory progress-ci
 
+# The 64-bit server (build/x64.py; docs/BUILDING.md, "The 64-bit build")
+image-x64:
+	@docker build -q -t $(IMAGE_X64) docker/x64/ >/dev/null || \
+	  { echo "error: could not build the docker image (docker/x64/Dockerfile)" >&2; exit 1; }
+	@echo "== docker image $(IMAGE_X64) ready"
+
+x64-sdk: image-x64
+	@$(DOCKER_RUN_X64) bash build/x64sdk.sh $(if $(filter 1,$(ACCEPT_LICENSE)),--accept-license)
+
+x64: check-toolchain check-tools image image-x64
+	$(DOCKER_RUN) bash build/compile.sh $(X64_GENERATED)
+	$(DOCKER_RUN_X64) python3 build/x64.py
+
+# With levels of its own, unless TEST_LEVELS is given
+test-x64: retail image-x64
+	$(DOCKER_RUN_X64) python3 build/x64test.py $(if $(filter file,$(origin TEST_LEVELS)),,$(TEST_LEVELS))
+
 shell: image
 	docker run --rm -it --init --name $(CONTAINER)-shell \
 	  -u $(shell id -u):$(shell id -g) -e HOME=/tmp/home \
@@ -296,3 +334,4 @@ clean:
 
 distclean: clean
 	-docker rmi $(IMAGE)
+	-docker rmi $(IMAGE_X64)

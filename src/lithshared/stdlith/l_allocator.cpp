@@ -102,7 +102,11 @@ BOOL LAllocSimpleBlock::Init(LAlloc *pDelegate, DWORD blockSize)
 {
 	Term();
 
+#ifdef NOLFSRC_64
+	blockSize = (blockSize + 7) & ~7;
+#else
 	blockSize = (blockSize + 3) & ~3;
+#endif
 
 	if(blockSize > 0)
 	{
@@ -138,7 +142,11 @@ void* LAllocSimpleBlock::Alloc(DWORD size)
 		return NULL;
 
 	// DWord Align by default...
+#ifdef NOLFSRC_64
+	size = ((size + 7) & ~7);	// it may hold pointers
+#else
 	size = ((size + 3) & ~3);
+#endif
 
 	if((m_CurBlockPos + size) > m_BlockSize)
 		return NULL;

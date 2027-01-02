@@ -12,13 +12,13 @@
 #define __FACTORY_H__
 
 #define FACTORY_NEW(fact)\
-	CFactory<##fact##>::Create();
+	CFactory<fact>::Create();
 
 #define FACTORY_DELETE(fact)\
 	fact->Destroy();
 
 #define DEFINE_FACTORY_CLASS(fact)\
-	public CFactory<##fact##>
+	public CFactory<fact>
 
 #define	DEFINE_ABSTRACT_FACTORY_METHODS(fact) \
 	public:\
@@ -31,14 +31,24 @@
 	public:\
 	virtual void Constructor();\
 	virtual void Destructor();\
-	virtual void Destroy() { CFactory<##fact##>::Destroy((##fact##*)this); }\
+	virtual void Destroy() { CFactory<fact>::Destroy((fact*)this); }\
 	private:
 
+// VC6 wants a specialised static member defined without template<>; the
+// standard wants template<>, and an initialiser to make it a definition.
+#if defined(_MSC_VER) && _MSC_VER < 1300
 #define IMPLEMENT_FACTORY(fact, size)\
-	CFactory<##fact##>::CCleaner CFactory<##fact##>::s_Cleaner;\
-	int CFactory<##fact##>::s_cTYPE;\
-	int CFactory<##fact##>::s_iCursor;\
-	##fact##** CFactory<##fact##>::s_aPTYPE = CFactory<##fact##>::Initialize(size);
+	CFactory<fact>::CCleaner CFactory<fact>::s_Cleaner;\
+	int CFactory<fact>::s_cTYPE;\
+	int CFactory<fact>::s_iCursor;\
+	fact** CFactory<fact>::s_aPTYPE = CFactory<fact>::Initialize(size);
+#else
+#define IMPLEMENT_FACTORY(fact, size)\
+	template<> CFactory<fact>::CCleaner CFactory<fact>::s_Cleaner{};\
+	template<> int CFactory<fact>::s_cTYPE = 0;\
+	template<> int CFactory<fact>::s_iCursor = 0;\
+	template<> fact** CFactory<fact>::s_aPTYPE = CFactory<fact>::Initialize(size);
+#endif
 
 template<class TYPE> class CFactory
 {

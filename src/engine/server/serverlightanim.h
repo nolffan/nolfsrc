@@ -45,7 +45,11 @@ public:
 class CLAClient
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_000[0x18];
+#else
 	uint8     m_pad_000[0x00c];
+#endif
 	CLAChange m_Changes[MAX_CLIENTLACHANGES];  // 0x00c
 	uint32    m_nChanges;                      // 0x10c
 };

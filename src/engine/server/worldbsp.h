@@ -175,7 +175,11 @@ public:
 class CWorldPart
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x60];
+#else
 	uint8  m_pad_00[0x50];
+#endif
 	uint16 m_nVerts;                         // 0x50
 	class CWorldVertRef { public: LTVector* m_pPos; uint8 m_pad[0x18 - 4]; }
 	       m_Verts[1];                       // 0x54
@@ -222,7 +226,11 @@ public:
 	// the BSP world adds a tenth (DoVisQuery). ltobject_internal.h's
 	// IWorldBsp is the physics side's view of the same nine (names ours).
 	virtual uint32      IsBusy() = 0;                        // 0x00
+#ifdef NOLFSRC_64
+	virtual void*       GetRoot() = 0;
+#else
 	virtual uint32      GetRoot() = 0;                       // 0x04
+#endif
 	virtual HPOLY       MakeHPoly(void* pPoly) = 0;          // 0x08
 	virtual void*       FindPoly(HPOLY hPoly) = 0;           // 0x0c
 	virtual class CSubRecord* GetPointStatus(LTVector vPoint) = 0;  // 0x10
@@ -310,11 +318,20 @@ public:
 		CWorldItem18Link* pHead;
 
 		m_flag = bInit;
+#ifdef NOLFSRC_64
+		m_a    = LTNULL;
+#else
 		m_a    = 0;
+#endif
 		m_y    = 0;
 		m_x    = 0xffff;
+#ifdef NOLFSRC_64
+		m_Child[1] = LTNULL;
+		m_Child[0] = LTNULL;
+#else
 		m_c    = 0;
 		m_b    = 0;
+#endif
 
 		pHead = &m_head;
 		pHead->m_pPrev = pHead;
@@ -323,7 +340,12 @@ public:
 
 	CWorldItem18(uint8 bInit = 0) { Init(bInit); }
 
+#ifdef NOLFSRC_64
+	void*            m_a;                    // 0x00  the polygon
+	void*            m_Child[2];             // 0x04
+#else
 	uint32           m_a, m_b, m_c;          // 0x00
+#endif
 	CWorldItem18Link m_head;                 // 0x0c
 	uint16           m_x;                    // 0x14
 	uint8            m_flag;                 // 0x16
@@ -391,7 +413,11 @@ public:
 	// Slot 4 hands the point test to the sub-object at +0x80, exactly as the
 	// BSP world's slot 4 hands it to the one at +0x108.
 	virtual uint32 IsBusy();                 // 0x100355db
+#ifdef NOLFSRC_64
+	virtual void*  GetRoot();
+#else
 	virtual uint32 GetRoot();                // 0x1000ab4f  (four bytes)
+#endif
 	virtual HPOLY  MakeHPoly(void* pPoly);   // 0x1000ab53
 	virtual void*  FindPoly(HPOLY hPoly);    // 0x1000ab62
 	virtual class CSubRecord* GetPointStatus(LTVector vPoint);  // 0x1000ab71
@@ -409,7 +435,11 @@ public:
 	// reconstructed set reaches them, so they are named by their offsets.
 	CWorldSimpleHeader m_Header48;           // 0x48
 	CWorldArray50  m_Array50;                // 0x50
+#ifdef NOLFSRC_64
+	void*          m_n64;                    // 0x64
+#else
 	uint32         m_n64;                    // 0x64
+#endif
 	CWorldArray68  m_Array68;                // 0x68
 	class CWorldSurfaces* m_p7c;             // 0x7c
 	CWorldSub108   m_Sub80;                  // 0x80
@@ -446,7 +476,11 @@ public:
 	// the second adds 0x80 (the simple world's), and slot 8 of the first
 	// reads +0x14c while the second's reads +0xbc (names ours).
 	virtual uint32 IsBusy();                 // 0x10014d2f
+#ifdef NOLFSRC_64
+	virtual void*  GetRoot();
+#else
 	virtual uint32 GetRoot();                // 0x1000aebb
+#endif
 	// Slot 2: a poly becomes a handle only if it lies in this world's run.
 	virtual HPOLY  MakeHPoly(void* pPoly);   // 0x1000aec2
 	// Slot 3: one of the world parts by the low sixteen bits of its
@@ -480,7 +514,11 @@ public:
 	CWorldArray54 m_Array54;                 // 0x54
 	void*    m_p68;                          // 0x68
 	uint32   m_n6c;                          // 0x6c
+#ifdef NOLFSRC_64
+	void*    m_n70;                          // 0x70
+#else
 	uint32   m_n70;                          // 0x70
+#endif
 	uint32   m_n74;                          // 0x74
 	class CWorldTree* m_pTree;               // 0x78  released its own way
 	class CWorldSurfaces* m_pSurfaces;       // 0x7c  the surface table
@@ -491,7 +529,11 @@ public:
 	void*    m_p90;                          // 0x90
 	uint32   m_n94;                          // 0x94
 	uint32   m_n98;                          // 0x98
+#ifdef NOLFSRC_64
+	void*    m_n9c;                          // 0x9c
+#else
 	uint32   m_n9c;                          // 0x9c
+#endif
 	// The run of world parts and its count: what the diagonal is measured
 	// over, and what slot 3 of the vtable (0x1000aef8) indexes by the low
 	// sixteen bits of its argument.
@@ -514,7 +556,11 @@ public:
 	LTVector m_ve8;                          // 0xe8
 	void*    m_pf4;                          // 0xf4
 	uint16   m_nf8;                          // 0xf8
+#ifdef NOLFSRC_64
+	uint8 m_pad_fa[0x6];
+#else
 	uint8    m_pad_fa[0xfc - 0xfa];
+#endif
 	void*    m_pfc;                          // 0xfc
 	uint32   m_n100;                         // 0x100
 	void*    m_p104;                         // 0x104
@@ -548,7 +594,11 @@ public:
 class CWorldPoly
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x1e];
+#else
 	uint8  m_pad_00[0x16];
+#endif
 	uint16 m_nIndex;                         // 0x16
 };
 
@@ -566,12 +616,20 @@ public:
 	virtual void   _s00();
 	virtual void   _s04();
 	virtual HPOLY  MakeHPoly(void* pPoly);   // 0x08
+#ifdef NOLFSRC_64
+	virtual void*  FindPoly(HPOLY hPoly);    // 0x0c
+#else
 	virtual uint32 FindPoly(void* p);        // 0x0c
+#endif
 
 	// The one field of it anything here reads: the simple world's slot 6
 	// (0x1000ab93) is two loads, its own +0x7c and then +0x48 of that. What
 	// it counts is not reached from this side (name ours).
+#ifdef NOLFSRC_64
+	uint8  m_pad_04[0x48];                   // CWorldBsp's name, as it is the same object
+#else
 	uint8  m_pad_04[0x48 - 0x04];
+#endif
 	uint32 m_n48;                            // 0x48
 };
 
@@ -613,9 +671,17 @@ public:
 class CWorldTree
 {
 public:
+#ifdef NOLFSRC_64
+	uint8 m_pad_00[0x30];
+#else
 	uint8 m_pad_00[0x28];
+#endif
 	CWorldTreeSub28 m_Sub28;                 // 0x28
+#ifdef NOLFSRC_64
+	uint8 m_pad_2c[0x2c];
+#else
 	uint8 m_pad_2c[0x48 - 0x2c];
+#endif
 };
 
 

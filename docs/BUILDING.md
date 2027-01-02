@@ -170,6 +170,8 @@ make retail       # install the retail game from your disc images (every build
 make reference    # extract the retail binaries and their function and vtable
                   #   tables into out/reference/ (build/reference.sh; make
                   #   progress also does this when they are missing or stale)
+make x64          # the game's server for 64-bit Windows, and its test
+make test-x64     #   ("The 64-bit build", below)
 make shell        # a shell in the build container, at /repo
 make clean        # remove out/ and every build output in the source tree
 make distclean    # clean, and remove the docker image
@@ -560,6 +562,86 @@ release builds do not have:
 | Variable | What it does | For |
 |---|---|---|
 | `NOLFSRC_TEST_MOUSENAMES` | a `printf` format, for example `Taste %d`: the system mouse's buttons get the names that it gives, by button number, as on a Windows in another language | M-P1-33 (issue #59) |
+
+## The 64-bit build
+
+`make x64` compiles the game's server for 64-bit Windows: `server.dll` and
+`object.lto`, with the two DLLs of strings that they load (`ltmsg.dll`,
+`sres.dll`), into `out/nolf-x64/`. It is not a game yet: `lithtech.exe`,
+`CShell.dll`, the renderer and `NolfServ.exe` are 32-bit only, and nothing
+but the test loads these DLLs.
+
+```sh
+make x64-sdk ACCEPT_LICENSE=1   # once; read the licence first (below)
+make x64
+make test-x64                   # T01S01, M03S01 and a deathmatch
+make test-x64 TEST_LEVELS=all   # every level of the game
+```
+
+It needs the same checkout as the legacy build, and Microsoft's C runtime
+and Windows SDK. Their licence does not let this repository supply them, so
+`make x64-sdk` downloads them (with
+[xwin](https://github.com/Jake-Shadle/xwin)) into `out/winsdk/` after you
+have read and accepted their terms. `make clean` removes them with the rest
+of `out/`: to keep them, set `NOLFSRC_WINSDK=<directory>` for all these
+targets.
+
+### How it is built
+
+`build/x64.py` runs in a docker image of its own (`docker/x64/`), so the
+image of the legacy and modern builds stays as it is. It compiles the
+sources of `build/build.mk`'s lists with Clang, with `NOLFSRC_64` defined.
+
+* **The link.** `server.dll`'s sources describe some classes and functions
+  more than once, and `src/engine/server/link/` ties the names together
+  (`aliases.rsp`) and fills in the vtables (`vtables.txt`). Both use the
+  32-bit decorated names. `build/x64link.py` translates them, so the two
+  builds share one list. It stops if a vtable slot has no 64-bit function.
+  The link stops if a name is defined twice, other than the vtables.
+* **No optimisation.** Some functions are inline in one file and are called
+  by another name in a second one. The optimiser drops their bodies, and
+  the link then fails.
+* **Float functions.** Microsoft's 64-bit `sinf` and `cosf` differ from
+  Visual C++ 6's in the last bit of about one result in 700.
+  `src/x64/floatmath.cpp` replaces them.
+
+### In the source: `NOLFSRC_64`
+
+Code that is only for 64 bits goes behind `NOLFSRC_64`, with the code that
+compiles to the retail bytes in the `#else`. The legacy build resolves these
+blocks away before it compiles, as it does with the modern and debug ones.
+Most are of these kinds:
+
+* **Layouts.** A reconstructed class often names only the fields that one
+  file uses, with gaps (`m_pad_...`) between them. A gap that holds pointers
+  is larger in 64 bits. `src/engine/server/layout64.cpp` holds no code: it
+  checks, as the 64-bit build compiles, that the descriptions of one object
+  agree on where its fields are. Add to it when you add a description.
+* **Files and messages.** What is read from a level, a save or the network
+  has 32-bit fields in both builds. Pointers are never written to them.
+* **NaN.** Visual C++ 6's x87 code takes `<`, `<=` and `==` as true if an
+  operand is a NaN, and the game depends on it in a few places (a door with
+  nowhere to go). The 64-bit code tests for it.
+* **Variable arguments.** VC6 lets a `CString` be passed to `%s`. In 64
+  bits it must be converted first.
+
+The retail bugs are all still there, as in the legacy build: `NOLFSRC_64`
+changes no behaviour on purpose. The modern build's fixes
+(`NOLFSRC_MODERN`) are not in it.
+
+### The test
+
+`build/x64test.py` runs a test program (`src/x64/test/`) under Wine for each
+level. It hosts the level with the two DLLs. One client joins a single
+player level, or three a multiplayer one, by the engine's own protocol over
+UDP. The client goes round the characters and things of the level, fires
+every weapon and activates, and respawns; in a single player level it also
+saves, and loads the save. A level passes if nothing crashes, the server
+refuses nothing and each client gets into the level as often as it should.
+The output is in `out/play/x64-<level>/output.txt`. A crash leaves its stack
+there.
+
+The test does not compare the server's answers with the 32-bit server's.
 
 ## Playing your build
 
