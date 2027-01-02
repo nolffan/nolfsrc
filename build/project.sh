@@ -2,7 +2,8 @@
 # that call them (build/env.sh and build/variant.sh source this). The tools
 # default to No One Lives Forever 2's layout; these name NOLF1's.
 
-# ext/tools/releasesrc.py: the variant macros the release build resolves away,
+# ext/tools/releasesrc.py: the variant macros the release build resolves away
+# (NOLFSRC_64 is build/x64.py's),
 # the directories the build writes its outputs into, and the files it
 # generates beside their sources (the engines' link inputs, flex's and
 # bison's output, CRes.dll's Game of the Year script, the lithshared
